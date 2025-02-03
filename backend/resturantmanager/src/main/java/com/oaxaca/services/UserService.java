@@ -13,20 +13,19 @@ public class UserService {
     this.userRepository = userRepository;
   }
 
-  public List<User> getAllCustomers() {
+  public List<User> getAllUsers() {
     return userRepository.findAll();
   }
 
-  public User saveCustomer(User user) {
+  public User saveUser(User user) {
     return userRepository.save(user);
   }
 
-  public User getCustomerById(Long id) {
-    return userRepository.findById(id)
-        .orElseThrow(() -> new RuntimeException("Customer not found"));
+  public User getUserById(Long id) {
+    return userRepository.findById(id).orElseThrow(() -> new RuntimeException("User not found"));
   }
 
-  public void deleteCustomer(Long id) {
+  public void deleteUser(Long id) {
     userRepository.deleteById(id);
   }
 }
