@@ -5,7 +5,7 @@ const menuData = [
     category: "Nibbles",
     description: "To kick off your meal",
     items: [
-      { name: "Guacamole", description: "Avocados, Lime, and Coriander. Served with crunchy tortilla chips", dietary: "V VG", price: "£6.75" },
+      { name: "Guacamole", description: "Avocados, lime, and coriander. Served with crunchy tortilla chips", dietary: "V VG", price: "£6.75" },
       { name: "Smoky Sonoran Hummus", description: "A Mexican hummus, made with roasted vegetables, chickpeas, guajillo and herbs, drizzled with chilli oil.", dietary: "V VG", price: "£5.95" },
       { name: "Mexico City Nachos", description: "With Trealy Farm chorizo, black beans, crema, guacamole, pink pickled onions, cheese sauce, fresh tomato salsa, and jalapeño", price: "£10.95" },
       { name: "Veggie Nachos", description: "With black beans, crema, guacamole, pink pickled onions, cheese sauce, fresh tomato salsa, and jalapeño", dietary: "V VGO", price: "£9.95" }
