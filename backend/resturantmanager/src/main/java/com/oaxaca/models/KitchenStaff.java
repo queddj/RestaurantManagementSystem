@@ -1,0 +1,45 @@
+package com.oaxaca.models;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.util.List;
+
+@Entity
+@Table(name = "kitchen_staff")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class KitchenStaff {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long staffID;
+
+    private String name;
+    private String role;
+
+    @OneToMany(mappedBy = "kitchenStaff", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private List<Order> orders;
+
+    // Method to confirm an order
+    public void confirmOrder(Order order) {
+        if (order.getStatus() == OrderStatus.PENDING) {
+            order.setStatus(OrderStatus.IN_PROGRESS);
+        }
+    }
+
+    // Method to complete an order
+    public void completeOrder(Order order) {
+        if (order.getStatus() == OrderStatus.IN_PROGRESS) {
+            order.setStatus(OrderStatus.COMPLETED);
+        }
+    }
+
+    // Method to cancel an order
+    public void cancelOrder(Order order) {
+        if (order.getStatus() == OrderStatus.PENDING || order.getStatus() == OrderStatus.IN_PROGRESS) {
+            order.setStatus(OrderStatus.CANCELLED);
+        }
+    }
+}

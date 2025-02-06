@@ -34,8 +34,20 @@ public class Order {
   @ManyToOne
   @JoinColumn(name = "user_id", nullable = false)
   private User user;
+  
+  @ManyToOne
+  @JoinColumn(name = "kitchen_staff_id", nullable = false)
+  private KitchenStaff kitchenStaff;
 
   @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
   private List<OrderItem> orderItems;
+  
+  public OrderStatus getStatus() {
+	  return this.status;
+	  }
+
+  public void setStatus(OrderStatus NewStatus) {
+	  this.status = NewStatus; 
+	  }
 
 }
