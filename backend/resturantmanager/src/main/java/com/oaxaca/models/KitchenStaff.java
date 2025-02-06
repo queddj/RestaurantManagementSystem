@@ -17,7 +17,6 @@ public class KitchenStaff {
     private Long staffID;
 
     private String name;
-    private String role;
 
     @OneToMany(mappedBy = "kitchenStaff", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Order> orders;
