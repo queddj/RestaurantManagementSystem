@@ -1,4 +1,4 @@
-// Login function
+// Login function.
 const login = async (username, password) => {
   try {
     // Send a POST request to the login API endpoint
