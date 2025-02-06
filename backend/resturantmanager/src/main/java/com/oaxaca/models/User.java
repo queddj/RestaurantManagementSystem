@@ -11,7 +11,7 @@ import jakarta.persistence.Table;
 public class User {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+  private Long user_id;
 
   private String name;
 
@@ -23,8 +23,8 @@ public class User {
     this.name = name;
   }
 
-  public Long getId() {
-    return id;
+  public Long getUserId() {
+    return user_id;
   }
 
   public String getName() {
