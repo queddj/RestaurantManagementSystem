@@ -1,0 +1,57 @@
+.menu-container{
+    max-width: 900px;
+    margin: auto;
+    padding: 20px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+}
+
+.category-section{
+    margin-bottom: 40px;
+}
+
+.category-heading{
+    font-size: 32px;
+    font-weight: bold;
+    color: black;
+    text-transform: uppercase;
+}
+
+.category-description{
+    color: #555;
+    font-style: italic;
+    margin-bottom: 20px;
+}
+
+.menu-items{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    justify-content: center;
+}
+
+.menu-item{
+    background-color: #fff;
+    padding: 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.menu-item-name{
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.menu-item-dietary{
+    font-size: 14px;
+    color: #777;
+    margin-top: 5px;
+}
+
+.menu-item-price{
+    font-size: 16px;
+    font-weight: normal;
+    color: #666;
+    margin-top: 10px;
+}
