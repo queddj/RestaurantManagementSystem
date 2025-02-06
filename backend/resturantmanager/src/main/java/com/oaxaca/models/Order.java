@@ -1,9 +1,20 @@
 package com.oaxaca.models;
 
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 import java.util.Date;
 import java.util.List;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "orders")
@@ -13,18 +24,18 @@ import java.util.List;
 @AllArgsConstructor
 
 public class Order {
-	
-	@Id
-	@GeneratedValue( strategy = GenerationType.IDENTITY)
-	private Long orderID;
-	private Date orderDate;
-	private OrderStatus status;
-	
-	@ManyToOne
-	@JoinColumn(name = "userID", nullable = false)
-	private User user;
-	
-	@OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
-	private List<OrderItem> orderItems;
-	
+
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long orderID;
+  private Date orderDate;
+  private OrderStatus status;
+
+  @ManyToOne
+  @JoinColumn(name = "user_id", nullable = false)
+  private User user;
+
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+  private List<OrderItem> orderItems;
+
 }
