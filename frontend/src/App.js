@@ -1,7 +1,7 @@
-import React from "react";i
-import Menu from "./Menu";
-//import CustomerMenu from "./customerMenu";
+import React from "react";
+//import Menu from "./Menu";
+import CustomerMenu from "./customerMenu";
 function App() {
-  return <Menu />;
+  return <CustomerMenu />;
 }
 export default App;
