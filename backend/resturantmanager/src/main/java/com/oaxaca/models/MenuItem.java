@@ -1,7 +1,16 @@
 package com.oaxaca.models;
 
-import jakarta.persistence.*;
-import lombok.*;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "menu_items")
@@ -11,38 +20,86 @@ import lombok.*;
 @AllArgsConstructor
 public class MenuItem {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private int menuID;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private int menuID;
 
-    private String name;
-    private Float price;
-    private boolean vegan;
-    private boolean vegetarian;
-    private String description;
+  private String name;
+  private Float price;
+  private boolean vegan;
+  private boolean vegetarian;
+  private String description;
 
-    @ManyToOne
-    @JoinColumn(name = "categoryID", nullable = false)
-    private Category category;
+  @ManyToOne
+  @JoinColumn(name = "categoryID", nullable = false)
+  private Category category;
 
-    @ManyToOne
-    @JoinColumn(name = "subcategoryID")
-    private Subcategory subcategory;
+  @ManyToOne
+  @JoinColumn(name = "subcategoryID")
+  private Subcategory subcategory;
 
-    public Category getCategory() {
-        return category;
-    }
+  public Category getCategory() {
+    return category;
+  }
 
-    public void setCategory(Category category) {
-        this.category = category;
-    }
+  public void setCategory(Category category) {
+    this.category = category;
+  }
 
-    public Subcategory getSubcategory() {
-        return subcategory;
-    }
+  public Subcategory getSubcategory() {
+    return subcategory;
+  }
 
-    public void setSubcategory(Subcategory subcategory) {
-        this.subcategory = subcategory;
-    }
+  public int getMenuID() {
+    return menuID;
+  }
+
+  public void setMenuID(int menuID) {
+    this.menuID = menuID;
+  }
+
+  public String getName() {
+    return name;
+  }
+
+  public void setName(String name) {
+    this.name = name;
+  }
+
+  public Float getPrice() {
+    return price;
+  }
+
+  public void setPrice(Float price) {
+    this.price = price;
+  }
+
+  public boolean isVegan() {
+    return vegan;
+  }
+
+  public void setVegan(boolean vegan) {
+    this.vegan = vegan;
+  }
+
+  public boolean isVegetarian() {
+    return vegetarian;
+  }
+
+  public void setVegetarian(boolean vegetarian) {
+    this.vegetarian = vegetarian;
+  }
+
+  public String getDescription() {
+    return description;
+  }
+
+  public void setDescription(String description) {
+    this.description = description;
+  }
+
+  public void setSubcategory(Subcategory subcategory) {
+    this.subcategory = subcategory;
+  }
 }
 
