@@ -30,6 +30,7 @@ public class Order {
   private Long orderID;
   private Date orderDate;
   private OrderStatus status;
+  private Boolean flag = false;  // This is the new flag to track help request status
 
   @ManyToOne
   @JoinColumn(name = "user_id", nullable = false)

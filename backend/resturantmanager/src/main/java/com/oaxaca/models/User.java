@@ -14,7 +14,7 @@ public class User {
   private Long user_id;
 
   private String name;
-
+  
   public User() {
 
   }
@@ -22,6 +22,8 @@ public class User {
   public User(String name) {
     this.name = name;
   }
+  
+  
 
   public Long getUserId() {
     return user_id;
