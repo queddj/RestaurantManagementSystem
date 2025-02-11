@@ -1,38 +1,57 @@
-// Login function.
-const login = async (username, password) => {
-  try {
-    // Send a POST request to the login API endpoint
-    const response = await fetch('BACKEND API HERE', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        username: username,
-        password: password,
-      }),
-    });
+import React, { useState } from 'react';
+import axios from 'axios';
 
-    // Parse the response to get the data
-    const data = await response.json();
+function Login({ onLoginSuccess }) {
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
-    // If a token is returned, store it in localStorage
-    if (data.token) {
-      localStorage.setItem('authToken', data.token);
-      return true; // Login was successful
-    } else {
-      return false; // Invalid credentials or some error
+  const handleLogin = async (e) => {
+    e.preventDefault();
+
+    try {
+      const response = await axios.post('http://localhost:8080/api/auth/login', {
+        username,
+        password
+      });
+
+      if (response.data.success) {
+        const { role } = response.data; // role is set to 'waiter' or 'kitchen staff' depending on what the database fetches from the database.
+        onLoginSuccess(role);
+      } else {
+        setErrorMessage('Invalid login credentials.');
+      }
+    } catch (error) {
+      setErrorMessage('Login failed. Please try again.');QA
     }
-  } catch (error) {
-    console.error('Error during login:', error);
-    return false; // Something went wrong during the request
-  }
-};
+  };
 
-// Logout function
-const logout = () => {
-  // Remove the token from localStorage to log the user out
-  localStorage.removeItem('authToken');
-};
+  return (
+    <div>
+      <h1>Login</h1>
+      <form onSubmit={handleLogin}>
+        <div>
+          <label>Username</label>
+          <input
+            type="text"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+        </div>
+        <div>
+          <label>Password</label>
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </div>
+        <button type="submit">Login</button>
+      </form>
 
-export { login, logout };
+      {errorMessage && <p>{errorMessage}</p>}
+    </div>
+  );
+}
+
+export default Login;
