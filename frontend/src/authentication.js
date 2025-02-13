@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 
-function Login({ onLoginSuccess }) {
+function Login({ handleLogin }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleLogin = async (e) => {
+  const handleLoginClick = async (e) => {
     e.preventDefault();
 
     try {
@@ -16,20 +16,20 @@ function Login({ onLoginSuccess }) {
       });
 
       if (response.data.success) {
-        const { role } = response.data; // role is set to 'waiter' or 'kitchen staff' depending on what the database fetches from the database.
-        onLoginSuccess(role);
+        const { role } = response.data;
+        handleLogin(role);
       } else {
         setErrorMessage('Invalid login credentials.');
       }
     } catch (error) {
-      setErrorMessage('Login failed. Please try again.');QA
+      setErrorMessage('Login failed. Please try again.');
     }
   };
 
   return (
     <div>
       <h1>Login</h1>
-      <form onSubmit={handleLogin}>
+      <form onSubmit={handleLoginClick}>
         <div>
           <label>Username</label>
           <input

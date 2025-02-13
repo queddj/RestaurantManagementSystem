@@ -9,12 +9,20 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userRole, setUserRole] = useState(""); // "waiter" or "kitchen staff"
 
+  const handleLogin = (role) => {
+    setIsLoggedIn(true);
+    setUserRole(role);
+  };
+
   return (
     <BasketProvider>
       <Router>
         {!isLoggedIn ? (
           <Routes>
-            <Route path="*" element={<LoginWithBypass handleLogin={(role) => { setIsLoggedIn(true); setUserRole(role); }} />} />
+            <Route
+              path="*"
+              element={<LoginWithBypass handleLogin={handleLogin} />}
+            />
           </Routes>
         ) : (
           <>
@@ -30,7 +38,7 @@ function App() {
   );
 }
 
-// ✅ Navbar for navigation when logged in
+// Navbar
 function Navbar() {
   return (
     <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
@@ -40,7 +48,7 @@ function Navbar() {
   );
 }
 
-// ✅ Login with bypass for testing
+// Bypass login for testing
 function LoginWithBypass({ handleLogin }) {
   const navigate = useNavigate();
 
@@ -52,7 +60,18 @@ function LoginWithBypass({ handleLogin }) {
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
       <Login handleLogin={handleLogin} />
-      <button onClick={handleBypassLogin} style={{ marginTop: "10px", padding: "8px 16px", backgroundColor: "black", color: "white", border: "none", cursor: "pointer" }}>
+      <button
+        onClick={handleBypassLogin}
+        style={{
+          marginTop: "10px",
+          padding: "8px 16px",
+          backgroundColor: "black",
+          color: "white",
+          border: "none",
+          cursor: "pointer",
+          borderRadius: "5px",
+        }}
+      >
         Bypass Login
       </button>
     </div>
