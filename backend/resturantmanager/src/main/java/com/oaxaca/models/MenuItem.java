@@ -32,21 +32,21 @@ public class MenuItem {
 
   @ManyToOne
   @JoinColumn(name = "categoryID", nullable = false)
-  private Category category;
+  private MenuCategory category;
 
   @ManyToOne
   @JoinColumn(name = "subcategoryID")
-  private Subcategory subcategory;
+  private MenuSubCategory subcategory;
 
-  public Category getCategory() {
+  public MenuCategory getCategory() {
     return category;
   }
 
-  public void setCategory(Category category) {
+  public void setCategory(MenuCategory category) {
     this.category = category;
   }
 
-  public Subcategory getSubcategory() {
+  public MenuSubCategory getSubcategory() {
     return subcategory;
   }
 
@@ -98,7 +98,7 @@ public class MenuItem {
     this.description = description;
   }
 
-  public void setSubcategory(Subcategory subcategory) {
+  public void setSubcategory(MenuSubCategory subcategory) {
     this.subcategory = subcategory;
   }
 }

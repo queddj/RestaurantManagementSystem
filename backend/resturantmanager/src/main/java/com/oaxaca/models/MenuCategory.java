@@ -15,11 +15,11 @@ public class MenuCategory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int categoryID;
 
-    @Column(name = "categoryName")
+    // @Column(name = "categoryName")
     private String categoryName;
 
-    @Column(name = "name")
-    private String name;
+    // @Column(name = "name")
+    // private String name;
 
    // private double price;
    // private String sub_category_name;

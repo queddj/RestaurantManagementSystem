@@ -15,11 +15,11 @@ public class MenuSubCategory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int subcategoryID;
 
-    @Column(name = "subcategoryName")
+    // @Column(name = "subcategoryName")
     private String subcategoryName;
 
-    @Column(name = "name")
-    private String name;
+    // @Column(name = "name")
+    // private String name;
 
     @ManyToOne
     @JoinColumn(name = "categoryID")

@@ -6,33 +6,51 @@ const customerMenu = () => {
 
   const fetchMenuItems = async () => {
     try{
-      const categoryDB = await fetch('http://localhost:8080/api/menu_categories');
+      const categoryDB = await fetch('http://localhost:8080/api/menu-categories');
       const categories = await categoryDB.json();
 
-      const subCategoryDB = await fetch('http://localhost:8080/api/menu_sub_categories');
+      const subCategoryDB = await fetch('http://localhost:8080/api/menu-sub-categories');
       const subCategories = await subCategoryDB.json();
 
-      const itemDB = await fetch('http://localhost:8080/api/menu_items');
+      const itemDB = await fetch('http://localhost:8080/api/menu');
       const items = await itemDB.json();
 
       console.log("Categories:", categories);
       console.log("Subcategories:", subCategories);
       console.log("Items:", items);
 
-      const categorisedMenu = categories.map((category) => ({
-        category: category.categoryName,
-        description: category.description,
-        items: items
-          .filter((item) => item.categoryID === category.categoryID)
-          .map((item) => ({
-            id: item.menuID,
-            name: item.name,
-            description: item.description,
-            price: `£${item.price.toFixed(2)}`,
-            dietary: item.vegan ? "V VG" : item.vegetarian ? "V" : "",
-            subcategory: subCategories.find((sub) => sub.subcategoryID === item.subcategoryID)?.subcategoryName || "",
-          })),
-      }));
+      const categorisedMenu = categories.map((category) => {
+
+        //console.log("Checking category:", category); // check what category looks like
+        console.log("Items array before filtering:", items);
+
+        const filteredItems = items.filter((item) => {
+          // console.log("Checking item:", item); // check what item looks like
+          console.log("Checking item:", item); // check item structure
+          console.log("Comparing:", item.category.categoryID, category.categoryID); // show comparing ids
+          return item.category.categoryID === category.categoryID; // add items matching category
+        });
+
+        return {
+          category: category.categoryName,
+          description: category.description,
+          items: filteredItems.map((item) => {
+            // find subcategory name using subcategoryID from subCategories array
+            const subcategoryName = subCategories.find(
+              (sub) => sub.subcategoryID === item.subcategoryID
+            )?.subcategoryName || "No Subcategory";
+  
+            return {
+              id: item.menuID,
+              name: item.name,
+              description: item.description,
+              price: `£${item.price.toFixed(2)}`,
+              dietary: item.vegan ? "V VG" : item.vegetarian ? "V" : "",
+              subcategory: subcategoryName, // add subcategory name here
+            };
+          }),
+        };
+      });
 
       setMenuData(categorisedMenu);
     }catch(error){
@@ -92,9 +110,41 @@ const customerMenu = () => {
 //   }
 // ];
 
-  return (
-    <div className='menu-container'>
-      {menuData.map((category, categoryIndex) => (
+// return (
+//   <div className='menu-container'>
+//     {menuData.map((category, categoryIndex) => (
+//       <section key={categoryIndex} className="category-section">
+//         <h2 className="category-heading">
+//           {category.category}
+//         </h2>
+//         <p className="category-description">
+//           {category.description}
+//         </p>
+
+//         <div className="menu-items">
+//           {category.items.map((item) => (
+//             <div key={item.id} className="menu-item">
+//               <h3 className="menu-item-name">{item.name}</h3>
+//               <p className="menu-item-description">{item.description}</p>
+//               {item.dietary && (
+//                 <p className="menu-item-description">Dietary: {item.dietary}</p>
+//               )}
+//               <p className="menu-item-subcategory">Subcategory: {item.subcategory}</p> {/* Render subcategory */}
+//               <p className="menu-item-price">{item.price}</p>
+//             </div>
+//           ))}
+//         </div>
+//       </section>
+//     ))}
+//   </div>
+// );
+
+return (
+  <div className='menu-container'>
+    {menuData.map((category, categoryIndex) => {
+      console.log("loading category:", category); // see which category is being looked into
+
+      return (
         <section key={categoryIndex} className="category-section">
           <h2 className="category-heading">
             {category.category}
@@ -104,21 +154,29 @@ const customerMenu = () => {
           </p>
 
           <div className="menu-items">
-            {category.items.map((item) => (
-              <div key={item.id} className="menu-item">
-                <h3 className="menu-item-name">{item.name}</h3>
-                <p className="menu-item-description">{item.description}</p>
-                {item.dietary && (
-                  <p className="menu-item-description">Dietary: {item.dietary}</p>
-                )}
-                <p className="menu-item-price">{item.price}</p>
-              </div>
-            ))}
+            {category.items.map((item) => {
+              console.log("Rendering item:", item); // Log each item
+
+              return (
+                <div key={item.id} className="menu-item">
+                  <h3 className="menu-item-name">{item.name}</h3>
+                  <p className="menu-item-description">{item.description}</p>
+                  {item.dietary && (
+                    <p className="menu-item-description">Dietary: {item.dietary}</p>
+                  )}
+                  <p className="menu-item-subcategory">Subcategory: {item.subcategory}</p>
+                  <p className="menu-item-price">{item.price}</p>
+                </div>
+              );
+            })}
           </div>
         </section>
-      ))}
-    </div>
-  );
+      );
+    })}
+  </div>
+);
+
+
 };
 
 export default customerMenu;
