@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { BrowserRouter as Router, Route, Routes, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, Link, useNavigate } from "react-router-dom";
 import { BasketProvider } from "./BasketContext";
 import Menu from "./Menu"; // Menu component for all users to see
+import Basket from "./Basket"; // Basket component to view and manage items
 import Login from "./authentication"; // Login component for waiters and kitchen staff
 
 function App() {
@@ -10,32 +11,48 @@ function App() {
 
   return (
     <BasketProvider>
-    <Router>
-      <Routes>
+      <Router>
         {!isLoggedIn ? (
-          <Route path="*" element={<LoginWithBypass handleLogin={(role) => { setIsLoggedIn(true); setUserRole(role); }} />} />
+          <Routes>
+            <Route path="*" element={<LoginWithBypass handleLogin={(role) => { setIsLoggedIn(true); setUserRole(role); }} />} />
+          </Routes>
         ) : (
-          <Route path="*" element={<Menu />} />
+          <>
+            <Navbar />
+            <Routes>
+              <Route path="/" element={<Menu />} />
+              <Route path="/basket" element={<Basket />} />
+            </Routes>
+          </>
         )}
-      </Routes>
-    </Router>
+      </Router>
     </BasketProvider>
   );
 }
 
-// Component for login with a bypass button
+// ✅ Navbar for navigation when logged in
+function Navbar() {
+  return (
+    <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
+      <Link to="/" style={{ margin: "10px" }}>Menu</Link>
+      <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
+    </nav>
+  );
+}
+
+// ✅ Login with bypass for testing
 function LoginWithBypass({ handleLogin }) {
   const navigate = useNavigate();
 
   const handleBypassLogin = () => {
     handleLogin("waiter"); // Set default role for testing
-    navigate("/"); // Navigate to Menu
+    navigate("/"); // Navigate to Menu after login
   };
 
   return (
-    <div>
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
       <Login handleLogin={handleLogin} />
-      <button onClick={handleBypassLogin} style={{ marginTop: "10px" }}>
+      <button onClick={handleBypassLogin} style={{ marginTop: "10px", padding: "8px 16px", backgroundColor: "black", color: "white", border: "none", cursor: "pointer" }}>
         Bypass Login
       </button>
     </div>
