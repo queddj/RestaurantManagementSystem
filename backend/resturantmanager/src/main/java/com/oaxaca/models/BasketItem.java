@@ -7,6 +7,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 
 @Entity
 @Table(name = "basket_items")
@@ -18,6 +19,7 @@ public class BasketItem {
 
   @ManyToOne
   @JoinColumn(name = "basket_id", nullable = false)
+  @JsonBackReference // ✅ Fix: Prevents infinite recursion
   private Basket basket;
 
   @ManyToOne
@@ -26,7 +28,7 @@ public class BasketItem {
 
   private int quantity;
 
-  // Explicit Getters and Setters
+  // Getters and Setters
   public int getId() {
     return id;
   }

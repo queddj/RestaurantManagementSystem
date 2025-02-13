@@ -4,6 +4,8 @@ import { BasketContext } from "./BasketContext";
 const Basket = () => {
   const { basket, removeFromBasket, clearBasket } = useContext(BasketContext);
 
+  console.log("Current Basket State:", basket);
+
   return (
     <div style={{ maxWidth: "600px", margin: "auto", padding: "20px", textAlign: "center" }}>
       <h2>Your Basket</h2>
@@ -14,9 +16,9 @@ const Basket = () => {
         <div>
           {basket.map((item) => (
             <div key={item.id} style={{ padding: "10px", borderBottom: "1px solid #ddd" }}>
-              <h3>{item.menuItem.name}</h3>
+              <h3>{item.menuItem?.name || "Unknown Item"}</h3>
               <p>Quantity: {item.quantity}</p>
-              <p>Price: {item.menuItem.price}</p>
+              <p>Price: {item.menuItem?.price || "N/A"}</p>
               <button onClick={() => removeFromBasket(item.id)} style={{
                 padding: "5px 10px",
                 backgroundColor: "red",

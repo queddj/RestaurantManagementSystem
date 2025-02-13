@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import java.util.List;
 
 @Entity
@@ -20,9 +21,10 @@ public class Basket {
   private int userId;
 
   @OneToMany(mappedBy = "basket", cascade = CascadeType.ALL, orphanRemoval = true)
+  @JsonManagedReference // ✅ Fix: Prevents infinite recursion
   private List<BasketItem> basketItems;
 
-  // Explicit Getters and Setters
+  // Getters and Setters
   public int getId() {
     return id;
   }
