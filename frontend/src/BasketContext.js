@@ -6,23 +6,28 @@ export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
 
   const addToBasket = (menuItem) => {
-    setBasket((prevBasket) => {
-      const itemExists = prevBasket.find((item) => item.id === menuItem.id);
-      if (itemExists) {
-        return prevBasket.map((item) =>
-          item.id === menuItem.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      return [...prevBasket, { ...menuItem, quantity: 1 }];
-    });
-  };
+    console.log("Adding item to basket:", menuItem);
 
-  const removeFromBasket = (id) => {
-    setBasket((prevBasket) => prevBasket.filter((item) => item.id !== id));
-  };
+    fetch("http://localhost:8080/api/basket/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            userId: 1,  // Replace this with actual user logic
+            menuItemId: menuItem.id,
+            quantity: 1
+        }),
+    })
+    .then(response => response.json())
+    .then(data => console.log("Server response:", data))
+    .catch(error => console.error("Error adding to basket:", error));
+};
+
+
+
+
 
   return (
-    <BasketContext.Provider value={{ basket, addToBasket, removeFromBasket }}>
+    <BasketContext.Provider value={{ basket, addToBasket }}>
       {children}
     </BasketContext.Provider>
   );
