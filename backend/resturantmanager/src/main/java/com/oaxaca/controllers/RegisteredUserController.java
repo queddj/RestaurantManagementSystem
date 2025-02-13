@@ -17,24 +17,35 @@ public class RegisteredUserController {
     @Autowired
     private RegisteredUserRepository userRepository;
 
-    @PostMapping("/login")  // Handles login
+    @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> request) {
         String username = request.get("username");
         String password = request.get("password");
+        
+     // Log the username to confirm it's correct
+        System.out.println("Login attempt for username: " + username);
 
         Optional<RegisteredUser> userOpt = userRepository.findByUsername(username);
         Map<String, Object> response = new HashMap<>();
-
+        
         if (userOpt.isPresent()) {
             RegisteredUser user = userOpt.get();
-            if (user.getPassword().equals(password)) {  // No hashing, direct comparison
+            if (user.getPassword().equals(password)) {
                 response.put("success", true);
-                response.put("role", user.getRole()); // Sends role to frontend
+                response.put("role", user.getRole());
+                return response;
+            } else {
+                // Password mismatch
+                response.put("success", false);
+                response.put("message", "Invalid password.");
                 return response;
             }
+        } else {
+            // Username not found
+            response.put("success", false);
+            response.put("message", "User not found.");
+            return response;
         }
-
-        response.put("success", false);
-        return response;
     }
+
 }

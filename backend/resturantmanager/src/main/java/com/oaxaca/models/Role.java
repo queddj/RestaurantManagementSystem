@@ -4,5 +4,4 @@ public enum Role {
 	CUSTOMER,
 	WAITER,
 	KITCHEN_STAFF
-
 }

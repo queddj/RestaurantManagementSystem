@@ -31,7 +31,7 @@ public class RegisteredUser {
     public Long getId() {
         return id;
     }
-
+    
     public String getUsername() {
         return username;
     }

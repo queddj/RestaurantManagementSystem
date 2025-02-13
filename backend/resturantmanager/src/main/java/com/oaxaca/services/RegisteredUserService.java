@@ -22,8 +22,15 @@ public class RegisteredUserService {
         return userRepository.findById(id);
     }
 
-    public RegisteredUser createUser(String username, String password, Role role) {
-        RegisteredUser user = new RegisteredUser(username, password, role);
+    public RegisteredUser createUser(String username, String password, String roleString) {
+    	Role role;
+    	try {
+            role = Role.valueOf(roleString.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Invalid role");
+        }
+    	
+    	RegisteredUser user = new RegisteredUser(username, password, role);
         return userRepository.save(user);
     }
 
