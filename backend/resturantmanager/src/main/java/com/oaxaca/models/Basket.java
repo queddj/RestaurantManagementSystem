@@ -1,5 +1,6 @@
 package com.oaxaca.models;
 
+
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

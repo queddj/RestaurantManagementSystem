@@ -3,6 +3,7 @@ package com.oaxaca.controllers;
 import com.oaxaca.models.Basket;
 import com.oaxaca.services.BasketService;
 import java.util.Map;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -28,13 +29,14 @@ public class BasketController {
   }
 
   @PostMapping("/add")
-  public ResponseEntity<?> addItemToBasket(@RequestBody Map<String, Object> request) {
+  public ResponseEntity<?> addItemToBasket(@RequestBody Map<String, Object> request,HttpSession session) {
     try {
       int userId = (int) request.get("userId");
       int menuItemId = (int) request.get("menuItemId");
       int quantity = (int) request.get("quantity");
 
       Basket basket = basketService.addItemToBasket(userId, menuItemId, quantity);
+      session.setAttribute("basket", basket);
       return ResponseEntity.ok(basket);
     } catch (Exception e) {
       return ResponseEntity.badRequest().body("Invalid request: " + e.getMessage());
@@ -42,14 +44,17 @@ public class BasketController {
   }
 
 
-
   @DeleteMapping("/remove/{basketItemId}")
-  public void removeItem(@PathVariable int basketItemId) {
+  public void removeItem(@PathVariable int basketItemId, HttpSession session) {
     basketService.removeItemFromBasket(basketItemId);
+    Basket updatedBasket = basketService.getBasketByUserId(basketItemId); // Update after removal
+    session.setAttribute("basket", updatedBasket); // Update session
   }
 
   @DeleteMapping("/clear/{userId}")
-  public void clearBasket(@PathVariable int userId) {
+  public void clearBasket(@PathVariable int userId, HttpSession session) {
     basketService.clearBasket(userId);
+    session.removeAttribute("basket"); // Optionally clear session attribute
   }
+
 }
