@@ -1,49 +1,42 @@
 import React, { useState } from "react";
-import Menu from "./customerMenu"; // Menu component for all users to see
+import { BrowserRouter as Router, Route, Routes, useNavigate } from "react-router-dom";
+import Menu from "./Menu"; // Menu component for all users to see
 import Login from "./authentication"; // Login component for waiters and kitchen staff
-import { BrowserRouter as Router, Route, Navigate, Routes } from "react-router-dom";
 
 function App() {
-  // const [isLoggedIn, setIsLoggedIn] = useState(false);
-  // const [userRole, setUserRole] = useState(""); // can be "waiter", "kitchen staff", or ""
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState(""); // "waiter" or "kitchen staff"
 
-  // // Function to handle login
-  // const handleLogin = (role) => {
-  //   setIsLoggedIn(true);
-  //   setUserRole(role);
-  // };
+  return (
+    <Router>
+      <Routes>
+        {!isLoggedIn ? (
+          <Route path="*" element={<LoginWithBypass handleLogin={(role) => { setIsLoggedIn(true); setUserRole(role); }} />} />
+        ) : (
+          <Route path="*" element={<Menu />} />
+        )}
+      </Routes>
+    </Router>
+  );
+}
 
-  // // Function to handle logout
-  // const handleLogout = () => {
-  //   setIsLoggedIn(false);
-  //   setUserRole("");
-  // };
+// Component for login with a bypass button
+function LoginWithBypass({ handleLogin }) {
+  const navigate = useNavigate();
 
-  // return (
-  //   <Router>
-  //     <div>
-  //       {/* Conditional rendering based on login status */}
-  //       {!isLoggedIn ? (
-  //         // Show the login page if not logged in
-  //         <Login handleLogin={handleLogin} />
-  //       ) : (
-  //         // Temporary placeholder: Redirect to menu
-  //         <Navigate to="/" />
-  //       )}
+  const handleBypassLogin = () => {
+    handleLogin("waiter"); // Set default role for testing
+    navigate("/"); // Navigate to Menu
+  };
 
-  //       {/* Always show the menu, accessible to everyone */}
-  //       <Routes>
-  //         <Route path="/" element={<Menu />} />
-  //       </Routes>
-  //     </div>
-  //   </Router>
-  // );
-
-  
-
-
-  // To avoid logging in
-  return <Menu />;
+  return (
+    <div>
+      <Login handleLogin={handleLogin} />
+      <button onClick={handleBypassLogin} style={{ marginTop: "10px" }}>
+        Bypass Login
+      </button>
+    </div>
+  );
 }
 
 export default App;
