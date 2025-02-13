@@ -25,6 +25,7 @@ public class BasketService {
     return basketRepository.findByUserId(userId);
   }
 
+
   public Basket addItemToBasket(int userId, int menuItemId, int quantity) {
     Basket basket = basketRepository.findByUserId(userId);
     if (basket == null) {
@@ -56,4 +57,5 @@ public class BasketService {
       basketRepository.delete(basket);
     }
   }
+
 }
