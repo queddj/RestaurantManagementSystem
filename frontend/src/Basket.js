@@ -1,47 +1,85 @@
-import React, { useContext } from "react";
+import React, { useContext, useState } from "react";
 import { BasketContext } from "./BasketContext";
 
 const Basket = () => {
   const { basket, removeFromBasket, clearBasket } = useContext(BasketContext);
+  const [confirmedOrder, setConfirmedOrder] = useState(null);
 
-  console.log("Current Basket State:", basket);
+  // Function to confirm order
+  const confirmOrder = () => {
+    if (basket.length === 0) {
+      setConfirmedOrder("No items in the order to confirm!");
+      return;
+    }
+
+    setConfirmedOrder(basket);
+    clearBasket(); // Optional: Clears the basket after confirming
+  };
 
   return (
-    <div style={{ maxWidth: "600px", margin: "auto", padding: "20px", textAlign: "center" }}>
-      <h2>Your Basket</h2>
+    <div style={{ maxWidth: "900px", margin: "auto", padding: "20px", textAlign: "center", fontFamily: "Arial, sans-serif" }}>
+      <h1 style={{ fontSize: "32px", fontWeight: "bold" }}>Basket</h1>
+
+      {/* Confirm Order Button at the Top */}
+      <button onClick={confirmOrder} style={{
+        marginBottom: "20px",
+        padding: "12px 20px",
+        backgroundColor: "orange",
+        color: "white",
+        border: "none",
+        borderRadius: "5px",
+        cursor: "pointer",
+        fontSize: "16px",
+        fontWeight: "bold"
+      }}>
+        Confirm Order
+      </button>
+
+      {/* Display Confirmed Order Below the Button */}
+      {confirmedOrder && (
+        <div style={{
+          backgroundColor: "#f8f8f8",
+          padding: "15px",
+          marginBottom: "20px",
+          borderRadius: "10px",
+          boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)"
+        }}>
+          <h2 style={{ fontSize: "22px", fontWeight: "bold", marginBottom: "10px" }}>Confirmed Order</h2>
+          {typeof confirmedOrder === "string" ? (
+            <p style={{ color: "red", fontWeight: "bold" }}>{confirmedOrder}</p>
+          ) : (
+            <ul style={{ listStyleType: "none", padding: "0" }}>
+              {confirmedOrder.map((item, index) => (
+                <li key={index} style={{ fontSize: "16px", marginBottom: "5px" }}>
+                  {item.name} - {item.price}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {basket.length === 0 ? (
-        <p>Your basket is empty.</p>
+        <p style={{ fontSize: "18px", color: "#777" }}>Your basket is empty.</p>
       ) : (
-        <div>
-          {basket.map((item) => (
-            <div key={item.id} style={{ padding: "10px", borderBottom: "1px solid #ddd" }}>
-              <h3>{item.menuItem?.name || "Unknown Item"}</h3>
-              <p>Quantity: {item.quantity}</p>
-              <p>Price: {item.menuItem?.price || "N/A"}</p>
-              <button onClick={() => removeFromBasket(item.id)} style={{
+        <ul style={{ listStyleType: "none", padding: "0" }}>
+          {basket.map((item, index) => (
+            <li key={index} style={{ fontSize: "18px", marginBottom: "10px", padding: "10px", backgroundColor: "#fff", borderRadius: "8px", boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)" }}>
+              <strong>{item.name}</strong> - {item.price}
+              <button onClick={() => removeFromBasket(index)} style={{
+                marginLeft: "10px",
                 padding: "5px 10px",
                 backgroundColor: "red",
                 color: "white",
                 border: "none",
-                cursor: "pointer",
-                margin: "5px"
+                borderRadius: "5px",
+                cursor: "pointer"
               }}>
                 Remove
               </button>
-            </div>
+            </li>
           ))}
-          <button onClick={clearBasket} style={{
-            padding: "10px 20px",
-            backgroundColor: "black",
-            color: "white",
-            border: "none",
-            cursor: "pointer",
-            marginTop: "20px"
-          }}>
-            Clear Basket
-          </button>
-        </div>
+        </ul>
       )}
     </div>
   );
