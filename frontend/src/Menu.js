@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { BasketContext } from "./BasketContext";
 
 const initialMenu = [
   {
@@ -70,6 +71,7 @@ const Menu = () => {
   const [menu, setMenu] = useState(initialMenu);
   const [editingItem, setEditingItem] = useState(null);
   const [editValues, setEditValues] = useState({});
+  const { addToBasket } = useContext(BasketContext);
 
   
   const toggleAvailability = (categoryIndex, itemId) => {
@@ -182,6 +184,20 @@ const Menu = () => {
                     <h3 style={{ fontSize: "20px", fontWeight: "bold" }}>{item.name}</h3>
                     <p style={{ color: "#666" }}>{item.description}</p>
                     <p style={{ fontSize: "16px", fontWeight: "normal", color: "#666", marginTop: "10px" }}>{item.price}</p>
+
+                    {/* Add to Basket Button */}
+                  <button onClick={() => addToBasket(item)} style={{
+                    marginTop: "10px",
+                    padding: "8px 12px",
+                    backgroundColor: "green",
+                    color: "white",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer",
+                    fontSize: "14px"
+                  }}>
+                    Add to Basket
+                  </button>
 
                     {/* Toggle Availability Button */}
                     <button onClick={() => toggleAvailability(categoryIndex, item.id)} style={{
