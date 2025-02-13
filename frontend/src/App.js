@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { BrowserRouter as Router, Route, Routes, useNavigate } from "react-router-dom";
+import { BasketProvider } from "./BasketContext";
 import Menu from "./Menu"; // Menu component for all users to see
 import Login from "./authentication"; // Login component for waiters and kitchen staff
 
@@ -8,6 +9,7 @@ function App() {
   const [userRole, setUserRole] = useState(""); // "waiter" or "kitchen staff"
 
   return (
+    <BasketProvider>
     <Router>
       <Routes>
         {!isLoggedIn ? (
@@ -17,6 +19,7 @@ function App() {
         )}
       </Routes>
     </Router>
+    </BasketProvider>
   );
 }
 
