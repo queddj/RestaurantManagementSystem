@@ -8,24 +8,42 @@ import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import java.util.List;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "baskets")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class Basket {
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private int id;
 
   private int userId;
 
-  @OneToMany(mappedBy = "basket", cascade = CascadeType.ALL)
+  @OneToMany(mappedBy = "basket", cascade = CascadeType.ALL, orphanRemoval = true)
   private List<BasketItem> basketItems;
+
+  // Explicit Getters and Setters
+  public int getId() {
+    return id;
+  }
+
+  public void setId(int id) {
+    this.id = id;
+  }
+
+  public int getUserId() {
+    return userId;
+  }
+
+  public void setUserId(int userId) {
+    this.userId = userId;
+  }
+
+  public List<BasketItem> getBasketItems() {
+    return basketItems;
+  }
+
+  public void setBasketItems(List<BasketItem> basketItems) {
+    this.basketItems = basketItems;
+  }
 }

@@ -7,18 +7,11 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
 
 @Entity
 @Table(name = "basket_items")
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
 public class BasketItem {
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private int id;
@@ -32,4 +25,37 @@ public class BasketItem {
   private MenuItem menuItem;
 
   private int quantity;
+
+  // Explicit Getters and Setters
+  public int getId() {
+    return id;
+  }
+
+  public void setId(int id) {
+    this.id = id;
+  }
+
+  public Basket getBasket() {
+    return basket;
+  }
+
+  public void setBasket(Basket basket) {
+    this.basket = basket;
+  }
+
+  public MenuItem getMenuItem() {
+    return menuItem;
+  }
+
+  public void setMenuItem(MenuItem menuItem) {
+    this.menuItem = menuItem;
+  }
+
+  public int getQuantity() {
+    return quantity;
+  }
+
+  public void setQuantity(int quantity) {
+    this.quantity = quantity;
+  }
 }
