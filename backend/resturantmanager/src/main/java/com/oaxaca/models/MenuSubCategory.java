@@ -15,7 +15,7 @@ public class MenuSubCategory {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int subcategoryID;
 
-    // @Column(name = "subcategoryName")
+    @Column(name = "subcategory_name")
     private String subcategoryName;
 
     // @Column(name = "name")
