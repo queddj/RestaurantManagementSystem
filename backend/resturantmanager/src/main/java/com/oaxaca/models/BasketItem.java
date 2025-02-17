@@ -7,10 +7,14 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "basket_items")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class BasketItem {
 
   @Id
@@ -25,6 +29,16 @@ public class BasketItem {
   @ManyToOne
   @JoinColumn(name = "menu_item_id", nullable = false)
   private MenuItem menuItem;
+
+  public String getName() {
+    return menuItem != null ? menuItem.getName() : "Unknown Item";
+  }
+
+  public double getPrice() {
+    return menuItem != null
+        ? BigDecimal.valueOf(menuItem.getPrice()).setScale(2, RoundingMode.HALF_UP).doubleValue()
+        : 0.0;
+  }
 
   private int quantity;
 
