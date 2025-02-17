@@ -1,5 +1,5 @@
 import React, { useState, useContext } from "react";
-import { BasketContext } from "./BasketContext";
+import { BasketContext } from "../../BasketContext";
 
 const initialMenu = [
   {
