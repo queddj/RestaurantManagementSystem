@@ -186,16 +186,22 @@ const Menu = () => {
                     <p style={{ fontSize: "16px", fontWeight: "normal", color: "#666", marginTop: "10px" }}>{item.price}</p>
 
                     {/* Add to Basket Button */}
-                  <button onClick={() => addToBasket(item)} style={{
-                    marginTop: "10px",
-                    padding: "8px 12px",
-                    backgroundColor: "green",
-                    color: "white",
-                    border: "none",
-                    borderRadius: "5px",
-                    cursor: "pointer",
-                    fontSize: "14px"
-                  }}>
+                    <button 
+                    onClick={() => {
+                      console.log("📌 Clicked Item:", item);  // 🔍 Debug the selected item
+                      addToBasket(item);
+                    }}
+                    style={{
+                      marginTop: "10px",
+                      padding: "8px 12px",
+                      backgroundColor: "green",
+                      color: "white",
+                      border: "none",
+                      borderRadius: "5px",
+                      cursor: "pointer",
+                      fontSize: "14px"
+                    }}
+                  >
                     Add to Basket
                   </button>
 

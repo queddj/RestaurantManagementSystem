@@ -65,7 +65,7 @@ const Basket = () => {
         <ul style={{ listStyleType: "none", padding: "0" }}>
           {basket.map((item, index) => (
             <li key={index} style={{ fontSize: "18px", marginBottom: "10px", padding: "10px", backgroundColor: "#fff", borderRadius: "8px", boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)" }}>
-              <strong>{item.name}</strong> - {item.price}
+              <strong>{item.name ?? "Unknown Item"}</strong> - ${parseFloat(item.price).toFixed(2)}
               <button onClick={() => removeFromBasket(index)} style={{
                 marginLeft: "10px",
                 padding: "5px 10px",

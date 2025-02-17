@@ -11,43 +11,39 @@ export const BasketProvider = ({ children }) => {
   useEffect(() => {
     fetch(`http://localhost:8080/api/basket/${userId}`)
       .then(response => response.json())
-      .then(data => {
-        if (data && data.basketItems && Array.isArray(data.basketItems)) {
-          setBasket(data.basketItems);
-        }
-      })
-      .catch(error => console.error("Error fetching basket:", error));
+  .then(data => {
+    console.log("Fetched basket:", data);
+    if (data && Array.isArray(data.basketItems)) {
+      setBasket(data.basketItems);
+    } else {
+      setBasket([]); // 🔥 Ensure an empty array instead of `null`
+    }
+  })
+  .catch(error => console.error("Error fetching basket:", error));
   }, []);
 
   // ✅ Add item to basket
   const addToBasket = (menuItem) => {
-    const userId = 1; // Replace this with actual user ID from authentication
-  
-    console.log("Sending request to add item:", {
-      userId,
-      menuItemId: menuItem.id,
-      quantity: 1,
-    });
-  
+    const userId = 1; // Replace with actual user logic
+
+    // 🔍 Debugging: Log the entire menuItem object
+    console.log("📌 Selected Item Object:", menuItem);
+
     fetch("http://localhost:8080/api/basket/add", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        userId,  // ✅ Make sure this is properly defined
-        menuItemId: menuItem.id,
-        quantity: 1,
-      }),
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            userId,
+            menuItemId: menuItem.id, // ✅ Check if this matches the correct menuItem ID
+            quantity: 1,
+        }),
     })
-      .then(response => response.json())
-      .then(data => {
-        console.log("Response from server:", data);
-        if (data.basketItems) {
-          setBasket(data.basketItems);
-        } else {
-          console.error("Unexpected response format:", data);
-        }
-      })
-      .catch(error => console.error("Error adding to basket:", error));
+    .then(response => response.json())
+    .then(data => {
+        console.log("📌 Response from server:", data); // ✅ Log the server response
+        setBasket(data.basketItems || []);
+    })
+    .catch(error => console.error("Error adding to basket:", error));
   };
   
 

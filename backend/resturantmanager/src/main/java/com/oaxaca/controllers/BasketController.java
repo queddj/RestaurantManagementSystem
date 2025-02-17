@@ -1,6 +1,7 @@
 package com.oaxaca.controllers;
 
 import com.oaxaca.models.Basket;
+import com.oaxaca.repositories.BasketItemRepository;
 import com.oaxaca.services.BasketService;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,9 @@ public class BasketController {
   @Autowired
   private BasketService basketService;
 
+  @Autowired
+  private BasketItemRepository basketItemRepository;
+
   @GetMapping("/{userId}")
   public ResponseEntity<?> getUserBasket(@PathVariable int userId) {
     Basket basket = basketService.getBasketByUserId(userId);
@@ -30,6 +34,9 @@ public class BasketController {
     if (basket == null) {
       return ResponseEntity.ok(new Basket()); // ✅ Return an empty JSON object
     }
+
+    basket.setBasketItems(basketItemRepository.findByBasketId(basket.getId()));
+
 
     return ResponseEntity.ok(basket);
   }

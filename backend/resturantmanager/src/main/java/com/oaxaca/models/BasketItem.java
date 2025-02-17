@@ -1,48 +1,34 @@
 package com.oaxaca.models;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
-import java.math.BigDecimal;
-import java.math.RoundingMode;
-import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
 @Table(name = "basket_items")
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"}) // Prevents serialization issues
 public class BasketItem {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private int id;
 
-  @ManyToOne
-  @JoinColumn(name = "basket_id", nullable = false)
-  @JsonBackReference // ✅ Fix: Prevents infinite recursion
-  private Basket basket;
-
-  @ManyToOne
+  @ManyToOne(fetch = FetchType.EAGER) // 🔥 Ensure MenuItem is always fully fetched
   @JoinColumn(name = "menu_item_id", nullable = false)
   private MenuItem menuItem;
 
-  public String getName() {
-    return menuItem != null ? menuItem.getName() : "Unknown Item";
-  }
-
-  public double getPrice() {
-    return menuItem != null
-        ? BigDecimal.valueOf(menuItem.getPrice()).setScale(2, RoundingMode.HALF_UP).doubleValue()
-        : 0.0;
-  }
+  @ManyToOne
+  @JoinColumn(name = "basket_id", nullable = false)
+  private Basket basket;
 
   private int quantity;
 
-  // Getters and Setters
   public int getId() {
     return id;
   }
@@ -51,13 +37,10 @@ public class BasketItem {
     this.id = id;
   }
 
-  public Basket getBasket() {
-    return basket;
-  }
-
   public void setBasket(Basket basket) {
     this.basket = basket;
   }
+
 
   public MenuItem getMenuItem() {
     return menuItem;
@@ -73,5 +56,14 @@ public class BasketItem {
 
   public void setQuantity(int quantity) {
     this.quantity = quantity;
+  }
+
+  // ✅ Explicitly return the correct menuItem name
+  public String getName() {
+    return menuItem != null ? menuItem.getName() : "Unknown Item";
+  }
+
+  public double getPrice() {
+    return menuItem != null ? menuItem.getPrice() : 0.0;
   }
 }
