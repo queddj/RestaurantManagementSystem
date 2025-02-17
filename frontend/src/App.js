@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import { BrowserRouter as Router, Route, Routes, Link, useNavigate } from "react-router-dom";
 import { BasketProvider } from "./BasketContext";
-import Menu from "./Menu"; // Menu component for all users to see
-import Basket from "./Basket"; // Basket component to view and manage items
-import Login from "./authentication"; // Login component for waiters and kitchen staff
+import Menu from "./components/menu/Menu";
+import Basket from "./Basket";
+import Login from "./components/authentication/authentication";
+import WaiterDashboard from "./components/dashboard/WaiterDashboard";
+import KitchenDashboard from "./components/dashboard/KitchenStaffDashboard";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -15,7 +17,7 @@ function App() {
   };
 
   return (
-    <BasketProvider>
+	<BasketProvider>
       <Router>
         {!isLoggedIn ? (
           <Routes>
@@ -26,10 +28,12 @@ function App() {
           </Routes>
         ) : (
           <>
-            <Navbar />
+            <Navbar userRole={userRole} /> {/* Pass userRole to Navbar */}
             <Routes>
               <Route path="/" element={<Menu />} />
               <Route path="/basket" element={<Basket />} />
+			  {userRole === "WAITER" && <Route path="/dashboard" element={<WaiterDashboard />} />}
+			  {userRole === "KITCHEN_STAFF" && <Route path="/dashboard" element={<KitchenDashboard />} />}
             </Routes>
           </>
         )}
@@ -39,21 +43,25 @@ function App() {
 }
 
 // Navbar
-function Navbar() {
+function Navbar({ userRole }) {
   return (
     <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
       <Link to="/" style={{ margin: "10px" }}>Menu</Link>
       <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
+      {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
+        <Link to={`/${userRole}Dashboard`} style={{ margin: "10px" }}>Dashboard</Link>
+      )}
     </nav>
   );
 }
+
 
 // Bypass login for testing
 function LoginWithBypass({ handleLogin }) {
   const navigate = useNavigate();
 
   const handleBypassLogin = () => {
-    handleLogin("waiter"); // Set default role for testing
+    handleLogin(""); // Set default role for testing
     navigate("/"); // Navigate to Menu after login
   };
 
