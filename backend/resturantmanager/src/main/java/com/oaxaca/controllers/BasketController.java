@@ -3,7 +3,6 @@ package com.oaxaca.controllers;
 import com.oaxaca.models.Basket;
 import com.oaxaca.services.BasketService;
 import java.util.Map;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -14,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import jakarta.servlet.http.HttpSession;
 
 @RestController
 @RequestMapping("/api/basket")
@@ -24,24 +24,42 @@ public class BasketController {
   private BasketService basketService;
 
   @GetMapping("/{userId}")
-  public Basket getUserBasket(@PathVariable int userId) {
-    return basketService.getBasketByUserId(userId);
+  public ResponseEntity<?> getUserBasket(@PathVariable int userId) {
+    Basket basket = basketService.getBasketByUserId(userId);
+
+    if (basket == null) {
+      return ResponseEntity.ok(new Basket()); // ✅ Return an empty JSON object
+    }
+
+    return ResponseEntity.ok(basket);
   }
 
+
   @PostMapping("/add")
-  public ResponseEntity<?> addItemToBasket(@RequestBody Map<String, Object> request,HttpSession session) {
+  public ResponseEntity<?> addItemToBasket(@RequestBody Map<String, Object> request) {
+    System.out.println("Received request: " + request);
+
+    if (!request.containsKey("userId") || !request.containsKey("menuItemId")
+        || !request.containsKey("quantity")) {
+      return ResponseEntity.badRequest().body("{\"error\": \"Missing required fields\"}"); // ✅
+                                                                                           // Return
+                                                                                           // valid
+                                                                                           // JSON
+    }
+
     try {
       int userId = (int) request.get("userId");
       int menuItemId = (int) request.get("menuItemId");
       int quantity = (int) request.get("quantity");
 
       Basket basket = basketService.addItemToBasket(userId, menuItemId, quantity);
-      session.setAttribute("basket", basket);
       return ResponseEntity.ok(basket);
     } catch (Exception e) {
-      return ResponseEntity.badRequest().body("Invalid request: " + e.getMessage());
+      return ResponseEntity.badRequest()
+          .body("{\"error\": \"Invalid request: " + e.getMessage() + "\"}"); // ✅ Return valid JSON
     }
   }
+
 
 
   @DeleteMapping("/remove/{basketItemId}")

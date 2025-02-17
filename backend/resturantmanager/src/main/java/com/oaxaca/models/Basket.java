@@ -2,6 +2,7 @@ package com.oaxaca.models;
 
 
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -19,6 +20,7 @@ public class Basket {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private int id;
 
+  @Column(name = "user_id", nullable = false)
   private int userId;
 
   @OneToMany(mappedBy = "basket", cascade = CascadeType.ALL, orphanRemoval = true)

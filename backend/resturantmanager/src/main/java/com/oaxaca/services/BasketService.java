@@ -27,11 +27,17 @@ public class BasketService {
 
 
   public Basket addItemToBasket(int userId, int menuItemId, int quantity) {
+    System.out.println(
+        "Received userId: " + userId + ", menuItemId: " + menuItemId + ", quantity: " + quantity); // ✅
+                                                                                                   // Debugging
+
     Basket basket = basketRepository.findByUserId(userId);
+
     if (basket == null) {
       basket = new Basket();
-      basket.setUserId(userId);
+      basket.setUserId(userId); // ✅ Ensure userId is set
       basket = basketRepository.save(basket);
+      System.out.println("Created new basket: " + basket);
     }
 
     MenuItem menuItem = menuItemRepository.findById(menuItemId)
@@ -42,9 +48,12 @@ public class BasketService {
     basketItem.setMenuItem(menuItem);
     basketItem.setQuantity(quantity);
 
+    System.out.println("Adding item to basket: " + basketItem);
     basketItemRepository.save(basketItem);
+
     return basket;
   }
+
 
   public void removeItemFromBasket(int basketItemId) {
     basketItemRepository.deleteById(basketItemId);

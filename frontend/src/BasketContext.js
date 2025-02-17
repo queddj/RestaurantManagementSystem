@@ -6,6 +6,10 @@ export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
   const userId = 1; // Replace this with actual user logic
 
+  if (!basket || !Array.isArray(basket)) {
+    return <p>Loading basket...</p>; // ✅ Prevent crash if basket is null
+  }
+
   useEffect(() => {
     fetch(`http://localhost:8080/api/basket/${userId}`)
       .then(response => response.json())
@@ -23,10 +27,20 @@ export const BasketProvider = ({ children }) => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId, menuItemId: menuItem.id, quantity: 1 }),
-    })
-      .then(response => response.json())
-      .then(data => setBasket(data.basketItems))
-      .catch(error => console.error("Error adding to basket:", error));
+
+  })
+  .then(response => response.text())  // Read response as text first
+  .then(text => {
+      console.log("Raw Response:", text);
+      try {
+          return JSON.parse(text); // ✅ Attempt to parse JSON
+      } catch (e) {
+          throw new Error("Invalid JSON response: " + text);
+      }
+  })
+  .then(data => setBasket(data.basketItems))
+  .catch(error => console.error("Error adding to basket:", error));
+  
   };
 
   // ✅ Remove individual item from basket
