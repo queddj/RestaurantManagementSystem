@@ -6,9 +6,7 @@ export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
   const userId = 1; // Replace this with actual user logic
 
-  if (!basket || !Array.isArray(basket)) {
-    return <p>Loading basket...</p>; // ✅ Prevent crash if basket is null
-  }
+  
 
   useEffect(() => {
     fetch(`http://localhost:8080/api/basket/${userId}`)
@@ -23,25 +21,35 @@ export const BasketProvider = ({ children }) => {
 
   // ✅ Add item to basket
   const addToBasket = (menuItem) => {
+    const userId = 1; // Replace this with actual user ID from authentication
+  
+    console.log("Sending request to add item:", {
+      userId,
+      menuItemId: menuItem.id,
+      quantity: 1,
+    });
+  
     fetch("http://localhost:8080/api/basket/add", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId, menuItemId: menuItem.id, quantity: 1 }),
-
-  })
-  .then(response => response.text())  // Read response as text first
-  .then(text => {
-      console.log("Raw Response:", text);
-      try {
-          return JSON.parse(text); // ✅ Attempt to parse JSON
-      } catch (e) {
-          throw new Error("Invalid JSON response: " + text);
-      }
-  })
-  .then(data => setBasket(data.basketItems))
-  .catch(error => console.error("Error adding to basket:", error));
-  
+      body: JSON.stringify({
+        userId,  // ✅ Make sure this is properly defined
+        menuItemId: menuItem.id,
+        quantity: 1,
+      }),
+    })
+      .then(response => response.json())
+      .then(data => {
+        console.log("Response from server:", data);
+        if (data.basketItems) {
+          setBasket(data.basketItems);
+        } else {
+          console.error("Unexpected response format:", data);
+        }
+      })
+      .catch(error => console.error("Error adding to basket:", error));
   };
+  
 
   // ✅ Remove individual item from basket
   const removeFromBasket = (basketItemId) => {
@@ -62,6 +70,10 @@ export const BasketProvider = ({ children }) => {
       .then(() => setBasket([]))
       .catch(error => console.error("Error clearing basket:", error));
   };
+
+  if (!basket || !Array.isArray(basket)) {
+    return <p>Loading basket...</p>; // ✅ Prevent crash if basket is null
+  }
 
   return (
     <BasketContext.Provider value={{ basket, addToBasket, removeFromBasket, clearBasket }}>
