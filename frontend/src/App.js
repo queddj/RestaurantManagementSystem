@@ -4,9 +4,6 @@ import { BasketProvider } from "./BasketContext";
 import Menu from "./Menu"; // Menu component for all users to see
 import Basket from "./Basket"; // Basket component to view and manage items
 import Login from "./authentication"; // Login component for waiters and kitchen staff
-import WaiterLogin from "./WaiterLogin"; // Waiter login
-import WaiterDashboard from "./WaiterDashboard"; // Waiter's dashboard
-
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -22,9 +19,10 @@ function App() {
       <Router>
         {!isLoggedIn ? (
           <Routes>
-            <Route path="*"element={<LoginWithBypass handleLogin={handleLogin} />} />
-            <Route  path="/waiter-login" element={<WaiterLogin handleLogin={handleLogin} />} /> {/* New Waiter Login Route */}
-            
+            <Route
+              path="*"
+              element={<LoginWithBypass handleLogin={handleLogin} />}
+            />
           </Routes>
         ) : (
           <>
@@ -32,7 +30,6 @@ function App() {
             <Routes>
               <Route path="/" element={<Menu />} />
               <Route path="/basket" element={<Basket />} />
-              {userRole === "waiter" && <Route path="/waiter-dashboard" element={<WaiterDashboard />} />}
             </Routes>
           </>
         )}
@@ -47,7 +44,6 @@ function Navbar() {
     <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
       <Link to="/" style={{ margin: "10px" }}>Menu</Link>
       <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
-      <Link to="/waiter-login" style={{ margin: "10px" }}>Waiter Login</Link> {/* New Link to Waiter Login */}
     </nav>
   );
 }
@@ -59,7 +55,6 @@ function LoginWithBypass({ handleLogin }) {
   const handleBypassLogin = () => {
     handleLogin("waiter"); // Set default role for testing
     navigate("/"); // Navigate to Menu after login
-    
   };
 
   return (

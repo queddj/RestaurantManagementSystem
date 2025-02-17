@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import axios from 'axios';
-import { useNavigate } from 'react-router-dom'; // Import useNavigate for navigation
 
 function Login({ handleLogin }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
-  const navigate = useNavigate(); // Initialise navigation  
 
   const handleLoginClick = async (e) => {
     e.preventDefault();
@@ -27,7 +25,6 @@ function Login({ handleLogin }) {
       setErrorMessage('Login failed. Please try again.');
     }
   };
-  
 
   return (
     <div>
@@ -53,11 +50,6 @@ function Login({ handleLogin }) {
       </form>
 
       {errorMessage && <p>{errorMessage}</p>}
-
-        {/* Waiter Login Button */}
-        <button onClick={() => navigate('/waiter-login')} style={{ marginTop: '10px' }}>
-        Waiter Login
-        </button>
     </div>
   );
 }
