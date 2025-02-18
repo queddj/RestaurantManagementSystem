@@ -1,9 +1,11 @@
 import React, { useEffect, useState} from "react";
+import { BasketContext } from "../../BasketContext";
 import "./Menu.css";
 
 const customerMenu = () => { 
   const [menuData, setMenuData] = useState([]);
-
+  const { addToBasket } = useContext(BasketContext);
+  
   const fetchMenuItems = async () => {
     try{
       const categoryDB = await fetch('http://localhost:8080/api/menu-categories');
@@ -15,19 +17,19 @@ const customerMenu = () => {
       const itemDB = await fetch('http://localhost:8080/api/menu');
       const items = await itemDB.json();
 
-      console.log("Categories:", categories);
-      console.log("Subcategories:", subCategories);
-      console.log("Items:", items);
+      // console.log("Categories:", categories);
+      // console.log("Subcategories:", subCategories);
+      // console.log("Items:", items);
 
       const categorisedMenu = categories.map((category) => {
 
         //console.log("Checking category:", category); // check what category looks like
-        console.log("Items array before filtering:", items);
+        //console.log("Items array before filtering:", items);
 
         const filteredItems = items.filter((item) => {
           // console.log("Checking item:", item); // check what item looks like
-          console.log("Checking item:", item); // check item structure
-          console.log("Comparing:", item.category.categoryID, category.categoryID); // show comparing ids
+          // console.log("Checking item:", item); // check item structure
+          // console.log("Comparing:", item.category.categoryID, category.categoryID); // show comparing ids
           return item.category.categoryID === category.categoryID; // add items matching category
         });
 
@@ -35,10 +37,14 @@ const customerMenu = () => {
           category: category.categoryName,
           description: category.description,
           items: filteredItems.map((item) => {
-            // find subcategory name using subcategoryID from subCategories array
+            //console.log("Subcategories Data:", subCategories);
+            console.log("Item subcategoryID:", item.subcategory ? item.subcategory.subcategoryID: "No subcategory");
+
             const subcategoryName = subCategories.find(
-              (sub) => sub.subcategoryID === item.subcategoryID
-            )?.subcategoryName || "No Subcategory";
+              (sub) => sub.subcategoryID === item.subcategory?.subcategoryID
+            )?.subcategoryName || "";
+
+            console.log(`Resolved subcategory for ${item.name}:`, subcategoryName)
   
             return {
               id: item.menuID,
@@ -142,41 +148,49 @@ const customerMenu = () => {
 return (
   <div className='menu-container'>
     {menuData.map((category, categoryIndex) => {
-      console.log("loading category:", category); // see which category is being looked into
+      // Group items by subcategory
+      const subcategories = {};
+      category.items.forEach((item) => {
+        // console.log("Item being processed:", item); // Debugging
+        console.log("Subcategory:", item.subcategory); // Check if subcategory exists
+
+
+        if (!subcategories[item.subcategory]) {
+          subcategories[item.subcategory] = [];
+        }
+        subcategories[item.subcategory].push(item);
+      });
 
       return (
         <section key={categoryIndex} className="category-section">
-          <h2 className="category-heading">
-            {category.category}
-          </h2>
-          <p className="category-description">
-            {category.description}
-          </p>
+          <h2 className="category-heading">{category.category}</h2>
+          <p className="category-description">{category.description}</p>
 
-          <div className="menu-items">
-            {category.items.map((item) => {
-              console.log("Rendering item:", item); // Log each item
-
-              return (
-                <div key={item.id} className="menu-item">
-                  <h3 className="menu-item-name">{item.name}</h3>
-                  <p className="menu-item-description">{item.description}</p>
-                  {item.dietary && (
-                    <p className="menu-item-description">Dietary: {item.dietary}</p>
-                  )}
-                  <p className="menu-item-subcategory">Subcategory: {item.subcategory}</p>
-                  <p className="menu-item-price">{item.price}</p>
+          {/* <div className="menu-items"> */}
+            {Object.entries(subcategories).map(([subcategory, items]) => (
+              <div key={subcategory} className="subcategory-group">
+                <h3 className="subcategory-heading">{subcategory}</h3>
+                <div className="menu-items">
+                  {items.map((item) => (
+                    <div key={item.id} className="menu-item">
+                      <h4 className="menu-item-name">{item.name}</h4>
+                      <p className="menu-item-description">{item.description}</p>
+                      {item.price && (
+                        <p className="menu-item-price">{item.price}</p>
+                      )}
+                      {item.dietary && (
+                        <p className="menu-item-dietary">{item.dietary}</p>)}
+                    </div>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
+              </div>
+            ))}
+          {/*</div>*/}
         </section>
       );
     })}
   </div>
 );
-
-
 };
 
 export default customerMenu;
