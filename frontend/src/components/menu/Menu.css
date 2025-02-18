@@ -100,16 +100,19 @@
   }
   
   .add-basket-button {
+    font-size: 0.65rem;
     background-color: #4caf50;
     color: white;
   }
   
   .toggle-availability-button {
+    font-size: 0.65rem;
     background-color: #f39c12;
     color: white;
   }
   
   .edit-button {
+    font-size: 0.65rem;
     background-color: #3498db;
     color: white;
   }
@@ -127,4 +130,8 @@
   button:hover {
     opacity: 0.8;
   }
-  
+
+  .unavailable {
+    opacity: 0.5;
+    text-decoration: line-through;
+  }  

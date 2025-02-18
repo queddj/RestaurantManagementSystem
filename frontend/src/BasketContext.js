@@ -26,19 +26,24 @@ export const BasketProvider = ({ children }) => {
   const addToBasket = (menuItem) => {
     const userId = 1; // Replace with actual user logic
 
+    const payload = {
+      userId,
+      menuItemId: menuItem.id,
+      quantity: 1,
+    };
+
     // 🔍 Debugging: Log the entire menuItem object
-    console.log("📌 Selected Item Object:", menuItem);
+    console.log("payload being sent:", payload);
 
     fetch("http://localhost:8080/api/basket/add", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            userId,
-            menuItemId: menuItem.id, // ✅ Check if this matches the correct menuItem ID
-            quantity: 1,
-        }),
+        body: JSON.stringify(payload),
     })
-    .then(response => response.json())
+    .then(response => {
+      console.log("response status:", response.status);
+      return response.json();
+    })
     .then(data => {
         console.log("📌 Response from server:", data); // ✅ Log the server response
         setBasket(data.basketItems || []);
@@ -49,10 +54,16 @@ export const BasketProvider = ({ children }) => {
 
   // ✅ Remove individual item from basket
   const removeFromBasket = (basketItemId) => {
+    console.log("Deleting basket item ID:", basketItemId);
     fetch(`http://localhost:8080/api/basket/remove/${basketItemId}`, {
       method: "DELETE",
     })
-      .then(() => {
+      .then(response => {
+        if(response.ok){
+          console.log("item removed");
+        }else{
+          console.log("failed to remove item");
+        }
         setBasket(prevBasket => prevBasket.filter(item => item.id !== basketItemId));
       })
       .catch(error => console.error("Error removing item from basket:", error));

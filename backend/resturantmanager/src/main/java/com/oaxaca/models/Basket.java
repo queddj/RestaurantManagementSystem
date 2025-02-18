@@ -20,7 +20,7 @@ public class Basket {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private int id;
 
-  @Column(name = "user_id", nullable = false)
+  @Column(name = "user_id")
   private int userId;
 
   @OneToMany(mappedBy = "basket", cascade = CascadeType.ALL, orphanRemoval = true)

@@ -1,10 +1,10 @@
-import React, { useEffect, useState} from "react";
+import React, { useEffect, useState, useContext} from "react";
 import { BasketContext } from "../../BasketContext";
 import "./Menu.css";
 
 const Menu = () => { 
   const [menuData, setMenuData] = useState([]);
-  //const { addToBasket } = useContext(BasketContext);
+  const { addToBasket } = useContext(BasketContext);
   const [editingItem, setEditingItem] = useState(null);
   const [editValues, setEditValues] = useState({});
 
@@ -40,13 +40,13 @@ const Menu = () => {
           description: category.description,
           items: filteredItems.map((item) => {
             //console.log("Subcategories Data:", subCategories);
-            console.log("Item subcategoryID:", item.subcategory ? item.subcategory.subcategoryID: "No subcategory");
+            // console.log("Item subcategoryID:", item.subcategory ? item.subcategory.subcategoryID: "No subcategory");
 
             const subcategoryName = subCategories.find(
               (sub) => sub.subcategoryID === item.subcategory?.subcategoryID
             )?.subcategoryName || "";
 
-            console.log(`Resolved subcategory for ${item.name}:`, subcategoryName)
+            // console.log(`Resolved subcategory for ${item.name}:`, subcategoryName)
   
             return {
               id: item.menuID,
@@ -55,6 +55,7 @@ const Menu = () => {
               price: `£${item.price.toFixed(2)}`,
               dietary: item.vegan ? "V VG" : item.vegetarian ? "V" : " ",
               subcategory: subcategoryName, // add subcategory name here
+              available: true,
             };
           }),
         };
@@ -85,10 +86,32 @@ const Menu = () => {
       }
       return category;
     });
-
     setMenuData(updatedMenu);
     setEditingItem(null);
   };
+
+  const toggleAvailability = (categoryIndex, itemId) => {
+    // console.log(`Toggling availability for item ${itemId} in category ${categoryIndex}`);
+
+    const updatedMenu = menuData.map((category, index) => {
+      if (index === categoryIndex) {
+        return {
+          ...category,
+          items: category.items.map(item =>
+            item.id === itemId ? { ...item, available: !item.available } : item
+          )
+        };
+      }
+      return category;
+    });
+    setMenuData(updatedMenu);
+    // console.log(menuData);
+  };
+
+  // useEffect(() => {
+  //   console.log("Updated menu data:", menuData);
+  // }, [menuData]); 
+  
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
@@ -113,7 +136,7 @@ return (
       const subcategories = {};
       category.items.forEach((item) => {
         // console.log("Item being processed:", item); // Debugging
-        console.log("Subcategory:", item.subcategory); // Check if subcategory exists
+        // console.log("Subcategory:", item.subcategory); // Check if subcategory exists
 
 
         if (!subcategories[item.subcategory]) {
@@ -132,7 +155,7 @@ return (
                 <h3 className="subcategory-heading">{subcategory}</h3>
                   <div className="menu-items">
                     {items.map((item) => (
-                      <div key={item.id} className="menu-item">
+                      <div key={item.id} className={`menu-item ${item.available ? '' : 'unavailable'}`}>
                         <h4 className="menu-item-name">{item.name}</h4>
                         <p className="menu-item-description">{item.description}</p>
                         {item.dietary && (
@@ -166,13 +189,17 @@ return (
                       )}
 
                       <div className="button-container">
-                      <button className="edit-button" onClick={() => handleEditClick(categoryIndex, item)}>
-                        Edit
-                      </button>
+                        <button className="edit-button" onClick={() => handleEditClick(categoryIndex, item)}>
+                          Edit
+                        </button>
 
-                      <button className="add-basket-button" onClick={() => addToBasketHandler(item)}>
-                        Add to Basket
-                      </button>
+                        <button className="add-basket-button" onClick={() => addToBasketHandler(item)}>
+                          Add to Basket
+                        </button>
+
+                        <button className="toggle-availability-button" onClick={() => toggleAvailability(categoryIndex, item.id)}>
+                          {item.available ? "unavailable" : "available"}
+                        </button>
                       </div>
                     </div>
                   ))}
