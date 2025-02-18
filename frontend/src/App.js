@@ -32,8 +32,8 @@ function App() {
             <Routes>
               <Route path="/" element={<Menu />} />
               <Route path="/basket" element={<Basket />} />
-			  {userRole === "WAITER" && <Route path="/dashboard" element={<WaiterDashboard />} />}
-			  {userRole === "KITCHEN_STAFF" && <Route path="/dashboard" element={<KitchenDashboard />} />}
+			  {userRole === "WAITER" && <Route path="/WAITERDashboard" element={<WaiterDashboard />} />}
+			  {userRole === "KITCHEN_STAFF" && <Route path="/KITCHEN_STAFFDashboard" element={<KitchenDashboard />} />}
             </Routes>
           </>
         )}
