@@ -28,6 +28,7 @@ public class MenuItem {
   private Float price;
   private boolean vegan;
   private boolean vegetarian;
+  private boolean gluten;
   private String description;
 
   @ManyToOne
@@ -86,8 +87,16 @@ public class MenuItem {
     return vegetarian;
   }
 
-  public void setVegetarian(boolean vegetarian) {
+  public void setVegetarian(boolean gluten) {
     this.vegetarian = vegetarian;
+  }
+  
+  public boolean isGlutenFree() {
+    return gluten;
+  }
+
+  public void setGlutenFree(boolean gluten) {
+    this.gluten = gluten;
   }
 
   public String getDescription() {

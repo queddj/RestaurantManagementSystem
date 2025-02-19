@@ -33,6 +33,7 @@ public class MenuItemService {
                     item.setPrice(updatedItem.getPrice());
                     item.setVegan(updatedItem.isVegan());
                     item.setVegetarian(updatedItem.isVegetarian());
+                    item.setGlutenFree(updatedItem.isGlutenFree());
                     item.setDescription(updatedItem.getDescription());
                     item.setCategory(updatedItem.getCategory());
                     item.setSubcategory(updatedItem.getSubcategory());

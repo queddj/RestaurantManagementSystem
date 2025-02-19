@@ -3,10 +3,18 @@ import { BasketContext } from "../../BasketContext";
 import "./Menu.css";
 
 const Menu = () => { 
-  const [menuData, setMenuData] = useState([]);
+  const [menuData, setMenuData] = useState(() => {
+    const savedMenu = localStorage.getItem("menuData");
+    return savedMenu ? JSON.parse(savedMenu) : [];
+  });
+  const [searchInput, setSearchInput] = useState("");
   const { addToBasket } = useContext(BasketContext);
   const [editingItem, setEditingItem] = useState(null);
   const [editValues, setEditValues] = useState({});
+  const [filters, setFilters] = useState([]); 
+  const [minPrice, setMinPrice] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
+  const [dropdownVisible, setDropdownVisible] = useState(false);
 
   const fetchMenuItems = async () => {
     try{
@@ -21,7 +29,7 @@ const Menu = () => {
 
       // console.log("Categories:", categories);
       // console.log("Subcategories:", subCategories);
-      // console.log("Items:", items);
+      console.log("Items:", items);
 
       const categorisedMenu = categories.map((category) => {
 
@@ -53,7 +61,9 @@ const Menu = () => {
               name: item.name,
               description: item.description,
               price: `£${item.price.toFixed(2)}`,
-              dietary: item.vegan ? "V VG" : item.vegetarian ? "V" : " ",
+              dietary: `${item.vegan ? "V" : ""} ${item.vegetarian ? "VG" : ""} ${item.glutenFree ? "GF" : ""}`.trim(),
+              // vegan: item.vegan,
+              // vegetarian: item.vegetarian,
               subcategory: subcategoryName, // add subcategory name here
               available: true,
             };
@@ -62,6 +72,7 @@ const Menu = () => {
       });
 
       setMenuData(categorisedMenu);
+      localStorage.setItem("menuData", JSON.stringify(categorisedMenu));
     }catch(error){
       console.error('Error fetching items', error);
     }
@@ -87,6 +98,7 @@ const Menu = () => {
       return category;
     });
     setMenuData(updatedMenu);
+    localStorage.setItem("menuData", JSON.stringify(updatedMenu));
     setEditingItem(null);
   };
 
@@ -105,6 +117,7 @@ const Menu = () => {
       return category;
     });
     setMenuData(updatedMenu);
+    localStorage.setItem("menuData", JSON.stringify(updatedMenu));
     // console.log(menuData);
   };
 
@@ -126,90 +139,191 @@ const Menu = () => {
     const getMenuData = async () => {
       await fetchMenuItems();
     }
-    getMenuData();
-}, []);
+    localStorage.removeItem('menuData');
+    if(!menuData.length){
+      getMenuData();
+    }
+  }, []);
 
-return (
-  <div className='menu-container'>
-    {menuData.map((category, categoryIndex) => {
-      // Group items by subcategory
-      const subcategories = {};
-      category.items.forEach((item) => {
-        // console.log("Item being processed:", item); // Debugging
-        // console.log("Subcategory:", item.subcategory); // Check if subcategory exists
+  const handleFilterChange = (e) => {
+    const { value } = e.target;
+    setFilters((prevFilters) =>
+      prevFilters.includes(value)
+        ? prevFilters.filter((filter) => filter !== value)
+        : [...prevFilters, value]
+    );
+  };
 
+  const handlePriceChange = (e) => {
+    const { name, value } = e.target;
+    if (name === "minPrice") setMinPrice(value);
+    else setMaxPrice(value);
+  };
 
-        if (!subcategories[item.subcategory]) {
-          subcategories[item.subcategory] = [];
-        }
-        subcategories[item.subcategory].push(item);
-      });
+  const toggleDropdown = () => setDropdownVisible(!dropdownVisible);
 
-      return (
-        <section key={categoryIndex} className="category-section">
-          <h2 className="category-heading">{category.category}</h2>
-          <p className="category-description">{category.description}</p>
+  return (
+    <div className="menu-container">
+      {/* Search Input Field */}
+      <input
+        type="text"
+        placeholder="Search menu..."
+        value={searchInput}
+        onChange={(e) => setSearchInput(e.target.value)}
+        className="search-input"
+      />
+      <button onClick={toggleDropdown}>Filter</button>
+      
+      {dropdownVisible && (
+      <div className="dropdown">
+<div>
+            <label>
+              Vegan
+              <input
+                type="checkbox"
+                value="Vegan"
+                onChange={handleFilterChange}
+                checked={filters.includes("Vegan")}
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              Vegetarian
+              <input
+                type="checkbox"
+                value="Vegetarian"
+                onChange={handleFilterChange}
+                checked={filters.includes("Vegetarian")}
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              Gluten-Free
+              <input
+                type="checkbox"
+                value="Gluten-Free"
+                onChange={handleFilterChange}
+                checked={filters.includes("Gluten-Free")}
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              Min Price
+              <input
+                type="number"
+                name="minPrice"
+                value={minPrice}
+                onChange={handlePriceChange}
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              Max Price
+              <input
+                type="number"
+                name="maxPrice"
+                value={maxPrice}
+                onChange={handlePriceChange}
+              />
+            </label>
+          </div>
+        </div>
+      )}
+  
+      {menuData
+        .map((category, categoryIndex) => {
+          const filteredItems = category.items.filter((item) =>
+            item.name.toLowerCase().includes(searchInput.toLowerCase()) ||
+            item.subcategory.toLowerCase().includes(searchInput.toLowerCase()) ||
+            category.category.toLowerCase().includes(searchInput.toLowerCase())
+          );
+  
+          // if no items in category, skip
+          if (filteredItems.length === 0) return null;
 
-            {Object.entries(subcategories).map(([subcategory, items]) => (
-              <div key={subcategory} className="subcategory-group">
-                <h3 className="subcategory-heading">{subcategory}</h3>
+          const subcategories = {};
+          filteredItems.forEach((item) => {
+            if (!subcategories[item.subcategory]) {
+              subcategories[item.subcategory] = [];
+            }
+            subcategories[item.subcategory].push(item);
+          });
+  
+          return (
+            <section key={categoryIndex} className="category-section">
+              <h2 className="category-heading">{category.category}</h2>
+              <p className="category-description">{category.description}</p>
+  
+              {Object.entries(subcategories).map(([subcategory, items]) => (
+                <div key={subcategory} className="subcategory-group">
+                  <h3 className="subcategory-heading">{subcategory}</h3>
                   <div className="menu-items">
-                    {items.map((item) => (
-                      <div key={item.id} className={`menu-item ${item.available ? '' : 'unavailable'}`}>
+                    {items
+                      .filter((item) => {
+                        const itemPrice = parseFloat(item.price.replace('£', '')); // Remove the '£' and convert to number
+                        const min = minPrice ? itemPrice >= parseFloat(minPrice) : true;
+                        const max = maxPrice ? itemPrice <= parseFloat(maxPrice) : true;
+
+                        // console.log(menuData);
+
+                        //console.log(filters);
+                        // console.log("vegan: " + item.dietary.includes("V"));
+                        // console.log("vegetarian: " + item.dietary.includes("VG"));
+
+                        const dietaryFilter = filters.length > 0 
+                          ? filters.every((filter) => {
+                            if (filter.includes("Vegan")) return item.dietary.includes("V");
+                            if (filter.includes("Vegetarian")) return item.dietary.includes("VG");
+                            if (filter.includes("Gluten-Free")) return item.dietary.includes("G")
+                            return false;
+                        })
+                        : true;
+                        
+                        return min && max && dietaryFilter;
+                      })
+                    .map((item) => (
+                      <div key={item.id} className={`menu-item ${item.available ? "" : "unavailable"}`}>
                         <h4 className="menu-item-name">{item.name}</h4>
                         <p className="menu-item-description">{item.description}</p>
-                        {item.dietary && (
-                          <p className="menu-item-dietary">{item.dietary}</p>
+                        {item.dietary && <p className="menu-item-dietary">{item.dietary}</p>}
+                        {item.price && <p className="menu-item-price">{item.price}</p>}
+  
+                        {/* Editing Mode */}
+                        {editingItem?.id === item.id && (
+                          <div className="edit-form">
+                            <input type="text" name="name" value={editValues.name} onChange={handleInputChange} />
+                            <textarea name="description" value={editValues.description} onChange={handleInputChange} />
+                            <input type="number" name="price" value={editValues.price} onChange={handleInputChange} />
+                            <button className="save-button" onClick={saveEdit}>Save</button>
+                          </div>
                         )}
-                        {item.price && (
-                      <p className="menu-item-price">{item.price}</p>)}
-
-                      {/* editing mode? */}
-                      {editingItem?.id === item.id && (
-                        <div className="edit-form">
-                          <input
-                            type="text"
-                            name="name"
-                            value={editValues.name}
-                            onChange={handleInputChange}
-                          />
-                          <textarea
-                            name="description"
-                            value={editValues.description}
-                            onChange={handleInputChange}
-                          />
-                          <input
-                            type="number"
-                            name="price"
-                            value={editValues.price}
-                            onChange={handleInputChange}
-                          />
-                          <button className="save-button" onClick={saveEdit}>Save</button>
+  
+                        <div className="button-container">
+                          <button className="add-basket-button" onClick={() => addToBasketHandler(item)}>
+                            Add to Basket
+                          </button>
+  
+                          <button className="edit-button" onClick={() => handleEditClick(categoryIndex, item)}>
+                            Edit
+                          </button>
+  
+                          <button className="toggle-availability-button" onClick={() => toggleAvailability(categoryIndex, item.id)}>
+                            {item.available ? "Unavailable" : "Available"}
+                          </button>
                         </div>
-                      )}
-
-                      <div className="button-container">
-                        <button className="edit-button" onClick={() => handleEditClick(categoryIndex, item)}>
-                          Edit
-                        </button>
-
-                        <button className="add-basket-button" onClick={() => addToBasketHandler(item)}>
-                          Add to Basket
-                        </button>
-
-                        <button className="toggle-availability-button" onClick={() => toggleAvailability(categoryIndex, item.id)}>
-                          {item.available ? "unavailable" : "available"}
-                        </button>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </section>
-        );
-      })}
-    </div>
+              ))}
+            </section>
+          );
+        })}
+      </div>
   );
 };
 
