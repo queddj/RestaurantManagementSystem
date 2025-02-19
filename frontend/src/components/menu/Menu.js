@@ -62,6 +62,7 @@ const Menu = () => {
               description: item.description,
               price: `£${item.price.toFixed(2)}`,
               dietary: `${item.vegan ? "V" : ""} ${item.vegetarian ? "VG" : ""} ${item.glutenFree ? "GF" : ""}`.trim(),
+              calories: item.calories,
               // vegan: item.vegan,
               // vegetarian: item.vegetarian,
               subcategory: subcategoryName, // add subcategory name here
@@ -257,7 +258,6 @@ const Menu = () => {
             <section key={categoryIndex} className="category-section">
               <h2 className="category-heading">{category.category}</h2>
               <p className="category-description">{category.description}</p>
-  
               {Object.entries(subcategories).map(([subcategory, items]) => (
                 <div key={subcategory} className="subcategory-group">
                   <h3 className="subcategory-heading">{subcategory}</h3>
@@ -287,11 +287,19 @@ const Menu = () => {
                       })
                     .map((item) => (
                       <div key={item.id} className={`menu-item ${item.available ? "" : "unavailable"}`}>
-                        <h4 className="menu-item-name">{item.name}</h4>
-                        <p className="menu-item-description">{item.description}</p>
-                        {item.dietary && <p className="menu-item-dietary">{item.dietary}</p>}
-                        {item.price && <p className="menu-item-price">{item.price}</p>}
-  
+                        <div className="menu-item-top">
+                          <h4 className="menu-item-name">{item.name}</h4>
+                          <p className="menu-item-description">{item.description}</p>    
+                          <p className="menu-item-calories">{item.calories} kcal</p>
+                          {/* {item.calories && <p className="menu-item-calories">{item.calories}</p>} */}
+                        </div>
+
+                        {/* {item.calories && <p className="menu-item-calories">{item.calories}</p>} */}
+                        <div className="menu-item-bottom">
+                          {item.dietary && <p className="menu-item-dietary">{item.dietary}</p>}
+                        </div>
+                          {item.price && <p className="menu-item-price">{item.price}</p>}
+                        {/* </div> */}
                         {/* Editing Mode */}
                         {editingItem?.id === item.id && (
                           <div className="edit-form">
