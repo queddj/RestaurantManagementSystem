@@ -18,6 +18,8 @@ public class MenuCategory {
     @Column(name = "category_name")
     private String categoryName;
 
+    private String description;
+
     // @Column(name = "name")
     // private String name;
 

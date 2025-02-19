@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext} from "react";
 import { BasketContext } from "../../BasketContext";
 import "./Menu.css";
+import "./../App.css";
 
 const Menu = () => { 
   const [menuData, setMenuData] = useState(() => {
@@ -29,7 +30,7 @@ const Menu = () => {
 
       // console.log("Categories:", categories);
       // console.log("Subcategories:", subCategories);
-      console.log("Items:", items);
+      // console.log("Items:", items);
 
       const categorisedMenu = categories.map((category) => {
 
@@ -257,6 +258,7 @@ const Menu = () => {
           return (
             <section key={categoryIndex} className="category-section">
               <h2 className="category-heading">{category.category}</h2>
+              {/* {console.log("This is the description: " + category.description)} */}
               <p className="category-description">{category.description}</p>
               {Object.entries(subcategories).map(([subcategory, items]) => (
                 <div key={subcategory} className="subcategory-group">
@@ -289,8 +291,25 @@ const Menu = () => {
                       <div key={item.id} className={`menu-item ${item.available ? "" : "unavailable"}`}>
                         <div className="menu-item-top">
                           <h4 className="menu-item-name">{item.name}</h4>
-                          <p className="menu-item-description">{item.description}</p>    
-                          <p className="menu-item-calories">{item.calories} kcal</p>
+                          <p className="menu-item-description">{item.description}</p>
+                          <p className="menu-item-calories">
+                            {item.calories !== 0 ? (
+                              `${item.calories} kcal`
+                            ) : (
+                              (() => {
+                                if (item.id <= 56 && item.id >= 42) {
+                                  return "100-250 kcal per serving";
+                                }
+                                else if (item.id <= 72 && item.id >= 57){
+                                  return "150-350 kcal per serving";
+                                }
+                                if (item.id <= 107 && item.id >= 84){
+                                  return "0-200 kcal per serving";
+                                }
+                                return "Calories not available";
+                              })()
+                            )}
+                          </p>
                           {/* {item.calories && <p className="menu-item-calories">{item.calories}</p>} */}
                         </div>
 
