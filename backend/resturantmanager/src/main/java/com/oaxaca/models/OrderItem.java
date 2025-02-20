@@ -10,10 +10,11 @@ import lombok.*;
 @AllArgsConstructor
 
 public class OrderItem {
-	
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
+<<<<<<< HEAD
 	
 	@ManyToOne
 	@JoinColumn(name = "orderID", nullable = false)
@@ -36,6 +37,24 @@ public class OrderItem {
 	public Order getOrder() {
 		return order;
 	}
+=======
+
+        private int quantity;
+
+	private int menuId;
+
+        @ManyToOne(fetch = FetchType.LAZY)
+        @JoinColumn(name = "orderid", referencedColumnName = "orderid")
+        private Order order;
+
+        public int getMenuId() {
+            return menuId;
+        }
+
+        public int getQuantity() {
+            return quantity;
+        }
+>>>>>>> 55beaa41 (#15 Modified OrderItem & OrderService files to support order confirmation)
 
 	public void setOrder(Order order) {
 		this.order = order;
