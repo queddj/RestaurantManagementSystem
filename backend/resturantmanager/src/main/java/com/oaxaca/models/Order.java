@@ -1,7 +1,11 @@
 package com.oaxaca.models;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.CascadeType;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -27,9 +31,16 @@ public class Order {
 
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long orderID;
+
+  @Column(name = "orderid")
+  private Long orderId;
+
+  @Column(name = "order_date")
   private Date orderDate;
+
+  @Enumerated(EnumType.STRING)
   private OrderStatus status;
+
   private Boolean flag = false;  // This is the new flag to track help request status
 
   @ManyToOne
@@ -40,7 +51,7 @@ public class Order {
   @JoinColumn(name = "kitchen_staff_id", nullable = false)
   private KitchenStaff kitchenStaff;
 
-  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL)
+  @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
   private List<OrderItem> orderItems;
 
   public OrderStatus getStatus() {
