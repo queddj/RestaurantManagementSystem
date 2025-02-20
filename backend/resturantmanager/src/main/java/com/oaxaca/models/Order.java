@@ -59,6 +59,13 @@ public class Order {
     this.orderDate = orderDate;
   }
 
-
+  public void setOrderItems(List<OrderItem> orderItems) {
+	    this.orderItems = orderItems;
+	    if (orderItems != null) {
+	      for (OrderItem item : orderItems) {
+	        item.setOrder(this);
+	      }
+	    }
+  }
 
 }
