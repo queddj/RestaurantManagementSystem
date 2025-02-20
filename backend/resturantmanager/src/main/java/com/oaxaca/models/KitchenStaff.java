@@ -13,10 +13,14 @@ import java.util.List;
 public class KitchenStaff {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long staffID;
 
     private String name;
+    
+    @OneToOne
+    @MapsId // Ensures staffID matches RegisteredUser ID
+    @JoinColumn(name = "staffID")
+    private RegisteredUser registeredUser;
 
     @OneToMany(mappedBy = "kitchenStaff", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<Order> orders;
