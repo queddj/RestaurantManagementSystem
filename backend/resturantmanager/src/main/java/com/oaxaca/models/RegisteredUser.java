@@ -19,6 +19,14 @@ public class RegisteredUser {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role;
+    
+    @OneToOne(mappedBy = "RegisteredUser", cascade = CascadeType.ALL)
+    private User user;
+    
+    @OneToOne(mappedBy = "RegisteredUser", cascade = CascadeType.ALL)
+    private KitchenStaff kitchenStaff;
+
+    
 
     public RegisteredUser() {}
 
