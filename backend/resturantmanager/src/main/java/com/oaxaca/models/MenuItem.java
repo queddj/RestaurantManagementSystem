@@ -31,6 +31,7 @@ public class MenuItem {
   private boolean gluten;
   private String description;
   private int calories;
+  private int stock;
 
   @ManyToOne
   @JoinColumn(name = "categoryID", nullable = false)
@@ -82,6 +83,14 @@ public class MenuItem {
 
   public void setCalories(int calories) {
     this.calories = calories;
+  }
+
+  public int getStock() {
+    return stock;
+  }
+
+  public void setStock(int stock) {
+    this.stock = stock;
   }
 
   public boolean isVegan() {
