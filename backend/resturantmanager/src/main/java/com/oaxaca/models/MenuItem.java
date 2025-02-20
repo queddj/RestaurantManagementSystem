@@ -105,7 +105,7 @@ public class MenuItem {
     return vegetarian;
   }
 
-  public void setVegetarian(boolean gluten) {
+  public void setVegetarian(boolean vegetarian) {
     this.vegetarian = vegetarian;
   }
   

@@ -1,9 +1,13 @@
 package com.oaxaca.models;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+
 
 @Entity
 @Table(name = "menu_categories")
+@AllArgsConstructor
+
 public class MenuFilter {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,11 +40,11 @@ public class MenuFilter {
         return subCategoryName;
     }
 
-    public Boolean getVegan() {
+    public Boolean isVegan() {
         return vegan;
     }
 
-    public Boolean getVegetarian() {
+    public Boolean isVegetarian() {
         return vegetarian;
     }
 
