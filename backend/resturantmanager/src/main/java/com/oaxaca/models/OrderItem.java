@@ -30,24 +30,4 @@ public class OrderItem {
         public int getQuantity() {
             return quantity;
         }
-
-	public void setOrder(Order order) {
-		this.order = order;
-	}
-
-	public MenuItem getMenuItem() {
-		return menuItem;
-	}
-
-	public void setMenuItem(MenuItem menuItem) {
-		this.menuItem = menuItem;
-	}
-
-	public int getQuantity() {
-		return quantity;
-	}
-
-	public void setQuantity(int quantity) {
-		this.quantity = quantity;
-	}
 }
