@@ -45,15 +45,35 @@ function App() {
 // Navbar
 function Navbar({ userRole }) {
   return (
-    <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
-      <Link to="/" style={{ margin: "10px" }}>Menu</Link>
-      <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
+    <nav style={{
+      backgroundColor: "#333",
+      padding: "15px 0",
+      textAlign: "center",
+      boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.2)",
+      position: "sticky",
+      top: "0",
+      zIndex: "1000",
+    }}>
+      <Link to="/" style={navLinkStyle}>Menu</Link>
+      <Link to="/basket" style={navLinkStyle}>Basket</Link>
       {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
-        <Link to={`/${userRole}Dashboard`} style={{ margin: "10px" }}>Dashboard</Link>
+        <Link to={`/${userRole}Dashboard`} style={navLinkStyle}>Dashboard</Link>
       )}
     </nav>
   );
 }
+
+const navLinkStyle = {
+  color: "white",
+  textDecoration: "none",
+  margin: "15px",
+  padding: "10px 20px",
+  backgroundColor: "#ff7f50",
+  borderRadius: "8px",
+  fontSize: "16px",
+  fontWeight: "bold",
+  transition: "all 0.3s ease",
+};
 
 
 // Bypass login for testing
