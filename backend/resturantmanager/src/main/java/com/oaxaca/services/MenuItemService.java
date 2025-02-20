@@ -1,6 +1,8 @@
 package com.oaxaca.services;
 
 import com.oaxaca.models.MenuItem;
+import com.oaxaca.models.UnavailableItem;
+import com.oaxaca.repositories.UnavailableItemRepository;
 import com.oaxaca.repositories.MenuItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,6 +15,12 @@ public class MenuItemService {
 
     @Autowired
     private MenuItemRepository menuItemRepository;
+    
+    @Autowired
+    private UnavailableItemRepository unavailableItemRepository;
+    
+
+   
 
     public List<MenuItem> getAllMenuItems() {
         return menuItemRepository.findAll();
@@ -44,4 +52,16 @@ public class MenuItemService {
     public void deleteMenuItem(int id) {
         menuItemRepository.deleteById(id);
     }
+    public void markAsUnavailable(int menuID) {
+      MenuItem menuItem = menuItemRepository.findById(menuID).orElse(null);
+      if (menuItem != null && !unavailableItemRepository.existsByMenuItem(menuItem)) {
+          UnavailableItem unavailableItem = new UnavailableItem(menuItem);
+          unavailableItemRepository.save(unavailableItem);
+      }
+  }
+
+  // Mark item as available
+  public void markAsAvailable(int menuID) {
+      unavailableItemRepository.deleteByMenuItem_MenuID(menuID);
+  }
 }

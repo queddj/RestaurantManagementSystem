@@ -2,6 +2,8 @@ import React, { useEffect, useState, useContext} from "react";
 import { BasketContext } from "../../BasketContext";
 import "./Menu.css";
 
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:8080";
+
 const Menu = () => { 
   const [menuData, setMenuData] = useState(() => {
     const savedMenu = localStorage.getItem("menuData");
@@ -70,6 +72,8 @@ const Menu = () => {
           }),
         };
       });
+      
+      
 
       setMenuData(categorisedMenu);
       localStorage.setItem("menuData", JSON.stringify(categorisedMenu));
@@ -77,6 +81,40 @@ const Menu = () => {
       console.error('Error fetching items', error);
     }
   }
+  
+  const toggleAvailability = async (categoryIndex, itemId) => {
+    const updatedMenu = menuData.map((category, index) => {
+      if (index === categoryIndex) {
+        return {
+          ...category,
+          items: category.items.map(item => 
+            item.id === itemId ? { ...item, available: !item.available } : item
+          ),
+        };
+      }
+      return category;
+    });
+
+    setMenuData(updatedMenu);
+    localStorage.setItem("menuData", JSON.stringify(updatedMenu));
+
+    const item = menuData[categoryIndex].items.find(i => i.id === itemId);
+    if (!item) return;
+
+    const endpoint = `${API_BASE_URL}/api/menu/${itemId}/unavailable`;
+
+    try {
+      if (item.available) {
+        await fetch(endpoint, { method: "POST" });  // Mark as unavailable
+      } else {
+        await fetch(endpoint, { method: "DELETE" }); // Mark as available
+      }
+    } catch (error) {
+      console.error("Error updating availability:", error);
+    }
+  };
+
+
 
   const handleEditClick = (categoryIndex, item) => {
     setEditingItem({ categoryIndex, id: item.id });
@@ -102,24 +140,6 @@ const Menu = () => {
     setEditingItem(null);
   };
 
-  const toggleAvailability = (categoryIndex, itemId) => {
-    // console.log(`Toggling availability for item ${itemId} in category ${categoryIndex}`);
-
-    const updatedMenu = menuData.map((category, index) => {
-      if (index === categoryIndex) {
-        return {
-          ...category,
-          items: category.items.map(item =>
-            item.id === itemId ? { ...item, available: !item.available } : item
-          )
-        };
-      }
-      return category;
-    });
-    setMenuData(updatedMenu);
-    localStorage.setItem("menuData", JSON.stringify(updatedMenu));
-    // console.log(menuData);
-  };
 
   // useEffect(() => {
   //   console.log("Updated menu data:", menuData);
@@ -286,11 +306,18 @@ const Menu = () => {
                         return min && max && dietaryFilter;
                       })
                     .map((item) => (
-                      <div key={item.id} className={`menu-item ${item.available ? "" : "unavailable"}`}>
+                      <div key={item.id} className={`menu-item ${item.available ? "" : "unavailable"}`}
+                      style={{
+                            opacity: item.available ? "1" : "0.5", // Grey out unavailable items
+                            textDecoration: item.available ? "none" : "line-through",
+                          }}
+                      >
                         <h4 className="menu-item-name">{item.name}</h4>
                         <p className="menu-item-description">{item.description}</p>
                         {item.dietary && <p className="menu-item-dietary">{item.dietary}</p>}
                         {item.price && <p className="menu-item-price">{item.price}</p>}
+                        
+                        
   
                         {/* Editing Mode */}
                         {editingItem?.id === item.id && (
@@ -311,9 +338,13 @@ const Menu = () => {
                             Edit
                           </button>
   
-                          <button className="toggle-availability-button" onClick={() => toggleAvailability(categoryIndex, item.id)}>
-                            {item.available ? "Unavailable" : "Available"}
+                          <button 
+                            className="toggle-availability-button"
+                            onClick={() => toggleAvailability(categoryIndex, item.id)}
+                          >
+                            {item.available ? "Mark as Unavailable" : "Mark as Available"}
                           </button>
+
                         </div>
                       </div>
                     ))}

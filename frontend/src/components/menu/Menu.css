@@ -131,6 +131,21 @@ button {
   color: white;
 }
 
+.menu-item.unavailable {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.menu-item.unavailable .add-basket-button {
+  background-color: grey;
+  cursor: not-allowed;
+}
+
+.menu-item.unavailable h4,
+.menu-item.unavailable p {
+  color: grey;
+}
+
 button:hover {
   opacity: 0.8;
 }
