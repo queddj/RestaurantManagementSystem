@@ -6,6 +6,8 @@ import Basket from "./Basket";
 import Login from "./components/authentication/authentication";
 import WaiterDashboard from "./components/dashboard/WaiterDashboard";
 import KitchenDashboard from "./components/dashboard/KitchenStaffDashboard";
+import CustomerDashboard from "./components/dashboard/CustomerDashboard";
+
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -34,6 +36,7 @@ function App() {
               <Route path="/basket" element={<Basket />} />
 			  {userRole === "WAITER" && <Route path="/WAITERDashboard" element={<WaiterDashboard />} />}
 			  {userRole === "KITCHEN_STAFF" && <Route path="/KITCHEN_STAFFDashboard" element={<KitchenDashboard />} />}
+        {userRole === "CUSTOMER" && <Route path="/CustomerDashboard" element={<CustomerDashboard />} />}
             </Routes>
           </>
         )}
@@ -45,20 +48,13 @@ function App() {
 // Navbar
 function Navbar({ userRole }) {
   return (
-    <nav style={{
-      backgroundColor: "#333",
-      padding: "15px 0",
-      textAlign: "center",
-      boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.2)",
-      position: "sticky",
-      top: "0",
-      zIndex: "1000",
-    }}>
-      <Link to="/" style={navLinkStyle}>Menu</Link>
-      <Link to="/basket" style={navLinkStyle}>Basket</Link>
-      {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
-        <Link to={`/${userRole}Dashboard`} style={navLinkStyle}>Dashboard</Link>
+    <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
+      <Link to="/" style={{ margin: "10px" }}>Menu</Link>
+      <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
+      {(userRole === "WAITER" || userRole === "KITCHEN_STAFF" || userRole === "CUSTOMER") && (
+      <Link to={`/${userRole}Dashboard`} style={{ margin: "10px" }}>Dashboard</Link>
       )}
+
     </nav>
   );
 }
