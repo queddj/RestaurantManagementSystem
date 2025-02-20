@@ -50,10 +50,11 @@ const Basket = () => {
           ) : (
             <ul style={{ listStyleType: "none", padding: "0" }}>
               {confirmedOrder.map((item, index) => (
-                <li key={index} style={{ fontSize: "16px", marginBottom: "5px" }}>
-                  {item.name} - {item.price}
-                </li>
-              ))}
+  <li key={index} style={{ fontSize: "16px", marginBottom: "5px" }}>
+    {item.name} - ${parseFloat(item.price).toFixed(2)}
+  </li>
+))}
+
             </ul>
           )}
         </div>
