@@ -30,6 +30,7 @@ public class MenuItem {
   private boolean vegetarian;
   private boolean gluten;
   private String description;
+  private int calories;
 
   @ManyToOne
   @JoinColumn(name = "categoryID", nullable = false)
@@ -73,6 +74,14 @@ public class MenuItem {
 
   public void setPrice(Float price) {
     this.price = price;
+  }
+
+  public int getCalories() {
+    return calories;
+  }
+
+  public void setCalories(int calories) {
+    this.calories = calories;
   }
 
   public boolean isVegan() {

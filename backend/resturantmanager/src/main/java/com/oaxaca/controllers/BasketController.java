@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import jakarta.servlet.http.HttpSession;
-import java.util.logging.Logger;
 
 @RestController
 @RequestMapping("/api/basket")
@@ -46,7 +45,7 @@ public class BasketController {
   @PostMapping("/add")
   public ResponseEntity<?> addItemToBasket(@RequestBody Map<String, Object> request) {
     if (request == null || request.isEmpty()) {
-        return ResponseEntity.badRequest().body("{\"error\": \"Request body is empty\"}");
+      return ResponseEntity.badRequest().body("{\"error\": \"Request body is empty\"}");
     }
 
     if (!request.containsKey("userId") || !request.containsKey("menuItemId")
@@ -59,7 +58,8 @@ public class BasketController {
       int menuItemId = (int) request.get("menuItemId");
       int quantity = (int) request.get("quantity");
 
-      //logger.info("Parsed values - userId: " + userId + ", menuItemId: " + menuItemId + ", quantity: " + quantity); 
+      // logger.info("Parsed values - userId: " + userId + ", menuItemId: " + menuItemId + ",
+      // quantity: " + quantity);
 
       Basket basket = basketService.addItemToBasket(userId, menuItemId, quantity);
       return ResponseEntity.ok(basket);
@@ -72,19 +72,11 @@ public class BasketController {
 
 
   @DeleteMapping("/remove/{basketItemId}")
-  public ResponseEntity<?> removeItem(@PathVariable int basketItemId, HttpSession session) {
+  public ResponseEntity<?> removeItem(@PathVariable int basketItemId) {
     basketService.removeItemFromBasket(basketItemId);
-    
-    int userId = session.getAttribute("userId") != null ? (int) session.getAttribute("userId") : -1;
-    if (userId == -1) {
-      return ResponseEntity.badRequest().body("{\"error\": \"User ID not found in session\"}");
-    }
-
-    Basket updatedBasket = basketService.getBasketByUserId(userId); // Update after removal
-    session.setAttribute("basket", updatedBasket); // Update session
-
-    return ResponseEntity.ok(updatedBasket);
+    return ResponseEntity.ok().body("{\"message\": \"Item removed successfully\"}");
   }
+
 
   @DeleteMapping("/clear/{userId}")
   public void clearBasket(@PathVariable int userId, HttpSession session) {

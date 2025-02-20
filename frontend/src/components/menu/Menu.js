@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useContext} from "react";
 import { BasketContext } from "../../BasketContext";
 import "./Menu.css";
+import "./../App.css";
 
 const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:8080";
 
@@ -31,7 +32,7 @@ const Menu = () => {
 
       // console.log("Categories:", categories);
       // console.log("Subcategories:", subCategories);
-      console.log("Items:", items);
+      // console.log("Items:", items);
 
       const categorisedMenu = categories.map((category) => {
 
@@ -64,6 +65,7 @@ const Menu = () => {
               description: item.description,
               price: `£${item.price.toFixed(2)}`,
               dietary: `${item.vegan ? "V" : ""} ${item.vegetarian ? "VG" : ""} ${item.glutenFree ? "GF" : ""}`.trim(),
+              calories: item.calories,
               // vegan: item.vegan,
               // vegetarian: item.vegetarian,
               subcategory: subcategoryName, // add subcategory name here
@@ -276,8 +278,8 @@ const Menu = () => {
           return (
             <section key={categoryIndex} className="category-section">
               <h2 className="category-heading">{category.category}</h2>
+              {/* {console.log("This is the description: " + category.description)} */}
               <p className="category-description">{category.description}</p>
-  
               {Object.entries(subcategories).map(([subcategory, items]) => (
                 <div key={subcategory} className="subcategory-group">
                   <h3 className="subcategory-heading">{subcategory}</h3>
@@ -306,20 +308,43 @@ const Menu = () => {
                         return min && max && dietaryFilter;
                       })
                     .map((item) => (
-                      <div key={item.id} className={`menu-item ${item.available ? "" : "unavailable"}`}
-                      style={{
-                            opacity: item.available ? "1" : "0.5", // Grey out unavailable items
-                            textDecoration: item.available ? "none" : "line-through",
-                          }}
+                      <div 
+                        key={item.id} 
+                        className={`menu-item ${item.available ? "" : "unavailable"}`}
+                        style={{
+                          opacity: item.available ? "1" : "0.5", // Grey out unavailable items
+                          textDecoration: item.available ? "none" : "line-through",
+                        }}
                       >
-                        <h4 className="menu-item-name">{item.name}</h4>
-                        <p className="menu-item-description">{item.description}</p>
-                        {item.dietary && <p className="menu-item-dietary">{item.dietary}</p>}
+                        <div className="menu-item-top">
+                          <h4 className="menu-item-name">{item.name}</h4>
+                          <p className="menu-item-description">{item.description}</p>
+
+                          {/* Calories display (merged from other branch) */}
+                          <p className="menu-item-calories">
+                            {item.calories !== 0 ? (
+                              `${item.calories} kcal`
+                            ) : (
+                              (() => {
+                                if (item.id <= 56 && item.id >= 42) {
+                                  return "100-250 kcal per serving";
+                                } else if (item.id <= 72 && item.id >= 57) {
+                                  return "150-350 kcal per serving";
+                                } else if (item.id <= 107 && item.id >= 84) {
+                                  return "0-200 kcal per serving";
+                                }
+                                return "Calories not available";
+                              })()
+                            )}
+                          </p>
+                        </div>
+
+                        <div className="menu-item-bottom">
+                          {item.dietary && <p className="menu-item-dietary">{item.dietary}</p>}
+                        </div>
+
                         {item.price && <p className="menu-item-price">{item.price}</p>}
                         
-                        
-  
-                        {/* Editing Mode */}
                         {editingItem?.id === item.id && (
                           <div className="edit-form">
                             <input type="text" name="name" value={editValues.name} onChange={handleInputChange} />

@@ -6,6 +6,8 @@ import Basket from "./Basket";
 import Login from "./components/authentication/authentication";
 import WaiterDashboard from "./components/dashboard/WaiterDashboard";
 import KitchenDashboard from "./components/dashboard/KitchenStaffDashboard";
+import CustomerDashboard from "./components/dashboard/CustomerDashboard";
+
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -34,6 +36,7 @@ function App() {
               <Route path="/basket" element={<Basket />} />
 			  {userRole === "WAITER" && <Route path="/WAITERDashboard" element={<WaiterDashboard />} />}
 			  {userRole === "KITCHEN_STAFF" && <Route path="/KITCHEN_STAFFDashboard" element={<KitchenDashboard />} />}
+        {userRole === "CUSTOMER" && <Route path="/CustomerDashboard" element={<CustomerDashboard />} />}
             </Routes>
           </>
         )}
@@ -48,12 +51,25 @@ function Navbar({ userRole }) {
     <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
       <Link to="/" style={{ margin: "10px" }}>Menu</Link>
       <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
-      {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
-        <Link to={`/${userRole}Dashboard`} style={{ margin: "10px" }}>Dashboard</Link>
+      {(userRole === "WAITER" || userRole === "KITCHEN_STAFF" || userRole === "CUSTOMER") && (
+      <Link to={`/${userRole}Dashboard`} style={{ margin: "10px" }}>Dashboard</Link>
       )}
+
     </nav>
   );
 }
+
+const navLinkStyle = {
+  color: "white",
+  textDecoration: "none",
+  margin: "15px",
+  padding: "10px 20px",
+  backgroundColor: "#ff7f50",
+  borderRadius: "8px",
+  fontSize: "16px",
+  fontWeight: "bold",
+  transition: "all 0.3s ease",
+};
 
 
 // Bypass login for testing
