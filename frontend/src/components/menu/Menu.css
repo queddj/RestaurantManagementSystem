@@ -79,10 +79,15 @@
   flex-grow: 1;
 }
 
-.menu-item-calories {
+.menu-item-calories-allergens {
   font-size: 0.8rem;
   font-weight: bold;
   color: #666;
+  margin: 3px;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 10px;
   /* margin-bottom: 8px; */
 }
 

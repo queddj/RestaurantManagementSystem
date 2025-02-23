@@ -46,6 +46,7 @@ public class MenuItemService {
                     item.setCategory(updatedItem.getCategory());
                     item.setSubcategory(updatedItem.getSubcategory());
                     item.setCalories(updatedItem.getCalories());
+                    item.setAllergens(updatedItem.getAllergens());
                     return menuItemRepository.save(item);
                 }).orElseThrow(() -> new RuntimeException("Menu item not found"));
     }

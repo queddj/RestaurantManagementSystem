@@ -59,6 +59,8 @@ const Menu = () => {
 
             // console.log(`Resolved subcategory for ${item.name}:`, subcategoryName)
   
+            // console.log(item.allergens);
+
             return {
               id: item.menuID,
               name: item.name,
@@ -66,6 +68,13 @@ const Menu = () => {
               price: `£${item.price.toFixed(2)}`,
               dietary: `${item.vegan ? "V" : ""} ${item.vegetarian ? "VG" : ""} ${item.glutenFree ? "GF" : ""}`.trim(),
               calories: item.calories,
+              allergens: item.allergens
+                ? item.allergens.split(",").map((allergen) => {
+                  if(allergen.trim() === "D") return "Dairy";
+                  if(allergen.trim() === "N") return "Nuts";
+                  if(allergen.trim() === "E") return "Eggs";
+                }).filter(Boolean).join(", ")
+              : "",
               // vegan: item.vegan,
               // vegetarian: item.vegetarian,
               subcategory: subcategoryName, // add subcategory name here
@@ -176,6 +185,15 @@ const Menu = () => {
     );
   };
 
+  const handleAllergenFilterChange = (e) => {
+    const { value } = e.target;
+    setFilters((prevFilters) =>
+      prevFilters.includes(value)
+        ? prevFilters.filter((filter) => filter !== value)
+        : [...prevFilters, value]
+    );
+  };
+
   const handlePriceChange = (e) => {
     const { name, value } = e.target;
     if (name === "minPrice") setMinPrice(value);
@@ -241,7 +259,6 @@ const Menu = () => {
                 onChange={handlePriceChange}
               />
             </label>
-          </div>
           <div>
             <label>
               Max Price
@@ -250,6 +267,41 @@ const Menu = () => {
                 name="maxPrice"
                 value={maxPrice}
                 onChange={handlePriceChange}
+              />
+            </label>
+          </div>
+            <div>
+              <p>Filtering out allergens:</p>
+            </div>
+            <label>
+              Eggs
+              <input
+                type="checkbox"
+                value="E"
+                onChange={handleAllergenFilterChange}
+                checked={filters.includes("E")}
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              Nuts
+              <input
+                type="checkbox"
+                value="N"
+                onChange={handleAllergenFilterChange}
+                checked={filters.includes("N")}
+              />
+            </label>
+          </div>
+          <div>
+            <label>
+              Dairy
+              <input
+                type="checkbox"
+                value="D"
+                onChange={handleAllergenFilterChange}
+                checked={filters.includes("D")}
               />
             </label>
           </div>
@@ -301,11 +353,22 @@ const Menu = () => {
                             if (filter.includes("Vegan")) return item.dietary.includes("V");
                             if (filter.includes("Vegetarian")) return item.dietary.includes("VG");
                             if (filter.includes("Gluten-Free")) return item.dietary.includes("G")
-                            return false;
+                            return true;
                         })
                         : true;
-                        
-                        return min && max && dietaryFilter;
+
+                        const allergenFilter = filters.length > 0
+                          ? filters.every((filter) => {
+                              if (item.allergens === null || item.allergens === "") return true;
+                                console.log(filter);
+                              if (filter.includes("N") && item.allergens.includes("Nuts")) return false;
+                              if (filter.includes("D") && item.allergens.includes("Dairy")) return false;
+                              if (filter.includes("E") && item.allergens.includes("Eggs")) return false;
+                              return true;
+                          })
+                          : true;
+
+                        return min && max && dietaryFilter && allergenFilter;;
                       })
                     .map((item) => (
                       <div 
@@ -321,7 +384,7 @@ const Menu = () => {
                           <p className="menu-item-description">{item.description}</p>
 
                           {/* Calories display (merged from other branch) */}
-                          <p className="menu-item-calories">
+                          <p className="menu-item-calories-allergens">
                             {item.calories !== 0 ? (
                               `${item.calories} kcal`
                             ) : (
@@ -337,6 +400,12 @@ const Menu = () => {
                               })()
                             )}
                           </p>
+
+                          {item.allergens && item.allergens !== "" && (
+                            <p className="menu-item-calories-allergens">
+                              Allergies: {item.allergens}
+                            </p>
+                          )}
                         </div>
 
                         <div className="menu-item-bottom">
