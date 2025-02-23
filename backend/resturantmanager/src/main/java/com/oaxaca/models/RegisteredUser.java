@@ -20,10 +20,12 @@ public class RegisteredUser {
     @Column(nullable = false)
     private Role role;
     
-    @OneToOne(mappedBy = "RegisteredUser", cascade = CascadeType.ALL)
-    private User user;
+    // @OneToOne(mappedBy = "RegisteredUser", cascade = CascadeType.ALL)
+    // @OneToOne
+    // @JoinColumn(name = "id")
+    // private User user;
     
-    @OneToOne(mappedBy = "RegisteredUser", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "registeredUser", cascade = CascadeType.ALL)
     private KitchenStaff kitchenStaff;
 
     

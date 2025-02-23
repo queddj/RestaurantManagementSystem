@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/api/orders")
+@RequestMapping("/api/order-notifications")
 @CrossOrigin(origins = "http://localhost:3000")
 public class OrderNotificationController {
 
