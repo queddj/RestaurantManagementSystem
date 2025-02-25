@@ -1,4 +1,6 @@
 package com.oaxaca.controllers;
+import java.time.format.DateTimeFormatter;
+
 
 import com.oaxaca.models.Order;
 import com.oaxaca.services.OrderService;
@@ -46,8 +48,12 @@ public class OrderController {
     public ResponseEntity<String> confirmOrder(@PathVariable Long orderId) {
     	try {
             boolean confirmed = orderService.verifyAndConfirmOrder(orderId);
+            Optional<Order> orderOpt = orderService.getOrderById(orderId);
+            
             if (confirmed) {
-               return ResponseEntity.ok("Order #" + orderId + " confirmed. Stock updated");
+              Order order = orderOpt.get();
+              String formattedTimestamp = order.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+               return ResponseEntity.ok("Order #" + orderId + " confirmed. Stock updated. Timestamp: " + formattedTimestamp);
             } else {
                return ResponseEntity.badRequest().body("Not enough stock for #" + orderId + ".");
             }

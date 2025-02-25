@@ -1,4 +1,5 @@
 package com.oaxaca.models;
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.CascadeType;
@@ -37,6 +38,10 @@ public class Order {
 
   @Column(name = "order_date")
   private Date orderDate;
+  
+
+  @Column(nullable = false, updatable = false)
+  private LocalDateTime createdAt = LocalDateTime.now();
 
   @Enumerated(EnumType.STRING)
   private OrderStatus status;
@@ -69,6 +74,16 @@ public class Order {
   public void setOrderDate(Date orderDate) {
     this.orderDate = orderDate;
   }
+  
+
+  public LocalDateTime getCreatedAt() {
+    return createdAt;
+  }
+
+  public void setCreatedAt(LocalDateTime createdAt) {
+    this.createdAt = createdAt;
+  }
+  
 
   public void setOrderItems(List<OrderItem> orderItems) {
 	    this.orderItems = orderItems;

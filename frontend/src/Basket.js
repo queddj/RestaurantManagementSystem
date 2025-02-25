@@ -4,15 +4,18 @@ import { BasketContext } from "./BasketContext";
 const Basket = () => {
   const { basket, removeFromBasket, clearBasket } = useContext(BasketContext);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
+  const [timestamp, setTimestamp] = useState(null);
 
   // Function to confirm order
   const confirmOrder = () => {
     if (basket.length === 0) {
       setConfirmedOrder("No items in the order to confirm!");
+      setTimestamp(null);
       return;
     }
-
+    const currentTimestamp = new Date().toLocaleString();
     setConfirmedOrder(basket);
+    setTimestamp(currentTimestamp);
     clearBasket(); // Optional: Clears the basket after confirming
   };
 
@@ -48,6 +51,7 @@ const Basket = () => {
           {typeof confirmedOrder === "string" ? (
             <p style={{ color: "red", fontWeight: "bold" }}>{confirmedOrder}</p>
           ) : (
+            <>
             <ul style={{ listStyleType: "none", padding: "0" }}>
               {confirmedOrder.map((item, index) => (
   <li key={index} style={{ fontSize: "16px", marginBottom: "5px" }}>
@@ -56,6 +60,10 @@ const Basket = () => {
 ))}
 
             </ul>
+            <p style={{ fontSize: "14px", color: "#555", marginTop: "10px" }}>
+              <strong>Confirmed At:</strong> {timestamp}
+            </p>
+          </>
           )}
         </div>
       )}
