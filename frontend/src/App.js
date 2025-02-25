@@ -8,15 +8,19 @@ import WaiterDashboard from "./components/dashboard/WaiterDashboard";
 import KitchenDashboard from "./components/dashboard/KitchenStaffDashboard";
 import CustomerDashboard from "./components/dashboard/CustomerDashboard";
 
-
 function App() {
 	const [isLoggedIn, setIsLoggedIn] = useState(false);
 	const [userRole, setUserRole] = useState(""); // "waiter" or "kitchen staff"
 
 	const handleLogin = (role) => {
+	  if (role) {
 	    setIsLoggedIn(true);
 	    setUserRole(role);
-	  };
+	  } else {
+	    setIsLoggedIn(false);
+	    setUserRole(""); // Ensure userRole is reset for bypass login
+	  }
+	};
 	  
 	  return (
 	      <BasketProvider>
@@ -43,7 +47,14 @@ function App() {
 
 // Navbar
 function Navbar({ isLoggedIn, setIsLoggedIn, userRole }) {
-  return (
+	const navigate = useNavigate(); // Allows redirection
+
+  	const handleLogout = () => {
+    	setIsLoggedIn(false);
+	    navigate("/"); // Redirect to menu after logout
+  	};
+	
+	return (
     <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
       <Link to="/" style={{ margin: "10px" }}>Menu</Link>
       <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
@@ -56,12 +67,12 @@ function Navbar({ isLoggedIn, setIsLoggedIn, userRole }) {
           {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
             <Link to="/dashboard" style={{ margin: "10px" }}>Dashboard</Link>
           )}
-          <button 
-            onClick={() => setIsLoggedIn(false)} 
-            style={{ margin: "10px", padding: "5px 10px", cursor: "pointer" }}
-          >
-            Logout
-          </button>
+		  <button 
+		    onClick={handleLogout} 
+		    style={{ margin: "10px", padding: "5px 10px", cursor: "pointer" }}
+		  >
+		    Logout
+		  </button>
         </>
       )}
     </nav>
@@ -81,7 +92,6 @@ const navLinkStyle = {
 };
 
 // Bypass Login for Testing
-// Bypass Login for Testing & Redirect After Login
 function LoginWithBypass({ handleLogin }) {
   const navigate = useNavigate();
 
@@ -91,7 +101,7 @@ function LoginWithBypass({ handleLogin }) {
   };
 
   const handleBypassLogin = () => {
-    handleLogin(""); // Set empty role (customer)
+    handleLogin(null); // Pass null instead of an empty string
     navigate("/"); // Redirect to Menu after bypassing login
   };
 
