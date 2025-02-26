@@ -45,11 +45,11 @@ public class OrderController {
     }
 
     @PostMapping("/confirm/{orderId}")
-    public ResponseEntity<String> confirmOrder(@PathVariable Long orderId) {
-    	try {
+     public ResponseEntity<String> confirmOrder(@PathVariable Long orderId) {
+        try {
             boolean confirmed = orderService.verifyAndConfirmOrder(orderId);
             Optional<Order> orderOpt = orderService.getOrderById(orderId);
-            
+
             if (confirmed) {
               Order order = orderOpt.get();
               String formattedTimestamp = order.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
@@ -57,6 +57,16 @@ public class OrderController {
             } else {
                return ResponseEntity.badRequest().body("Not enough stock for #" + orderId + ".");
             }
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @PatchMapping("/{orderId}/cancel")
+    public ResponseEntity<Order> cancelOrder(@PathVariable Long orderId) {
+        try {
+            Order cancelledOrder = orderService.cancelOrder(orderId);
+            return ResponseEntity.ok("Order #" + orderId + " has been Status: " + cancelledOrder.getStatus()cancelled");
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
