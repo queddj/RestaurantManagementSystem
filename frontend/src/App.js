@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState } from "react"; 
 import { BrowserRouter as Router, Route, Routes, Link, useNavigate } from "react-router-dom";
 import { BasketProvider } from "./BasketContext";
 import Menu from "./components/menu/Menu";
@@ -9,9 +9,10 @@ import KitchenDashboard from "./components/dashboard/KitchenStaffDashboard";
 import CustomerDashboard from "./components/dashboard/CustomerDashboard";
 
 function App() {
-	const [isLoggedIn, setIsLoggedIn] = useState(false);
-	const [userRole, setUserRole] = useState(""); // "waiter" or "kitchen staff"
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [userRole, setUserRole] = useState(""); // "WAITER", "KITCHEN_STAFF", or "CUSTOMER"
 
+<<<<<<< HEAD
 	const handleLogin = (role) => {
 	  if (role) {
 	    setIsLoggedIn(true);
@@ -31,21 +32,37 @@ function App() {
 	            <Route path="/" element={<Menu />} />
 	            <Route path="/basket" element={<Basket />} />
 	            <Route path="/login" element={<LoginWithBypass handleLogin={handleLogin} />} />
+=======
+  const handleLogin = (role) => {
+    setIsLoggedIn(true);
+    setUserRole(role);
+  };
+>>>>>>> 66ac9026 (Fix Customer Dashboard Call Waiter functionality (issue #6). Currently works with hardcoded data.)
 
-	            {/* Show Dashboard only if logged in */}
-	            {isLoggedIn && userRole === "WAITER" && (
-	              <Route path="/dashboard" element={<WaiterDashboard />} />
-	            )}
-	            {isLoggedIn && userRole === "KITCHEN_STAFF" && (
-	              <Route path="/dashboard" element={<KitchenDashboard />} />
-	            )}
-	          </Routes>
-	        </Router>
-	      </BasketProvider>
-	    );
-	  }
+  return (
+    <BasketProvider>
+      <Router>
+        <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} userRole={userRole} />
+        <Routes>
+          <Route path="/" element={<Menu />} />
+          <Route path="/basket" element={<Basket />} />
+          <Route path="/login" element={<LoginWithBypass handleLogin={handleLogin} />} />
 
-// Navbar
+          {/* Show Dashboard only if logged in */}
+          {isLoggedIn && userRole === "WAITER" && <Route path="/dashboard" element={<WaiterDashboard />} />}
+          {isLoggedIn && userRole === "KITCHEN_STAFF" && <Route path="/dashboard" element={<KitchenDashboard />} />}
+          
+          {/* Customer Dashboard should be accessible only if logged in as customer */}
+          {isLoggedIn && userRole === "CUSTOMER" && (
+            <Route path="/customer-dashboard" element={<CustomerDashboard />} />
+          )}
+        </Routes>
+      </Router>
+    </BasketProvider>
+  );
+}
+
+// Update Navbar to include Customer Dashboard Link
 function Navbar({ isLoggedIn, setIsLoggedIn, userRole }) {
 	const navigate = useNavigate(); // Allows redirection
 
@@ -59,11 +76,15 @@ function Navbar({ isLoggedIn, setIsLoggedIn, userRole }) {
       <Link to="/" style={{ margin: "10px" }}>Menu</Link>
       <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
 
+      {/* Show Customer Dashboard Link only if logged in as customer */}
+      {isLoggedIn && userRole === "CUSTOMER" && (
+        <Link to="/customer-dashboard" style={{ margin: "10px" }}>Customer Dashboard</Link>
+      )}
+
       {!isLoggedIn ? (
         <Link to="/login" style={{ margin: "10px" }}>Login</Link>
       ) : (
         <>
-          {/* Show Dashboard button only if logged in */}
           {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
             <Link to="/dashboard" style={{ margin: "10px" }}>Dashboard</Link>
           )}
@@ -78,18 +99,6 @@ function Navbar({ isLoggedIn, setIsLoggedIn, userRole }) {
     </nav>
   );
 }
-
-const navLinkStyle = {
-  color: "white",
-  textDecoration: "none",
-  margin: "15px",
-  padding: "10px 20px",
-  backgroundColor: "#ff7f50",
-  borderRadius: "8px",
-  fontSize: "16px",
-  fontWeight: "bold",
-  transition: "all 0.3s ease",
-};
 
 // Bypass Login for Testing
 function LoginWithBypass({ handleLogin }) {
@@ -107,7 +116,6 @@ function LoginWithBypass({ handleLogin }) {
 
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
-      {/* Pass the updated function to Login */}
       <Login handleLogin={handleLoginSuccess} />
       
       <button
