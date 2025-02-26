@@ -12,32 +12,10 @@ function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userRole, setUserRole] = useState(""); // "WAITER", "KITCHEN_STAFF", or "CUSTOMER"
 
-<<<<<<< HEAD
-	const handleLogin = (role) => {
-	  if (role) {
-	    setIsLoggedIn(true);
-	    setUserRole(role);
-	  } else {
-	    setIsLoggedIn(false);
-	    setUserRole(""); // Ensure userRole is reset for bypass login
-	  }
-	};
-	  
-	  return (
-	      <BasketProvider>
-	        <Router>
-	          <Navbar isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} userRole={userRole} />
-	          <Routes>
-	            {/* Default page is the Menu */}
-	            <Route path="/" element={<Menu />} />
-	            <Route path="/basket" element={<Basket />} />
-	            <Route path="/login" element={<LoginWithBypass handleLogin={handleLogin} />} />
-=======
   const handleLogin = (role) => {
     setIsLoggedIn(true);
     setUserRole(role);
   };
->>>>>>> 66ac9026 (Fix Customer Dashboard Call Waiter functionality (issue #6). Currently works with hardcoded data.)
 
   return (
     <BasketProvider>
