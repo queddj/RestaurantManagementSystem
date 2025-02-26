@@ -64,7 +64,7 @@ public class OrderService {
             List<OrderItem> orderItems = orderItemRepository.findByOrderOrderId(orderId);
             for (OrderItem orderItem : orderItems) {
                 MenuItem menuItem = menuItemRepository.findById(orderItem.getMenuId())
-                        .orElseThrow(() -> new RuntimeException("Menu item: " + orderItem.getMenuId() " not found"));
+                        .orElseThrow(() -> new RuntimeException("Menu item: " + orderItem.getMenuId() + " not found"));
                 menuItem.setStock(menuItem.getStock() + orderItem.getQuantity());
                 menuItemRepository.save(menuItem);
             }

@@ -63,10 +63,10 @@ public class OrderController {
     }
 
     @PatchMapping("/{orderId}/cancel")
-    public ResponseEntity<Order> cancelOrder(@PathVariable Long orderId) {
+    public ResponseEntity<String> cancelOrder(@PathVariable Long orderId) {
         try {
             Order cancelledOrder = orderService.cancelOrder(orderId);
-            return ResponseEntity.ok("Order #" + orderId + " has been Status: " + cancelledOrder.getStatus()cancelled");
+            return ResponseEntity.ok("Order #" + orderId + " cancelled successfully");
         } catch (RuntimeException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
