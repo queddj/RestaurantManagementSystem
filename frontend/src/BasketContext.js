@@ -6,7 +6,7 @@ export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
   const userId = 1; // Replace this with actual user logic
 
-  useEffect(() => {
+/*  useEffect(() => {
     fetch(`http://localhost:8080/api/basket/${userId}`)
       .then(response => response.json())
       .then(data => {
@@ -17,7 +17,7 @@ export const BasketProvider = ({ children }) => {
         }
       })
       .catch(error => console.error("Error fetching basket:", error));
-  }, []);
+  }, []);*/
 
   // Store items in local state instead of immediately saving to database
   const addToBasket = (menuItem) => {
