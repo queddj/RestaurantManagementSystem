@@ -1,6 +1,17 @@
 package com.oaxaca.models;
-import jakarta.persistence.*;
-import lombok.*;
+
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Entity
 @Table(name = "order_items")
@@ -11,23 +22,31 @@ import lombok.*;
 
 public class OrderItem {
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  private Long id;
 
-        private int quantity;
+  private int quantity;
 
-	private int menuId;
+  private int menuId;
 
-        @ManyToOne(fetch = FetchType.LAZY)
-        @JoinColumn(name = "orderid", referencedColumnName = "orderid")
-        private Order order;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "orderid", referencedColumnName = "orderid")
+  private Order order;
 
-        public int getMenuId() {
-            return menuId;
-        }
+  public Order getOrder() {
+    return order;
+  }
 
-        public int getQuantity() {
-            return quantity;
-        }
+  public void setOrder(Order order) {
+    this.order = order;
+  }
+
+  public int getMenuId() {
+    return menuId;
+  }
+
+  public int getQuantity() {
+    return quantity;
+  }
 }
