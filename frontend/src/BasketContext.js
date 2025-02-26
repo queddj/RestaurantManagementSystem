@@ -16,13 +16,13 @@ export const BasketProvider = ({ children }) => {
     if (data && Array.isArray(data.basketItems)) {
       setBasket(data.basketItems);
     } else {
-      setBasket([]); // 🔥 Ensure an empty array instead of `null`
+      setBasket([]); // Ensure an empty array instead of `null`
     }
   })
   .catch(error => console.error("Error fetching basket:", error));
   }, []);
 
-  // ✅ Add item to basket
+  // Add item to basket
   const addToBasket = (menuItem) => {
     const userId = 1; // Replace with actual user logic
 
@@ -32,7 +32,7 @@ export const BasketProvider = ({ children }) => {
       quantity: 1,
     };
 
-    // 🔍 Debugging: Log the entire menuItem object
+    // Debugging: Log the entire menuItem object
     console.log("payload being sent:", payload);
 
     fetch("http://localhost:8080/api/basket/add", {
@@ -45,14 +45,14 @@ export const BasketProvider = ({ children }) => {
       return response.json();
     })
     .then(data => {
-        console.log("📌 Response from server:", data); // ✅ Log the server response
+        console.log("📌 Response from server:", data); // Log the server response
         setBasket(data.basketItems || []);
     })
     .catch(error => console.error("Error adding to basket:", error));
   };
   
 
-  // ✅ Remove individual item from basket
+  // Remove individual item from basket
   const removeFromBasket = (basketItemId) => {
     console.log("Deleting basket item ID:", basketItemId);
     fetch(`http://localhost:8080/api/basket/remove/${basketItemId}`, {
@@ -69,7 +69,7 @@ export const BasketProvider = ({ children }) => {
       .catch(error => console.error("Error removing item from basket:", error));
   };
 
-  // ✅ Clear the entire basket
+  // Clear the entire basket
   const clearBasket = () => {
     fetch(`http://localhost:8080/api/basket/clear/${userId}`, {
       method: "DELETE",
@@ -79,7 +79,7 @@ export const BasketProvider = ({ children }) => {
   };
 
   if (!basket || !Array.isArray(basket)) {
-    return <p>Loading basket...</p>; // ✅ Prevent crash if basket is null
+    return <p>Loading basket...</p>; // Prevent crash if basket is null
   }
 
   return (

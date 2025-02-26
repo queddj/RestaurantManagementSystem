@@ -26,11 +26,10 @@ public class BasketService {
     Basket basket = basketRepository.findByUserId(userId);
 
     if (basket != null) {
-      // ✅ Fetch basket items and force-load menuItem details
       List<BasketItem> basketItems = basketItemRepository.findByBasketId(basket.getId());
 
       for (BasketItem item : basketItems) {
-        System.out.println("📌 BasketItem ID: " + item.getId() + " - MenuItem ID: "
+        System.out.println("BasketItem ID: " + item.getId() + " - MenuItem ID: "
             + item.getMenuItem().getMenuID() + " - Name: " + item.getMenuItem().getName());
       }
 
@@ -40,11 +39,8 @@ public class BasketService {
     return basket;
   }
 
-
-
   public Basket addItemToBasket(int userId, int menuItemId, int quantity) {
-    System.out.println("📌 Received request: userId=" + userId + ", menuItemId=" + menuItemId
-        + ", quantity=" + quantity);
+    System.out.println("Received request: userId=" + userId + ", menuItemId=" + menuItemId + ", quantity=" + quantity);
 
     Basket basket = basketRepository.findByUserId(userId);
 
@@ -54,27 +50,30 @@ public class BasketService {
       basket = basketRepository.save(basket);
     }
 
-    // ✅ Check what menu item is being fetched
     MenuItem menuItem = menuItemRepository.findById(menuItemId)
-        .orElseThrow(() -> new RuntimeException("📌 Menu item not found: " + menuItemId));
+        .orElseThrow(() -> new RuntimeException("Menu item not found: " + menuItemId));
 
-    System.out.println(
-        "📌 Fetched MenuItem: ID=" + menuItem.getMenuID() + ", Name=" + menuItem.getName());
+    System.out.println("Fetched MenuItem: ID=" + menuItem.getMenuID() + ", Name=" + menuItem.getName());
 
-    BasketItem basketItem = new BasketItem();
-    basketItem.setBasket(basket);
-    basketItem.setMenuItem(menuItem);
-    basketItem.setQuantity(quantity);
+    BasketItem existingItem = basketItemRepository.findByBasketIdAndMenuItemId(basket.getId(), menuItemId);
 
-    basketItemRepository.save(basketItem);
-    System.out.println("📌 Added to basket: " + menuItem.getName());
+    if (existingItem != null) {
+      existingItem.setQuantity(existingItem.getQuantity() + quantity);
+      basketItemRepository.save(existingItem);
+      System.out.println("Updated quantity for: " + menuItem.getName() + " | New Quantity: " + existingItem.getQuantity());
+    } else {
+      BasketItem newItem = new BasketItem();
+      newItem.setBasket(basket);
+      newItem.setMenuItem(menuItem);
+      newItem.setQuantity(quantity);
+      basketItemRepository.save(newItem);
+      System.out.println("Added new item to basket: " + menuItem.getName());
+    }
 
     basket.setBasketItems(basketItemRepository.findByBasketId(basket.getId()));
 
     return basket;
   }
-
-
 
   public void removeItemFromBasket(int basketItemId) {
     basketItemRepository.deleteById(basketItemId);
@@ -87,5 +86,4 @@ public class BasketService {
       basketRepository.delete(basket);
     }
   }
-
 }
