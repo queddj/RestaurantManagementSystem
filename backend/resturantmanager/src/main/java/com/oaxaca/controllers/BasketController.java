@@ -3,6 +3,8 @@ package com.oaxaca.controllers;
 import com.oaxaca.models.Basket;
 import com.oaxaca.repositories.BasketItemRepository;
 import com.oaxaca.services.BasketService;
+
+import java.util.List;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +43,6 @@ public class BasketController {
     return ResponseEntity.ok(basket);
   }
 
-
   @PostMapping("/add")
   public ResponseEntity<?> addItemToBasket(@RequestBody Map<String, Object> request) {
     if (request == null || request.isEmpty()) {
@@ -69,7 +70,19 @@ public class BasketController {
     }
   }
 
+  @PostMapping("/confirm")
+  public ResponseEntity<?> confirmOrder(@RequestBody Map<String, Object> request) {
+	System.out.println("Received confirm order request: " + request);
+    if (!request.containsKey("userId") || !request.containsKey("basketItems")) {
+      return ResponseEntity.badRequest().body("{\"error\": \"Missing required fields\"}");
+    }
 
+    int userId = (int) request.get("userId");
+    List<Map<String, Object>> basketItemsData = (List<Map<String, Object>>) request.get("basketItems");
+
+    Basket basket = basketService.confirmOrder(userId, basketItemsData);
+    return ResponseEntity.ok(basket);
+  }
 
   @DeleteMapping("/remove/{basketItemId}")
   public ResponseEntity<?> removeItem(@PathVariable int basketItemId) {

@@ -2,21 +2,25 @@ import React, { useContext, useState } from "react";
 import { BasketContext } from "./BasketContext";
 
 const Basket = () => {
-  const { basket, removeFromBasket, clearBasket } = useContext(BasketContext);
+  // Destructure confirmOrder from the context along with basket, removeFromBasket, and clearBasket
+  const { basket, removeFromBasket, clearBasket, confirmOrder } = useContext(BasketContext);
   const [confirmedOrder, setConfirmedOrder] = useState(null);
   const [timestamp, setTimestamp] = useState(null);
 
-  // Function to confirm order
-  const confirmOrder = () => {
+  // Updated function: Calls the context's confirmOrder (which sends the API request)
+  const handleConfirmOrder = () => {
     if (basket.length === 0) {
       setConfirmedOrder("No items in the order to confirm!");
       setTimestamp(null);
       return;
     }
+    // Call the context confirmOrder function to send the order to the backend
+    confirmOrder();
+
+    // Optionally, update local state for UI feedback
     const currentTimestamp = new Date().toLocaleString();
     setConfirmedOrder(basket);
     setTimestamp(currentTimestamp);
-    clearBasket(); // Optional: Clears the basket after confirming
   };
 
   return (
@@ -24,17 +28,20 @@ const Basket = () => {
       <h1 style={{ fontSize: "32px", fontWeight: "bold" }}>Basket</h1>
 
       {/* Confirm Order Button at the Top */}
-      <button onClick={confirmOrder} style={{
-        marginBottom: "20px",
-        padding: "12px 20px",
-        backgroundColor: "orange",
-        color: "white",
-        border: "none",
-        borderRadius: "5px",
-        cursor: "pointer",
-        fontSize: "16px",
-        fontWeight: "bold"
-      }}>
+      <button
+        onClick={handleConfirmOrder}
+        style={{
+          marginBottom: "20px",
+          padding: "12px 20px",
+          backgroundColor: "orange",
+          color: "white",
+          border: "none",
+          borderRadius: "5px",
+          cursor: "pointer",
+          fontSize: "16px",
+          fontWeight: "bold"
+        }}
+      >
         Confirm Order
       </button>
 
@@ -52,18 +59,17 @@ const Basket = () => {
             <p style={{ color: "red", fontWeight: "bold" }}>{confirmedOrder}</p>
           ) : (
             <>
-            <ul style={{ listStyleType: "none", padding: "0" }}>
-              {confirmedOrder.map((item, index) => (
-  <li key={index} style={{ fontSize: "16px", marginBottom: "5px" }}>
-    {item.name} - ${parseFloat(item.price).toFixed(2)}
-  </li>
-))}
-
-            </ul>
-            <p style={{ fontSize: "14px", color: "#555", marginTop: "10px" }}>
-              <strong>Confirmed At:</strong> {timestamp}
-            </p>
-          </>
+              <ul style={{ listStyleType: "none", padding: "0" }}>
+                {confirmedOrder.map((item, index) => (
+                  <li key={index} style={{ fontSize: "16px", marginBottom: "5px" }}>
+                    {item.name} - ${parseFloat(item.price).toFixed(2)}
+                  </li>
+                ))}
+              </ul>
+              <p style={{ fontSize: "14px", color: "#555", marginTop: "10px" }}>
+                <strong>Confirmed At:</strong> {timestamp}
+              </p>
+            </>
           )}
         </div>
       )}

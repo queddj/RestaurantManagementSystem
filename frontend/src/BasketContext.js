@@ -6,85 +6,92 @@ export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
   const userId = 1; // Replace this with actual user logic
 
-  
-
   useEffect(() => {
     fetch(`http://localhost:8080/api/basket/${userId}`)
       .then(response => response.json())
-  .then(data => {
-    console.log("Fetched basket:", data);
-    if (data && Array.isArray(data.basketItems)) {
-      setBasket(data.basketItems);
-    } else {
-      setBasket([]); // Ensure an empty array instead of `null`
-    }
-  })
-  .catch(error => console.error("Error fetching basket:", error));
+      .then(data => {
+        if (data && Array.isArray(data.basketItems)) {
+          setBasket(data.basketItems);
+        } else {
+          setBasket([]);
+        }
+      })
+      .catch(error => console.error("Error fetching basket:", error));
   }, []);
 
-  // Add item to basket
+  // Store items in local state instead of immediately saving to database
   const addToBasket = (menuItem) => {
-    const userId = 1; // Replace with actual user logic
-
-    const payload = {
-      userId,
-      menuItemId: menuItem.id,
-      quantity: 1,
-    };
-
-    // Debugging: Log the entire menuItem object
-    console.log("payload being sent:", payload);
-
-    fetch("http://localhost:8080/api/basket/add", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-    })
-    .then(response => {
-      console.log("response status:", response.status);
-      return response.json();
-    })
-    .then(data => {
-        console.log("📌 Response from server:", data); // Log the server response
-        setBasket(data.basketItems || []);
-    })
-    .catch(error => console.error("Error adding to basket:", error));
-  };
-  
-
-  // Remove individual item from basket
-  const removeFromBasket = (basketItemId) => {
-    console.log("Deleting basket item ID:", basketItemId);
-    fetch(`http://localhost:8080/api/basket/remove/${basketItemId}`, {
-      method: "DELETE",
-    })
-      .then(response => {
-        if(response.ok){
-          console.log("item removed");
-        }else{
-          console.log("failed to remove item");
-        }
-        setBasket(prevBasket => prevBasket.filter(item => item.id !== basketItemId));
-      })
-      .catch(error => console.error("Error removing item from basket:", error));
+    setBasket(prevBasket => {
+      const existingItem = prevBasket.find(item => item.id === menuItem.id);
+      // Convert the price to a number by stripping non-numeric characters
+	  const rawPrice = menuItem.price 
+	    ? parseFloat(menuItem.price.toString().replace(/[^0-9.]/g, ""))
+	    : 0; // Default to 0 if price is missing
+      
+      if (existingItem) {
+        return prevBasket.map(item =>
+          item.id === menuItem.id ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      // Spread menuItem but override price with the raw numeric value
+      return [...prevBasket, { ...menuItem, quantity: 1, price: rawPrice }];
+    });
   };
 
-  // Clear the entire basket
+  const removeFromBasket = (menuItemId) => {
+    setBasket(prevBasket => prevBasket.filter(item => item.id !== menuItemId));
+  };
+
   const clearBasket = () => {
-    fetch(`http://localhost:8080/api/basket/clear/${userId}`, {
-      method: "DELETE",
-    })
-      .then(() => setBasket([]))
-      .catch(error => console.error("Error clearing basket:", error));
+    setBasket([]);
   };
 
-  if (!basket || !Array.isArray(basket)) {
-    return <p>Loading basket...</p>; // Prevent crash if basket is null
-  }
+  // Send basket to the backend only when the user confirms the order
+  const confirmOrder = () => {
+	console.log("Confirm order function triggered");
+	  if (basket.length === 0) {
+	    console.warn("Basket is empty; nothing to confirm.");
+	    return;
+	  }
+	if (basket.length === 0) {
+	    console.warn("Basket is empty; nothing to confirm.");
+	    return;
+	}
+    // Create a payload with userId and the basket items
+    const payload = {
+      userId: 1, // Replace with actual user logic
+      basketItems: basket.map(item => ({
+        id: item.id,
+        quantity: item.quantity
+      }))
+    };
+	
+	console.log("Confirm Order Payload:", payload);
 
-  return (
-    <BasketContext.Provider value={{ basket, addToBasket, removeFromBasket, clearBasket }}>
-      {children}
-    </BasketContext.Provider>
-  );
+    fetch("http://localhost:8080/api/basket/confirm", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    })
+      .then(response => response.json())
+      .then(data => {
+        console.log("Order confirmed:", data);
+        setBasket([]); // Clear local basket after confirmation
+      })
+      .catch(error => console.error("Error confirming order:", error));
+  };
+
+	return (
+	  <BasketContext.Provider
+	    value={{
+	      basket,
+	      addToBasket,
+	      removeFromBasket,
+	      clearBasket,
+	      confirmOrder,
+	    }}
+	  >
+	    {children}
+	  </BasketContext.Provider>
+	);
 };
