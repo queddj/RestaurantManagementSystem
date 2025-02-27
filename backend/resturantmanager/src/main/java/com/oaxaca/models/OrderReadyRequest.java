@@ -27,4 +27,12 @@ public class OrderReadyRequest {
         this.userId = userId;
         this.flag = flag;
     }
+    
+    public Long getOrderId() {
+        return this.orderId;
+    }
+    
+    public Long getUserId() {
+        return this.userId;
+    }
 }
