@@ -8,5 +8,5 @@ import java.util.List;
 
 @Repository
 public interface OrderReadyRequestRepository extends JpaRepository<OrderReadyRequest, Long> {
-    List<OrderReadyRequest> findByReadyFlagTrue(); // Fetch only active "ready" orders
+    List<OrderReadyRequest> findByFlagTrue(); // Fetch only active "ready" orders
 }

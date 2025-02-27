@@ -21,4 +21,10 @@ public class OrderReadyRequest {
 
     @Column(nullable = false)
     private boolean flag; 
+    
+    public OrderReadyRequest(Long orderId, Long userId, boolean flag) {
+        this.orderId = orderId;
+        this.userId = userId;
+        this.flag = flag;
+    }
 }
