@@ -50,25 +50,36 @@ function Navbar({ isLoggedIn, setIsLoggedIn, userRole }) {
   	};
 	
 	return (
-    <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc" }}>
-      <Link to="/" style={{ margin: "10px" }}>Menu</Link>
-      <Link to="/basket" style={{ margin: "10px" }}>Basket</Link>
+    <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc", backgroundColor: "#333" }}>
+      <StyledLink to="/">Menu</StyledLink>
+      <StyledLink to="/basket">Basket</StyledLink>
 
       {/* Show Customer Dashboard Link only if logged in as customer */}
       {isLoggedIn && userRole === "CUSTOMER" && (
-        <Link to="/customer-dashboard" style={{ margin: "10px" }}>Customer Dashboard</Link>
+        <StyledLink to="/customer-dashboard">Customer Dashboard</StyledLink>
       )}
 
       {!isLoggedIn ? (
-        <Link to="/login" style={{ margin: "10px" }}>Login</Link>
+        <StyledLink to="/login">Login</StyledLink>
       ) : (
         <>
           {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
-            <Link to="/dashboard" style={{ margin: "10px" }}>Dashboard</Link>
+            <StyledLink to="/dashboard">Dashboard</StyledLink>
           )}
 		  <button 
 		    onClick={handleLogout} 
-		    style={{ margin: "10px", padding: "5px 10px", cursor: "pointer" }}
+		    style={{
+          margin: "10px", 
+          padding: "8px 16px", 
+          backgroundColor: "#e74c3c", 
+          color: "white",
+          border: "none",
+          cursor: "pointer",
+          borderRadius: "5px",
+          transition: "background-color 0.3s ease",
+        }}
+        onMouseEnter={(e) => (e.target.style.backgroundColor = "#c0392b")}
+        onMouseLeave={(e) => (e.target.style.backgroundColor = "#e74c3c")}
 		  >
 		    Logout
 		  </button>
@@ -77,6 +88,29 @@ function Navbar({ isLoggedIn, setIsLoggedIn, userRole }) {
     </nav>
   );
 }
+
+// Styled Link Component
+const StyledLink = ({ to, children }) => {
+  return (
+    <Link 
+      to={to} 
+      style={{
+        margin: "10px",
+        padding: "8px 16px",
+        textDecoration: "none",
+        backgroundColor: "#4CAF50",
+        color: "white",
+        borderRadius: "5px",
+        fontSize: "16px",
+        transition: "background-color 0.3s ease",
+      }}
+      onMouseEnter={(e) => (e.target.style.backgroundColor = "#45a049")}
+      onMouseLeave={(e) => (e.target.style.backgroundColor = "#4CAF50")}
+    >
+      {children}
+    </Link>
+  );
+};
 
 // Bypass Login for Testing
 function LoginWithBypass({ handleLogin }) {
@@ -100,13 +134,16 @@ function LoginWithBypass({ handleLogin }) {
         onClick={handleBypassLogin}
         style={{
           marginTop: "10px",
-          padding: "8px 16px",
-          backgroundColor: "black",
+          padding: "10px 20px",
+          backgroundColor: "#3498db",
           color: "white",
           border: "none",
           cursor: "pointer",
           borderRadius: "5px",
+          transition: "background-color 0.3s ease",
         }}
+        onMouseEnter={(e) => (e.target.style.backgroundColor = "#2980b9")}
+        onMouseLeave={(e) => (e.target.style.backgroundColor = "#3498db")}
       >
         Bypass Login
       </button>
