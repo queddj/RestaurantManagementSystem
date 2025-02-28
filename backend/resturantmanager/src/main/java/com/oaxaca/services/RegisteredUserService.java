@@ -5,6 +5,8 @@ import com.oaxaca.models.Role;
 import com.oaxaca.repositories.RegisteredUserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import java.util.List;
 import java.util.Optional;
 
@@ -13,6 +15,8 @@ public class RegisteredUserService {
 
     @Autowired
     private RegisteredUserRepository userRepository;
+
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     public List<RegisteredUser> getAllUsers() {
         return userRepository.findAll();
@@ -29,8 +33,10 @@ public class RegisteredUserService {
         } catch (IllegalArgumentException e) {
             throw new IllegalArgumentException("Invalid role");
         }
+
+        String hashedPassword = passwordEncoder.encode(rawPassword);
     	
-    	RegisteredUser user = new RegisteredUser(username, password, role);
+    	RegisteredUser user = new RegisteredUser(username, hashedPassword, role);
         return userRepository.save(user);
     }
 

@@ -4,6 +4,8 @@ import com.oaxaca.models.RegisteredUser;
 import com.oaxaca.repositories.RegisteredUserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -16,6 +18,8 @@ public class RegisteredUserController {
 
     @Autowired
     private RegisteredUserRepository userRepository;
+
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> request) {
