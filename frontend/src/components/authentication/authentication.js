@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import axios from 'axios';
+import Register from './Register';
 
 function Login({ handleLogin }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
+  const [showRegister, setShowRegister] = useState(false);
 
   const handleLoginClick = async (e) => {
     e.preventDefault();
@@ -29,27 +31,33 @@ function Login({ handleLogin }) {
   return (
     <div>
       <h1>Login</h1>
-      <form onSubmit={handleLoginClick}>
-        <div>
-          <label>Username</label>
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-        </div>
-        <div>
-          <label>Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-        </div>
-        <button type="submit">Login</button>
-      </form>
-
-      {errorMessage && <p>{errorMessage}</p>}
+      {!showRegister ? (
+        <>
+          <form onSubmit={handleLoginClick}>
+            <div>
+              <label>Username</label>
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            </div>
+            <div>
+              <label>Password</label>
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+            <button type="submit">Login</button>
+          </form>
+          {errorMessage && <p>{errorMessage}</p>}
+          <button onClick={() => setShowRegister(true)}>Register</button> {/* Register Button */}
+        </>
+      ) : (
+        <Register onClose={() => setShowRegister(false)} /> // Show Register Form
+      )}
     </div>
   );
 }

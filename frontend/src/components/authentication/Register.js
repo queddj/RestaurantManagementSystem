@@ -1,0 +1,64 @@
+import React, { useState } from "react";
+import axios from "axios";
+
+const Register = ({ onClose }) => {
+    const [formData, setFormData] = useState({
+        username: "",
+        password: "",
+        role: "",
+    });
+
+const [message, setMessage] = useState("");
+
+const handleChange = (e) => {
+    setFormData({...formData, [e.target.name]: e.target.value});
+};
+
+const handleSubmit = async (e) => {
+    e.preventDefault();
+    setMessage("");
+
+    try {
+        const response = await axios.post("http://localhost:8080/api/auth/register", formData);
+
+        if (response.data.success) {
+            setMessage("User registered successfully");
+        } else {
+            setMessage(response.data.message || "Registration failed.");
+        }
+    } catch (error) {
+        setMessage("Error registering user.");
+    }
+};
+
+return (
+    <div>
+      <h2>Register</h2>
+      <div>
+        {message && <p>{message}</p>}
+      </div>
+      <form onSubmit={handleSubmit}>
+        <div>
+          <label>Username</label>
+          <input type="text" name="username" onChange={handleChange} required />
+        </div>
+        <div>
+          <label>Password</label>
+          <input type="password" name="password" onChange={handleChange} required />
+        </div>
+        <div>
+          <label>Role</label>
+          <select name="role" onChange={handleChange}>
+            <option value="CUSTOMER">Customer</option>
+            <option value="WAITER">Waiter</option>
+            <option value="KITCHEN_STAFF">Kitchen staff</option>
+          </select>
+        </div>
+        <button type="submit">Register</button>
+        <button type="button" onClick={onClose}>Cancel</button>
+      </form>
+    </div>
+  );
+};
+
+export default Register;
