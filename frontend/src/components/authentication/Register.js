@@ -19,6 +19,12 @@ const handleSubmit = async (e) => {
     setMessage("");
 
     try {
+        const users = await axios.get("http://localhost:8080/api/auth/usernames")
+        if(users.data.includes(formData.username)){
+          setMessage(users.data.message || "Username taken.");
+          return;
+        }
+
         const response = await axios.post("http://localhost:8080/api/auth/register", formData);
 
         if (response.data.success) {

@@ -1,5 +1,6 @@
 package com.oaxaca.controllers;
 
+import com.oaxaca.services.RegisteredUserService;
 import com.oaxaca.models.RegisteredUser;
 import com.oaxaca.models.Role;
 import com.oaxaca.repositories.RegisteredUserRepository;
@@ -10,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.List;
+import java.util.ArrayList;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -18,6 +21,27 @@ public class RegisteredUserController {
 
     @Autowired
     private RegisteredUserRepository userRepository;
+
+    @Autowired
+    private RegisteredUserService userService;
+
+    @GetMapping("/all")
+    public List<RegisteredUser> getAllUsers() {
+        return userService.getAllUsers();
+    }
+
+    // @GetMapping
+    // public List<RegisteredUser> getAllUsers() {
+    //     List<RegisteredUser> users = userRepository.findAll();
+    //     System.out.println("Fetched Users: " + users);
+    //     return users;
+    // }
+
+
+    @GetMapping("/usernames")
+    public List<String> getAllUsernames() {
+        return userService.getAllUsernames();
+    }
 
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> request) {

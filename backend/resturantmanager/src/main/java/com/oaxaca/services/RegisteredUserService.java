@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
+import java.util.ArrayList;
 
 @Service
 public class RegisteredUserService {
@@ -16,6 +17,16 @@ public class RegisteredUserService {
 
     public List<RegisteredUser> getAllUsers() {
         return userRepository.findAll();
+    }
+
+    public List<String> getAllUsernames(){
+        List<RegisteredUser> users = userRepository.findAll();
+        List<String> usernames = new ArrayList<>();
+
+        for(RegisteredUser user : users){
+            usernames.add(user.getUsername());
+        }
+        return usernames;
     }
 
     public Optional<RegisteredUser> getUserById(Long id) {
