@@ -17,31 +17,58 @@ const WaiterDashboard = () => {
 
   const fetchPendingOrders = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/orders");
+      const response = await fetch("http://localhost:8080/api/orders/pending");
       if (response.ok) {
         const orders = await response.json();
-        setPendingOrders(orders.filter(o => o.status === "PENDING"));
+        setPendingOrders(orders);
       }
     } catch (error) {
-      console.error("Error fetching orders:", error);
+      console.error("Error fetching pending orders:", error);
     }
   };
 
+  // When a waiter confirms an order, call the waiter confirmation endpoint
   const handleConfirmOrder = async (orderId) => {
     try {
       const response = await fetch(
-        `http://localhost:8080/api/orders/confirm/${orderId}`,
+        `http://localhost:8080/api/orders/confirm/waiter/${orderId}`,
         { method: "PUT" }
       );
-      if (response.ok) fetchPendingOrders();
+      if (response.ok) {
+        // Refresh pending orders after confirmation
+        fetchPendingOrders();
+      } else {
+        console.error("Failed to confirm order", response);
+      }
     } catch (error) {
       console.error("Confirmation failed:", error);
     }
   };
 
-  // Existing request fetching logic
-  const fetchActiveRequests = async () => { /* ... */ };
-  const clearRequest = async (id) => { /* ... */ };
+  // Fetch active waiter requests
+  const fetchActiveRequests = async () => {
+    try {
+      const response = await fetch("http://localhost:8080/api/waiter-requests/active");
+      if (response.ok) {
+        const data = await response.json();
+        setActiveRequests(data);
+      }
+    } catch (error) {
+      console.error("Error fetching active requests:", error);
+    }
+  };
+
+  // Clear a waiter request
+  const clearRequest = async (id) => {
+    try {
+      await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
+        method: "DELETE",
+      });
+      fetchActiveRequests();
+    } catch (error) {
+      console.error("Error clearing request:", error);
+    }
+  };
 
   return (
     <div>
@@ -52,7 +79,7 @@ const WaiterDashboard = () => {
       {pendingOrders.length > 0 ? (
         pendingOrders.map((order) => (
           <div key={order.orderId} style={{ marginBottom: "1rem" }}>
-            Order #{order.orderId} ({order.orderItems.length} items)
+            Order #{order.orderId} ({order.orderItems ? order.orderItems.length : 0} items)
             <button 
               onClick={() => handleConfirmOrder(order.orderId)}
               style={{ marginLeft: "1rem" }}
@@ -65,9 +92,20 @@ const WaiterDashboard = () => {
         <p>No orders needing confirmation</p>
       )}
 
-      {/* Existing Waiter Requests Section */}
+      {/* Active Waiter Requests Section */}
       <h2>Active Waiter Requests</h2>
-      <ul>{/* ... existing request list ... */}</ul>
+      {activeRequests.length > 0 ? (
+        <ul>
+          {activeRequests.map((request) => (
+            <li key={request.id}>
+              {request.username} (User ID: {request.userId}) needs a waiter!
+              <button onClick={() => clearRequest(request.id)}>Mark as Done</button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>No active requests.</p>
+      )}
     </div>
   );
 };

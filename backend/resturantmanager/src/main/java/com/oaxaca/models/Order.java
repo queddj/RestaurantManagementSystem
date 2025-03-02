@@ -24,6 +24,12 @@ public class Order {
     @ManyToOne
     @JoinColumn(name = "kitchen_staff_id", nullable = true)
     private KitchenStaff kitchenStaff;
+    
+    @Column(name = "waiter_confirmed", nullable = false)
+    private boolean waiterConfirmed = false;
+    
+    @Column(name = "kitchen_confirmed", nullable = false)
+    private boolean kitchenConfirmed = false;
 
     public Long getOrderId() {
         return orderId;
@@ -56,8 +62,24 @@ public class Order {
     public KitchenStaff getKitchenStaff() {
         return kitchenStaff;
     }
-
+    
     public void setKitchenStaff(KitchenStaff kitchenStaff) {
         this.kitchenStaff = kitchenStaff;
+    }
+    
+    public boolean isWaiterConfirmed() {
+        return waiterConfirmed;
+    }
+    
+    public void setWaiterConfirmed(boolean waiterConfirmed) {
+        this.waiterConfirmed = waiterConfirmed;
+    }
+    
+    public boolean isKitchenConfirmed() {
+        return kitchenConfirmed;
+    }
+    
+    public void setKitchenConfirmed(boolean kitchenConfirmed) {
+        this.kitchenConfirmed = kitchenConfirmed;
     }
 }

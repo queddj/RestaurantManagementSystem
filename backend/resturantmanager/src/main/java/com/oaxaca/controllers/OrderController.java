@@ -57,22 +57,49 @@ public class OrderController {
         return ResponseEntity.ok("Items added to order");
     }
 
-    // Confirm order
-    @PutMapping("/confirm/{orderId}")
-    public ResponseEntity<String> confirmOrder(@PathVariable Long orderId) {
+    // GET endpoint to fetch pending orders (optional but useful for dashboards)
+    @GetMapping("/pending")
+    public ResponseEntity<List<Order>> getPendingOrders() {
+        List<Order> pendingOrders = orderRepository.findByStatus(OrderStatus.PENDING);
+        return ResponseEntity.ok(pendingOrders);
+    }
+
+    // Endpoint for waiter confirmation
+    @PutMapping("/confirm/waiter/{orderId}")
+    public ResponseEntity<String> confirmOrderByWaiter(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)
             .orElseThrow(() -> new RuntimeException("Order not found"));
         
-        order.setStatus(OrderStatus.CONFIRMED);
+        order.setWaiterConfirmed(true);
+        
+        // If kitchen has already confirmed, update the status to COMPLETED.
+        if (order.isKitchenConfirmed()) {
+            order.setStatus(OrderStatus.COMPLETED);
+        }
         orderRepository.save(order);
-        return ResponseEntity.ok("Order confirmed");
+        return ResponseEntity.ok("Order confirmed by waiter");
+    }
+    
+    // Endpoint for kitchen staff confirmation
+    @PutMapping("/confirm/kitchen/{orderId}")
+    public ResponseEntity<String> confirmOrderByKitchen(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
+        
+        order.setKitchenConfirmed(true);
+        
+        // If waiter has already confirmed, update the status to COMPLETED.
+        if (order.isWaiterConfirmed()) {
+            order.setStatus(OrderStatus.COMPLETED);
+        }
+        orderRepository.save(order);
+        return ResponseEntity.ok("Order confirmed by kitchen staff");
     }
 
-    // Request DTO for order items
+    // DTO for order items remains unchanged
     public static class OrderItemRequest {
         private int menuId;
         private int quantity;
-        // Getters and setters
         public int getMenuId() { return menuId; }
         public void setMenuId(int menuId) { this.menuId = menuId; }
         public int getQuantity() { return quantity; }

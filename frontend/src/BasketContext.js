@@ -58,16 +58,6 @@ export const BasketProvider = ({ children }) => {
         throw new Error("Failed to add item to order");
       }
 
-      // Confirm the order
-      const confirmResponse = await fetch(
-        `http://localhost:8080/api/orders/confirm/${orderId}`,
-        { method: "PUT" }
-      );
-      if (!confirmResponse.ok) {
-        console.error("Order confirmation failed:", await confirmResponse.json());
-        throw new Error("Confirmation failed");
-      }
-
       // Clear basket after successful order
       setBasket([]);
       return true;
