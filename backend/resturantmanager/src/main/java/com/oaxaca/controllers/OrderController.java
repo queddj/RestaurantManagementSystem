@@ -1,15 +1,14 @@
 package com.oaxaca.controllers;
-import java.time.format.DateTimeFormatter;
 
-
-import com.oaxaca.models.Order;
-import com.oaxaca.services.OrderService;
+import com.oaxaca.models.*;
+import com.oaxaca.repositories.OrderRepository;
+import com.oaxaca.repositories.OrderItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -17,58 +16,66 @@ import java.util.Optional;
 public class OrderController {
 
     @Autowired
-    private OrderService orderService;
+    private OrderRepository orderRepository;
 
-    @GetMapping
-    public List<Order> getAllOrders() {
-        return orderService.getAllOrders();
-    }
+    @Autowired
+    private OrderItemRepository orderItemRepository;
 
-    @GetMapping("/{id}")
-    public Optional<Order> getOrderById(@PathVariable Long id) {
-        return orderService.getOrderById(id);
-    }
-
+    // Create empty order
     @PostMapping
-    public Order addOrder(@RequestBody Order order) {
-        return orderService.addOrder(order);
+    public ResponseEntity<Long> createOrder() {
+        Order order = new Order();
+        order.setStatus(OrderStatus.PENDING);
+        order.setCreatedAt(LocalDateTime.now());
+        
+        // Hardcoding a default user with ID 1 for testing
+        User defaultUser = new User(1, "Test User");
+        order.setUser(defaultUser);
+
+        Order savedOrder = orderRepository.save(order);
+        return ResponseEntity.ok(savedOrder.getOrderId());
     }
 
-    @PutMapping("/{id}")
-    public Order updateOrder(@PathVariable Long id, @RequestBody Order updatedOrder) {
-        return orderService.updateOrder(id, updatedOrder);
-    }
 
-    @DeleteMapping("/{id}")
-    public void deleteOrder(@PathVariable Long id) {
-        orderService.deleteOrder(id);
-    }
+    // Add items to order
+    @PostMapping("/{orderId}/items")
+    public ResponseEntity<String> addItemsToOrder(
+        @PathVariable Long orderId,
+        @RequestBody List<OrderItemRequest> items
+    ) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
 
-    @PostMapping("/confirm/{orderId}")
-     public ResponseEntity<String> confirmOrder(@PathVariable Long orderId) {
-        try {
-            boolean confirmed = orderService.verifyAndConfirmOrder(orderId);
-            Optional<Order> orderOpt = orderService.getOrderById(orderId);
-
-            if (confirmed) {
-              Order order = orderOpt.get();
-              String formattedTimestamp = order.getCreatedAt().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-               return ResponseEntity.ok("Order #" + orderId + " confirmed. Stock updated. Timestamp: " + formattedTimestamp);
-            } else {
-               return ResponseEntity.badRequest().body("Not enough stock for #" + orderId + ".");
-            }
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
+        for (OrderItemRequest request : items) {
+            OrderItem item = new OrderItem();
+            item.setOrder(order);
+            item.setMenuId(request.getMenuId());
+            item.setQuantity(request.getQuantity());
+            orderItemRepository.save(item);
         }
+
+        return ResponseEntity.ok("Items added to order");
     }
 
-    @PatchMapping("/{orderId}/cancel")
-    public ResponseEntity<String> cancelOrder(@PathVariable Long orderId) {
-        try {
-            Order cancelledOrder = orderService.cancelOrder(orderId);
-            return ResponseEntity.ok("Order #" + orderId + " cancelled successfully");
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    // Confirm order
+    @PutMapping("/confirm/{orderId}")
+    public ResponseEntity<String> confirmOrder(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
+        
+        order.setStatus(OrderStatus.CONFIRMED);
+        orderRepository.save(order);
+        return ResponseEntity.ok("Order confirmed");
+    }
+
+    // Request DTO for order items
+    public static class OrderItemRequest {
+        private int menuId;
+        private int quantity;
+        // Getters and setters
+        public int getMenuId() { return menuId; }
+        public void setMenuId(int menuId) { this.menuId = menuId; }
+        public int getQuantity() { return quantity; }
+        public void setQuantity(int quantity) { this.quantity = quantity; }
     }
 }

@@ -1,35 +1,34 @@
 package com.oaxaca.models;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 @Entity
-@Table(name = "users") // might have to remove this line when creating the sql for tables?
+@Table(name = "users")
 public class User {
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long user_id;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Integer id;
 
-  private String name;
-  
-  public User() {
+    @Column(name = "name", nullable = false)
+    private String name;
 
-  }
+    public User() {}
 
-  public User(String name) {
-    this.name = name;
-  }
-  
-  
+    public User(Integer id, String name) {
+        this.id = id;
+        this.name = name;
+    }
 
-  public Long getUserId() {
-    return user_id;
-  }
+    public Integer getId() {
+        return id;
+    }
 
-  public String getName() {
-    return name;
-  }
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
 }

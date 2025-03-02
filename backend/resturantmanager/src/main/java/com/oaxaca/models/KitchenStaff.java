@@ -22,7 +22,7 @@ public class KitchenStaff {
     @JoinColumn(name = "staffID")
     private RegisteredUser registeredUser;
 
-    @OneToMany(mappedBy = "kitchenStaff", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "kitchenStaff")
     private List<Order> orders;
 
     // Method to confirm an order
@@ -45,4 +45,10 @@ public class KitchenStaff {
             order.setStatus(OrderStatus.CANCELLED);
         }
     }
+    
+    // Method to get an order
+    public List<Order> getOrders() { return orders; }
+    
+    // Method to set an order
+    public void setOrders(List<Order> orders) { this.orders = orders; }
 }
