@@ -19,15 +19,15 @@ const Menu = () => {
   const [maxPrice, setMaxPrice] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
 
-  const fetchMenuItems = async () => {
+  const fetchMenuItems = async (lastUpdated) => {
     try{
-      const categoryDB = await fetch('http://localhost:8080/api/menu-categories');
+      const categoryDB = await fetch(`${API_BASE_URL}/api/menu-categories`);
       const categories = await categoryDB.json();
 
-      const subCategoryDB = await fetch('http://localhost:8080/api/menu-sub-categories');
+      const subCategoryDB = await fetch(`${API_BASE_URL}/api/menu-sub-categories`);
       const subCategories = await subCategoryDB.json();
 
-      const itemDB = await fetch('http://localhost:8080/api/menu');
+      const itemDB = await fetch(`${API_BASE_URL}/api/menu`);
       const items = await itemDB.json();
 
       // console.log("Categories:", categories);
@@ -88,10 +88,29 @@ const Menu = () => {
 
       setMenuData(categorisedMenu);
       localStorage.setItem("menuData", JSON.stringify(categorisedMenu));
+      localStorage.setItem("menuDataTimestamp", lastUpdated);
     }catch(error){
       console.error('Error fetching items', error);
     }
   }
+
+  const updateMenuVersion = async () => {
+    const currentTimestamp = new Date().getTime();
+    try{
+      await fetch(`${API_BASE_URL}/api/menu/version`, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({lastUpdated: currentTimestamp}),
+      });
+
+      localStorage.setItem("menuDataTimestamp", currentTimestamp.toString());
+    } catch (error) {
+      console.error("Error updated menu timestamp", error);
+    }
+  };
+
   
   const toggleAvailability = async (categoryIndex, itemId) => {
     const updatedMenu = menuData.map((category, index) => {
@@ -108,6 +127,8 @@ const Menu = () => {
 
     setMenuData(updatedMenu);
     localStorage.setItem("menuData", JSON.stringify(updatedMenu));
+    // localStorage.set
+    await updateMenuVersion();
 
     const item = menuData[categoryIndex].items.find(i => i.id === itemId);
     if (!item) return;
@@ -132,7 +153,7 @@ const Menu = () => {
     setEditValues({ name: item.name, description: item.description, price: item.price });
   };
 
-  const saveEdit = () => {
+  const saveEdit = async () => {
     const updatedMenu = menuData.map((category, index) => {
       if (index === editingItem.categoryIndex) {
         return {
@@ -149,6 +170,8 @@ const Menu = () => {
     setMenuData(updatedMenu);
     localStorage.setItem("menuData", JSON.stringify(updatedMenu));
     setEditingItem(null);
+
+    await updateMenuVersion();
   };
 
 
@@ -168,12 +191,38 @@ const Menu = () => {
 
   useEffect(() => {
     const getMenuData = async () => {
-      await fetchMenuItems();
-    }
-    localStorage.removeItem('menuData');
-    if(!menuData.length){
-      getMenuData();
-    }
+      // const currentTime = new Date().getTime();
+      const storedMenu = localStorage.getItem("menuData");
+      const storedTimestamp = localStorage.getItem("menuDataTimestamp");
+      //const storedVersion = localStorage.getItem("menuVersion");
+
+      try{
+        const versionResponse = await fetch(`${API_BASE_URL}/api/menu/version`);
+        const {lastUpdated} = await versionResponse.json();
+
+        if(!storedMenu || storedTimestamp !== lastUpdated){
+          await fetchMenuItems(lastUpdated);
+        }else{
+          setMenuData(JSON.parse(storedMenu));
+        }
+      } catch (error) {
+        console.error("Error fetching menu version", error);
+      }
+      // }
+      // if(!storedMenu || !storedTimestamp || currentTime !== storedTimestamp){
+      //   await fetchMenuItems();
+      // }else{
+      //   setMenuData(JSON.parse(storedMenu));
+      // }
+
+      // await fetchMenuItems();
+    };
+
+    getMenuData();
+    // localStorage.removeItem('menuData');
+    // if(!menuData.length){
+    //   getMenuData();
+    // }
   }, []);
 
   const handleFilterChange = (e) => {
