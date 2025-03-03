@@ -30,6 +30,11 @@ const Menu = () => {
       const itemDB = await fetch(`${API_BASE_URL}/api/menu`);
       const items = await itemDB.json();
 
+      const unavailableItemDB = await fetch(`${API_BASE_URL}/api/menu/unavailable-items`);
+      const unavailableItems = await unavailableItemDB.json();
+      const unavailableMenuIDs = unavailableItems.length > 0
+        ? unavailableItems.map((unavailableItem) => unavailableItem.menuItem.menuID)
+        : [];
       // console.log("Categories:", categories);
       // console.log("Subcategories:", subCategories);
       // console.log("Items:", items);
@@ -78,7 +83,7 @@ const Menu = () => {
               // vegan: item.vegan,
               // vegetarian: item.vegetarian,
               subcategory: subcategoryName, // add subcategory name here
-              available: true,
+              available: !unavailableMenuIDs.includes(item.menuID),
             };
           }),
         };
@@ -110,7 +115,6 @@ const Menu = () => {
       console.error("Error updated menu timestamp", error);
     }
   };
-
   
   const toggleAvailability = async (categoryIndex, itemId) => {
     const updatedMenu = menuData.map((category, index) => {
@@ -128,22 +132,35 @@ const Menu = () => {
     setMenuData(updatedMenu);
     localStorage.setItem("menuData", JSON.stringify(updatedMenu));
     // localStorage.set
-    await updateMenuVersion();
+    // await updateMenuVersion();
 
     const item = menuData[categoryIndex].items.find(i => i.id === itemId);
     if (!item) return;
 
-    const endpoint = `${API_BASE_URL}/api/menu/${itemId}/unavailable`;
+    const endpoint = `${API_BASE_URL}/api/menu/unavailable-items`;
 
     try {
       if (item.available) {
-        await fetch(endpoint, { method: "POST" });  // Mark as unavailable
+        await fetch(endpoint, { 
+          method: "POST",
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({menuID: item.id}),
+        });  // Mark as unavailable
       } else {
-        await fetch(endpoint, { method: "DELETE" }); // Mark as available
+        await fetch(endpoint, { 
+          method: "DELETE",
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body:JSON.stringify({menuID: item.id}),
+        }); // Mark as available
       }
     } catch (error) {
       console.error("Error updating availability:", error);
     }
+    await updateMenuVersion();
   };
 
 

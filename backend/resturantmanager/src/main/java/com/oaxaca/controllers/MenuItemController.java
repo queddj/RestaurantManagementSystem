@@ -6,9 +6,13 @@ import com.oaxaca.services.MenuItemService;
 import com.oaxaca.repositories.UnavailableItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/menu")
@@ -31,6 +35,12 @@ public class MenuItemController {
         return menuItemService.getMenuItemById(id);
     }
 
+    @GetMapping("/unavailable-items")
+    public List<UnavailableItem> getUnavailableItems() {
+        return unavailableItemRepository.findAll();
+    }
+
+
     @PostMapping
     public MenuItem addMenuItem(@RequestBody MenuItem menuItem) {
         return menuItemService.addMenuItem(menuItem);
@@ -45,16 +55,37 @@ public class MenuItemController {
     public void deleteMenuItem(@PathVariable int id) {
         menuItemService.deleteMenuItem(id);
     }
+
+    @PostMapping("/unavailable-items")
+    public void markAsUnavailable(@RequestBody Map<String, Integer> body) {
+        int menuID = body.get("menuID");
+        menuItemService.markAsUnavailable(menuID);
+    }
+
+    // @PostMapping("/unavailable-items")
+    // public void markAsUnavailable(@RequestBody MenuItem menuItem) {
+    //     menuItemService.markAsUnavailable(menuItem.getMenuID());
+    // }
     
-    @PostMapping("/{id}/unavailable")
-    public void markAsUnavailable(@PathVariable int id) {
-        menuItemService.markAsUnavailable(id);
+    // @PostMapping("/unavailable-items")
+    // public void markAsUnavailable(@PathVariable int id) {
+    //     menuItemService.markAsUnavailable(id);
+    // }
+
+    @DeleteMapping("/unavailable-items")
+    public void markAsAvailable(@RequestBody Map<String, Integer> body) {
+        int menuID = body.get("menuID");
+        menuItemService.markAsAvailable(menuID);
     }
 
-    @DeleteMapping("/{id}/unavailable")
-    public void markAsAvailable(@PathVariable int id) {
-        menuItemService.markAsAvailable(id);
-    }
 
+    // @DeleteMapping("/unavailable-items")
+    // public void markAsAvailable(@RequestBody MenuItem menuItem) {
+    //     menuItemService.markAsAvailable(menuItem.getMenuID());
+    // }
 
+    // @DeleteMapping("/unavailable-items")
+    // public void markAsAvailable(@PathVariable int id) {
+    //     menuItemService.markAsAvailable(id);
+    // }
 }

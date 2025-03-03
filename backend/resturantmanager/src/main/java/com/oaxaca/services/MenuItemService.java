@@ -6,6 +6,7 @@ import com.oaxaca.repositories.UnavailableItemRepository;
 import com.oaxaca.repositories.MenuItemRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -54,16 +55,21 @@ public class MenuItemService {
     public void deleteMenuItem(int id) {
         menuItemRepository.deleteById(id);
     }
-    public void markAsUnavailable(int menuID) {
-      MenuItem menuItem = menuItemRepository.findById(menuID).orElse(null);
-      if (menuItem != null && !unavailableItemRepository.existsByMenuItem(menuItem)) {
-          UnavailableItem unavailableItem = new UnavailableItem(menuItem);
-          unavailableItemRepository.save(unavailableItem);
-      }
-  }
 
-  // Mark item as available
-  public void markAsAvailable(int menuID) {
-      unavailableItemRepository.deleteByMenuItem_MenuID(menuID);
-  }
+    @Transactional
+    public void markAsUnavailable(int menuID) {
+        MenuItem menuItem = menuItemRepository.findById(menuID).orElse(null);
+
+        if (!unavailableItemRepository.existsByMenuItem(menuItem)) {
+                UnavailableItem unavailableItem = new UnavailableItem(menuItem);
+                unavailableItemRepository.save(unavailableItem);
+        }else {
+        throw new IllegalStateException("Menu item not found with ID: " + menuID);
+        }
+    }
+    // Mark item as available
+    @Transactional
+    public void markAsAvailable(int menuID) {
+        unavailableItemRepository.deleteByMenuItem_MenuID(menuID);
+    }
 }
