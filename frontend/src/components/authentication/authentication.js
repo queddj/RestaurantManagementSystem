@@ -7,6 +7,7 @@ function Login({ handleLogin }) {
   const [password, setPassword] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [showRegister, setShowRegister] = useState(false);
+  const [role, setRole] = useState(localStorage.getItem('role') || '');
 
   const handleLoginClick = async (e) => {
     e.preventDefault();
@@ -19,6 +20,10 @@ function Login({ handleLogin }) {
 
       if (response.data.success) {
         const { role } = response.data;
+
+        localStorage.setItem('role', role);
+        setRole(role);
+
         handleLogin(role);
       } else {
         setErrorMessage('Invalid login credentials.');
@@ -53,8 +58,11 @@ function Login({ handleLogin }) {
             <button type="submit">Login</button>
           </form>
           {errorMessage && <p>{errorMessage}</p>}
-          <button onClick={() => setShowRegister(true)}>Register</button> {/* Register Button */}
+          {role === 'OWNER' && (
+            <button onClick={() => setShowRegister(true)}>Register</button>
+          )}
         </>
+          // <button onClick={() => setShowRegister(true)}>Register</button> {/* Register Button */}
       ) : (
         <Register onClose={() => setShowRegister(false)} /> // Show Register Form
       )}

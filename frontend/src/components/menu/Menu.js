@@ -19,7 +19,7 @@ const Menu = () => {
   const [maxPrice, setMaxPrice] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
 
-  const fetchMenuItems = async (lastUpdated) => {
+  const fetchMenuItems = async (newUpdate) => {
     try{
       const categoryDB = await fetch(`${API_BASE_URL}/api/menu-categories`);
       const categories = await categoryDB.json();
@@ -93,7 +93,7 @@ const Menu = () => {
 
       setMenuData(categorisedMenu);
       localStorage.setItem("menuData", JSON.stringify(categorisedMenu));
-      localStorage.setItem("menuDataTimestamp", lastUpdated);
+      localStorage.setItem("menuDataTimestamp", newUpdate);
     }catch(error){
       console.error('Error fetching items', error);
     }
@@ -218,7 +218,7 @@ const Menu = () => {
         const {lastUpdated} = await versionResponse.json();
 
         if(!storedMenu || storedTimestamp !== lastUpdated){
-          await fetchMenuItems(lastUpdated);
+          await fetchMenuItems(new Date().getTime());
         }else{
           setMenuData(JSON.parse(storedMenu));
         }

@@ -3,5 +3,6 @@ package com.oaxaca.models;
 public enum Role {
 	CUSTOMER,
 	WAITER,
-	KITCHEN_STAFF
+	KITCHEN_STAFF,
+	OWNER
 }

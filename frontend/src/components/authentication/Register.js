@@ -39,7 +39,7 @@ const handleSubmit = async (e) => {
 
 return (
     <div>
-      <h2>Register</h2>
+      <h2>Register new worker</h2>
       <div>
         {message && <p>{message}</p>}
       </div>
@@ -58,9 +58,10 @@ return (
             <option value="CUSTOMER">Customer</option>
             <option value="WAITER">Waiter</option>
             <option value="KITCHEN_STAFF">Kitchen staff</option>
+            <option value="OWNER">Owner</option>
           </select>
         </div>
-        <button type="submit">Register</button>
+        <button type="submit">Register new worker</button>
         <button type="button" onClick={onClose}>Cancel</button>
       </form>
     </div>
