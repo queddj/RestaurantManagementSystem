@@ -33,20 +33,22 @@ export const BasketProvider = ({ children }) => {
       });
       if (!orderResponse.ok) throw new Error("Failed to create order");
 
-      // Since the backend returns a raw order ID (a number)
       const orderId = await orderResponse.json();
       console.log("New Order ID:", orderId);
-      if (!orderId) {
+
+      if (!orderId || isNaN(orderId)) {
         throw new Error("Invalid order ID received");
       }
 
-      // Prepare a list of order items from the basket
+      // Ensure order items have correct structure
       const orderItems = basket.map((item) => ({
-        menuId: item.id,
-        quantity: item.quantity,
+        menuId: Number(item.id),  // Ensure it's a number
+        quantity: Number(item.quantity) || 1, // Default to 1 if missing
       }));
 
-      // Add all basket items to the order in a single request
+      console.log("Order Items Payload:", orderItems); // Debugging
+
+      // Add items to the order
       const itemsResponse = await fetch(`http://localhost:8080/api/orders/${orderId}/items`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -55,11 +57,10 @@ export const BasketProvider = ({ children }) => {
 
       if (!itemsResponse.ok) {
         console.error("Failed to add items to order:", await itemsResponse.json());
-        throw new Error("Failed to add item to order");
+        throw new Error("Failed to add items to order");
       }
 
-      // Clear basket after successful order
-      setBasket([]);
+      setBasket([]); // Clear basket on success
       return true;
 
     } catch (error) {

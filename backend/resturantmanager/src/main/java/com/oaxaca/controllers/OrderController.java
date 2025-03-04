@@ -3,6 +3,7 @@ package com.oaxaca.controllers;
 import com.oaxaca.models.*;
 import com.oaxaca.repositories.OrderRepository;
 import com.oaxaca.repositories.OrderItemRepository;
+import com.oaxaca.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,21 +22,22 @@ public class OrderController {
     @Autowired
     private OrderItemRepository orderItemRepository;
 
+    @Autowired
+    private UserRepository userRepository; // Added UserRepository for fetching users
+
     // Create empty order
     @PostMapping
     public ResponseEntity<Long> createOrder() {
         Order order = new Order();
         order.setStatus(OrderStatus.PENDING);
-        order.setCreatedAt(LocalDateTime.now());
-        
-        // Hardcoding a default user with ID 1 for testing
-        User defaultUser = new User(1, "Test User");
+
+        User defaultUser = userRepository.findById(1)
+            .orElseThrow(() -> new RuntimeException("Default user with ID 1 not found"));
         order.setUser(defaultUser);
 
         Order savedOrder = orderRepository.save(order);
         return ResponseEntity.ok(savedOrder.getOrderId());
     }
-
 
     // Add items to order
     @PostMapping("/{orderId}/items")
@@ -57,7 +59,7 @@ public class OrderController {
         return ResponseEntity.ok("Items added to order");
     }
 
-    // GET endpoint to fetch pending orders (optional but useful for dashboards)
+    // GET endpoint to fetch pending orders
     @GetMapping("/pending")
     public ResponseEntity<List<Order>> getPendingOrders() {
         List<Order> pendingOrders = orderRepository.findByStatus(OrderStatus.PENDING);
@@ -69,37 +71,62 @@ public class OrderController {
     public ResponseEntity<String> confirmOrderByWaiter(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)
             .orElseThrow(() -> new RuntimeException("Order not found"));
-        
+
         order.setWaiterConfirmed(true);
-        
-        // If kitchen has already confirmed, update the status to COMPLETED.
+        // If kitchen has confirmed, update status to IN_PROGRESS, otherwise CONFIRMED
         if (order.isKitchenConfirmed()) {
-            order.setStatus(OrderStatus.COMPLETED);
+            order.setStatus(OrderStatus.IN_PROGRESS);
+        } else {
+            order.setStatus(OrderStatus.CONFIRMED);
         }
         orderRepository.save(order);
         return ResponseEntity.ok("Order confirmed by waiter");
     }
-    
-    // Endpoint for kitchen staff confirmation
+
+    // Endpoint for kitchen confirmation
     @PutMapping("/confirm/kitchen/{orderId}")
     public ResponseEntity<String> confirmOrderByKitchen(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)
             .orElseThrow(() -> new RuntimeException("Order not found"));
-        
+
         order.setKitchenConfirmed(true);
-        
-        // If waiter has already confirmed, update the status to COMPLETED.
+        // If waiter has confirmed, update status to IN_PROGRESS, otherwise CONFIRMED
         if (order.isWaiterConfirmed()) {
-            order.setStatus(OrderStatus.COMPLETED);
+            order.setStatus(OrderStatus.IN_PROGRESS);
+        } else {
+            order.setStatus(OrderStatus.CONFIRMED);
         }
         orderRepository.save(order);
         return ResponseEntity.ok("Order confirmed by kitchen staff");
     }
 
-    // DTO for order items remains unchanged
+    // Endpoint for waiter to mark an IN_PROGRESS order as COMPLETE
+    @PutMapping("/complete/{orderId}")
+    public ResponseEntity<String> completeOrder(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
+
+        if (order.getStatus() == OrderStatus.IN_PROGRESS) {
+            order.setStatus(OrderStatus.COMPLETED);
+            orderRepository.save(order);
+            return ResponseEntity.ok("Order marked as complete");
+        } else {
+            return ResponseEntity.badRequest().body("Order cannot be completed at this stage");
+        }
+    }
+    
+    // Endpoint to fetch all orders
+    @GetMapping
+    public ResponseEntity<List<Order>> getAllOrders() {
+        List<Order> orders = orderRepository.findAll();
+        return ResponseEntity.ok(orders);
+    }
+
+    // DTO for order items
     public static class OrderItemRequest {
         private int menuId;
         private int quantity;
+
         public int getMenuId() { return menuId; }
         public void setMenuId(int menuId) { this.menuId = menuId; }
         public int getQuantity() { return quantity; }

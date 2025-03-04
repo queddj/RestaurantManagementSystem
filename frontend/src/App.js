@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"; 
-import { BrowserRouter as Router, Route, Routes, Link, useNavigate } from "react-router-dom";
+import { BrowserRouter as Router, Route, Routes, Link, useNavigate, Navigate } from "react-router-dom";
 import { BasketProvider } from "./BasketContext";
 import Menu from "./components/menu/Menu";
 import Basket from "./Basket";
@@ -11,8 +11,7 @@ import OwnerDashboard from "./components/dashboard/OwnerDashboard";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userRole, setUserRole] = useState(''); // "WAITER", "KITCHEN_STAFF", or "CUSTOMER"
-  // const [role, setRole] = useState(localStorage.getItem('role') || '');
+  const [userRole, setUserRole] = useState(''); // "WAITER", "KITCHEN_STAFF", "CUSTOMER", or "OWNER"
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -31,7 +30,7 @@ function App() {
     setIsLoggedIn(false);
     setUserRole("");
     localStorage.removeItem("role");
-  }
+  };
 
   return (
     <BasketProvider>
@@ -41,38 +40,34 @@ function App() {
           <Route path="/" element={<Menu />} />
           <Route path="/basket" element={<Basket />} />
           <Route path="/login" element={<LoginWithBypass handleLogin={handleLogin} />} />
-
-          {/* Show Dashboard only if logged in */}
+          
+          {/* Conditional dashboard routes */}
           {isLoggedIn && userRole === "WAITER" && <Route path="/dashboard" element={<WaiterDashboard />} />}
           {isLoggedIn && userRole === "KITCHEN_STAFF" && <Route path="/dashboard" element={<KitchenDashboard />} />}
-          
-          {/* Customer Dashboard should be accessible only if logged in as customer */}
           {isLoggedIn && userRole === "CUSTOMER" && (
             <Route path="/customer-dashboard" element={<CustomerDashboard />} />
           )}
           {isLoggedIn && userRole === "OWNER" && <Route path="/owner-dashboard" element={<OwnerDashboard />} />}
+          
+          {/* If not logged in, redirect /dashboard to /login */}
+          {!isLoggedIn && <Route path="/dashboard" element={<Navigate to="/login" replace />} />}
+          
+          {/* Fallback route for unmatched paths */}
+          <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
     </BasketProvider>
   );
 }
 
-// Update Navbar to include Customer Dashboard Link
 function Navbar({ isLoggedIn, handleLogout, userRole }) {
-	const navigate = useNavigate(); // Allows redirection
+  const navigate = useNavigate();
 
-  	// const handleLogout = () => {
-    // 	setIsLoggedIn(false);
-	  //   navigate("/"); // Redirect to menu after logout
-    //   localStorage.removeItem("role");
-  	// };
-
-	return (
+  return (
     <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc", backgroundColor: "#333" }}>
       <StyledLink to="/">Menu</StyledLink>
       <StyledLink to="/basket">Basket</StyledLink>
 
-      {/* Show Customer Dashboard Link only if logged in as customer */}
       {isLoggedIn && userRole === "CUSTOMER" && (
         <StyledLink to="/customer-dashboard">Customer Dashboard</StyledLink>
       )}
@@ -88,33 +83,32 @@ function Navbar({ isLoggedIn, handleLogout, userRole }) {
           {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
             <StyledLink to="/dashboard">Dashboard</StyledLink>
           )}
-		    <button 
-		      onClick={() => { 
-            handleLogout();
-            navigate("/");
-          }}
-		      style={{
-            margin: "10px", 
-            padding: "8px 16px", 
-            backgroundColor: "#e74c3c", 
-            color: "white",
-            border: "none",
-            cursor: "pointer",
-            borderRadius: "5px",
-            transition: "background-color 0.3s ease",
-          }}
-          onMouseEnter={(e) => (e.target.style.backgroundColor = "#c0392b")}
-          onMouseLeave={(e) => (e.target.style.backgroundColor = "#e74c3c")}
-		    >
-		      Logout
-        </button>
+          <button 
+            onClick={() => { 
+              handleLogout();
+              navigate("/");
+            }}
+            style={{
+              margin: "10px", 
+              padding: "8px 16px", 
+              backgroundColor: "#e74c3c", 
+              color: "white",
+              border: "none",
+              cursor: "pointer",
+              borderRadius: "5px",
+              transition: "background-color 0.3s ease",
+            }}
+            onMouseEnter={(e) => (e.target.style.backgroundColor = "#c0392b")}
+            onMouseLeave={(e) => (e.target.style.backgroundColor = "#e74c3c")}
+          >
+            Logout
+          </button>
         </>
       )}
     </nav>
   );
 }
 
-// Styled Link Component
 const StyledLink = ({ to, children }) => {
   return (
     <Link 
@@ -137,24 +131,23 @@ const StyledLink = ({ to, children }) => {
   );
 };
 
-// Bypass Login for Testing
 function LoginWithBypass({ handleLogin }) {
   const navigate = useNavigate();
 
   const handleLoginSuccess = (role) => {
-    handleLogin(role); // Set user role
-    navigate("/"); // Redirect to Menu after login
+    handleLogin(role);
+    navigate("/");
   };
 
   const handleBypassLogin = () => {
-    handleLogin(null); // Pass null instead of an empty string
-    navigate("/"); // Redirect to Menu after bypassing login
+    // For testing, default role can be set here (e.g., "CUSTOMER")
+    handleLogin("CUSTOMER");
+    navigate("/");
   };
 
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
       <Login handleLogin={handleLoginSuccess} />
-      
       <button
         onClick={handleBypassLogin}
         style={{
@@ -175,5 +168,12 @@ function LoginWithBypass({ handleLogin }) {
     </div>
   );
 }
+
+// Fallback component for unmatched routes
+const NotFound = () => (
+  <div style={{ textAlign: "center", marginTop: "50px" }}>
+    <h1>404 - Page Not Found</h1>
+  </div>
+);
 
 export default App;
