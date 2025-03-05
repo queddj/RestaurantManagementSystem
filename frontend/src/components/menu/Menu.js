@@ -18,6 +18,9 @@ const Menu = () => {
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
   const [dropdownVisible, setDropdownVisible] = useState(false);
+  // const [isLoggedIn, setIsLoggedIn] = useState(false);
+  // const [userRole, setUserRole] = useState('');
+  const [userRole, setUserRole] = useState(() => localStorage.getItem("role") || "CUSTOMER");
 
   const fetchMenuItems = async (newUpdate) => {
     try{
@@ -211,6 +214,7 @@ const Menu = () => {
       // const currentTime = new Date().getTime();
       const storedMenu = localStorage.getItem("menuData");
       const storedTimestamp = localStorage.getItem("menuDataTimestamp");
+      const storedRole = localStorage.getItem("role");
       //const storedVersion = localStorage.getItem("menuVersion");
 
       try{
@@ -225,6 +229,10 @@ const Menu = () => {
       } catch (error) {
         console.error("Error fetching menu version", error);
       }
+
+      if(storedRole) {
+        setUserRole(storedRole);
+      }//else{setUserRole("CUSTOMER")};
       // }
       // if(!storedMenu || !storedTimestamp || currentTime !== storedTimestamp){
       //   await fetchMenuItems();
@@ -490,21 +498,24 @@ const Menu = () => {
                         )}
   
                         <div className="button-container">
-                          <button className="add-basket-button" onClick={() => addToBasketHandler(item)}>
-                            Add to Basket
-                          </button>
-  
-                          <button className="edit-button" onClick={() => handleEditClick(categoryIndex, item)}>
-                            Edit
-                          </button>
-  
-                          <button 
-                            className="toggle-availability-button"
-                            onClick={() => toggleAvailability(categoryIndex, item.id)}
-                          >
-                            {item.available ? "Mark as Unavailable" : "Mark as Available"}
-                          </button>
+                          {userRole === "CUSTOMER" ? (
+                            <button className="add-basket-button" onClick={() => addToBasketHandler(item)}>
+                              Add to Basket
+                            </button>
+                          ) : (
+                            <>
+                            <button className="edit-button" onClick={() => handleEditClick(categoryIndex, item)}>
+                              Edit
+                            </button>
 
+                            <button 
+                              className="toggle-availability-button"
+                              onClick={() => toggleAvailability(categoryIndex, item.id)}
+                            >
+                              {item.available ? "Mark as Unavailable" : "Mark as Available"}
+                            </button>
+                          </>
+                          )}
                         </div>
                       </div>
                     ))}

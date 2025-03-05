@@ -36,36 +36,26 @@ function Login({ handleLogin }) {
   return (
     <div>
       <h1>Login</h1>
-      {!showRegister ? (
-        <>
-          <form onSubmit={handleLoginClick}>
-            <div>
-              <label>Username</label>
-              <input
-                type="text"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
-              />
-            </div>
-            <div>
-              <label>Password</label>
-              <input
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
-            <button type="submit">Login</button>
-          </form>
-          {errorMessage && <p>{errorMessage}</p>}
-          {role === 'OWNER' && (
-            <button onClick={() => setShowRegister(true)}>Register</button>
-          )}
-        </>
-          // <button onClick={() => setShowRegister(true)}>Register</button> {/* Register Button */}
-      ) : (
-        <Register onClose={() => setShowRegister(false)} /> // Show Register Form
-      )}
+        <form onSubmit={handleLoginClick}>
+          <div>
+            <label>Username</label>
+            <input
+              type="text"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+            />
+          </div>
+          <div>
+            <label>Password</label>
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </div>
+          <button type="submit">Login</button>
+        </form>
+        {errorMessage && <p>{errorMessage}</p>}
     </div>
   );
 }

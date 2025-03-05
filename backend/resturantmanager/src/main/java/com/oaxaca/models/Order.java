@@ -52,6 +52,10 @@ public class Order {
         return createdAt;
     }
 
+    public void setCreatedAt(LocalDateTime createdAt){
+        this.createdAt = createdAt;
+    }
+
     public KitchenStaff getKitchenStaff() {
         return kitchenStaff;
     }

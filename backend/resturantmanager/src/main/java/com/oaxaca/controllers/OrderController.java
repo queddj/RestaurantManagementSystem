@@ -31,7 +31,7 @@ public class OrderController {
         Order order = new Order();
         order.setStatus(OrderStatus.PENDING);
 
-        User defaultUser = userRepository.findById(1)
+        User defaultUser = userRepository.findById((long) 1)
             .orElseThrow(() -> new RuntimeException("Default user with ID 1 not found"));
         order.setUser(defaultUser);
 

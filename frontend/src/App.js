@@ -30,6 +30,7 @@ function App() {
     setIsLoggedIn(false);
     setUserRole("");
     localStorage.removeItem("role");
+    window.location.reload();
   };
 
   return (
