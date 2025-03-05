@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 const KitchenStaffDashboard = () => {
   const [orders, setOrders] = useState([]);
 
-  // Fetch orders every 5 seconds
+  // Poll for orders every 5 seconds
   useEffect(() => {
     fetchOrders();
     const interval = setInterval(fetchOrders, 5000);
@@ -23,13 +23,14 @@ const KitchenStaffDashboard = () => {
     }
   };
 
-  // Kitchen staff confirms an order if it's still PENDING or CONFIRMED
+  // Handler for kitchen staff confirming an order
+  // This endpoint will update the order status to CONFIRMED if only one party has confirmed,
+  // or to IN_PROGRESS if both have confirmed.
   const handleKitchenConfirm = async (orderId) => {
     try {
-      const response = await fetch(
-        `http://localhost:8080/api/orders/confirm/kitchen/${orderId}`,
-        { method: "PUT" }
-      );
+      const response = await fetch(`http://localhost:8080/api/orders/confirm/kitchen/${orderId}`, {
+        method: "PUT",
+      });
       if (response.ok) {
         fetchOrders();
       } else {
@@ -40,23 +41,6 @@ const KitchenStaffDashboard = () => {
     }
   };
 
-  // Kitchen marks an order as ready (only available when order is IN_PROGRESS)
-  const handleOrderReady = async (orderId) => {
-    try {
-      const response = await fetch(
-        `http://localhost:8080/api/orders/ready/${orderId}`,
-        { method: "PUT" }
-      );
-      if (response.ok) {
-        fetchOrders();
-      } else {
-        console.error("Failed to mark order as ready", response);
-      }
-    } catch (error) {
-      console.error("Order readiness update failed:", error);
-    }
-  };
-
   return (
     <div>
       <h1>Kitchen Staff Dashboard</h1>
@@ -64,39 +48,40 @@ const KitchenStaffDashboard = () => {
       {/* Orders Section */}
       <h2>Orders</h2>
       {orders.length > 0 ? (
-        orders.map((order) => (
-          <div
-            key={order.orderId}
-            style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}
-          >
-            <p>
-              <strong>Order #{order.orderId}</strong> - Status: {order.status}
-            </p>
-            {/* If order is PENDING or CONFIRMED, allow kitchen staff to confirm it */}
-            {(order.status === "PENDING" || order.status === "CONFIRMED") && (
+        orders.map((order) => {
+          // Only show the confirm button if the order is PENDING or CONFIRMED.
+          // If the order is IN_PROGRESS (or higher), no button is shown because waiters handle delivery.
+          let button = null;
+          if (order.status === "PENDING" || order.status === "CONFIRMED") {
+            const label =
+              order.status === "CONFIRMED" && !order.kitchenConfirmed
+                ? "Confirm Order (Confirmed by waiters)"
+                : "Confirm Order";
+            button = (
               <button
                 onClick={() => handleKitchenConfirm(order.orderId)}
-                disabled={order.kitchenConfirmed}
+                disabled={order.kitchenConfirmed} // disable if already confirmed by kitchen staff
                 style={
                   order.kitchenConfirmed
                     ? { backgroundColor: "grey", cursor: "not-allowed", padding: "8px 16px", border: "none", borderRadius: "5px" }
                     : { padding: "8px 16px", cursor: "pointer" }
                 }
               >
-                {order.kitchenConfirmed ? "Order Confirmed" : "Confirm Order"}
+                {order.kitchenConfirmed ? "Order Confirmed" : label}
               </button>
-            )}
-            {/* If order is IN_PROGRESS, show a button to mark as ready */}            
-            {order.status === "IN_PROGRESS" && (
-              <button
-                onClick={() => handleOrderReady(order.orderId)}
-                style={{ padding: "8px 16px", cursor: "pointer" }}
-              >
-                Mark as Ready
-              </button>
-            )}
-          </div>
-        ))
+            );
+          }
+          
+          return (
+            <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
+              <p>
+                <strong>Order #{order.orderId}</strong> - Status:{" "}
+                {order.status === "CONFIRMED" && !order.kitchenConfirmed ? "Confirmed by waiters" : order.status}
+              </p>
+              {button}
+            </div>
+          );
+        })
       ) : (
         <p>No orders available.</p>
       )}
