@@ -48,6 +48,14 @@ public class WaiterRequest {
     this.flag = flag;
   }
 
+  public WaiterRequest(Long id, Long userId, String username, Boolean flag) {
+    this.id = id;
+    this.userId = userId;
+    this.username = username;
+    this.flag = flag;
+  }
+
+
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
@@ -59,5 +67,5 @@ public class WaiterRequest {
   private String username; // Customer's name
 
   @Column(nullable = false)
-  private boolean flag; // Indicates whether the waiter is needed
+  private Boolean flag; // Indicates whether the waiter is needed
 }
