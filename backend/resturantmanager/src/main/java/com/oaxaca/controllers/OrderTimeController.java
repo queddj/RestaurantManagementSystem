@@ -1,6 +1,5 @@
 package com.oaxaca.controllers;
 
-import com.oaxaca.models.OrderTime;
 import com.oaxaca.services.OrderTimeService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -8,7 +7,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/order-ready")
@@ -30,7 +28,7 @@ public class OrderTimeController {
             return ResponseEntity.ok("Order " + orderId + " is within the allowed time limit.");
         }
     }
-    
+
     @GetMapping("/status/{orderId}")
     public ResponseEntity<String> getOrderStatusMessage(@PathVariable Long orderId) {
         LocalDateTime orderPlacedTime = null;
