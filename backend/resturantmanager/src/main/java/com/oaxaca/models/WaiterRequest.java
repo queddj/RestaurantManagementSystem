@@ -48,14 +48,6 @@ public class WaiterRequest {
     this.flag = flag;
   }
 
-  public WaiterRequest(Long id, Long userId, String username, Boolean flag) {
-    this.id = id;
-    this.userId = userId;
-    this.username = username;
-    this.flag = flag;
-  }
-
-
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private Long id;
