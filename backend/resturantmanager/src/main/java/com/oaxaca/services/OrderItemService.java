@@ -12,8 +12,20 @@ import java.util.*;
 public class OrderItemService {
 
     @Autowired
-    public OrderItemRepository orderItemRepository;
+    public OrderItemService orderItemService;
 
-    
+    @Autowired
+	private OrderItemRepository orderItemRepository;
+	
+    public List<OrderItem> getAllOrderItems() {
+        return orderItemRepository.findAll();
+    }
+	
+	public Optional<OrderItem> isOrderItemAvailable(Long id){
+        return orderItemRepository.findById(id);
+	}
 
+    public void deleteOrderItem(Long id) {
+        orderItemRepository.deleteById(id);
+    }
 }
