@@ -21,7 +21,8 @@ const Menu = () => {
   // const [isLoggedIn, setIsLoggedIn] = useState(false);
   // const [userRole, setUserRole] = useState('');
   const [userRole, setUserRole] = useState(() => localStorage.getItem("role") || "CUSTOMER");
-
+  const [expandedImage, setExpandedImage] = useState(null);
+  
   const fetchMenuItems = async (newUpdate) => {
     try{
       const categoryDB = await fetch(`${API_BASE_URL}/api/menu-categories`);
@@ -165,7 +166,20 @@ const Menu = () => {
     }
     await updateMenuVersion();
   };
-
+  
+  const toggleImageSize = (category) => {
+    setExpandedImage(expandedImage === category ? null : category);
+  };
+  
+  const categoryImages = {
+    "Nibbles": "/images/nibbles2.jpg",
+    "Small Plates": "/images/smallPlates1.jpg",
+    "Bigger Plates": "/images/BiggerPlates1.jpg",
+    "Sides": "/images/sides2.jpg",
+    "Desserts": "/images/desserts1.jpg",
+    "Drinks": "/images/drinks1.jpg",
+    "Quesadillas": "/images/Quesadillas.jpg" 
+  };
 
 
   const handleEditClick = (categoryIndex, item) => {
@@ -403,9 +417,19 @@ const Menu = () => {
   
           return (
             <section key={categoryIndex} className="category-section">
-              <h2 className="category-heading">{category.category}</h2>
-              {/* {console.log("This is the description: " + category.description)} */}
-              <p className="category-description">{category.description}</p>
+            <div className="category-container">
+                <h2 className="category-heading">{category.category}</h2>
+                <p className="category-description">{category.description}</p>
+                <img 
+                  src={categoryImages[category.category] || "/images/default.jpg"} 
+                  alt={category.category} 
+                  className={`category-image ${expandedImage === category.category ? "expanded" : ""}`}
+                  onClick={() => toggleImageSize(category.category)}
+                  onError={(e) => { e.target.style.display = "none"; }} 
+                />
+            </div>
+              
+              {/* {console.log("This is the description: " + category.description)} */} 
               {Object.entries(subcategories).map(([subcategory, items]) => (
                 <div key={subcategory} className="subcategory-group">
                   <h3 className="subcategory-heading">{subcategory}</h3>

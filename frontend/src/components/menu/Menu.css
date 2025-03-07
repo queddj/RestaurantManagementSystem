@@ -61,6 +61,78 @@
   transform: scale(1.2);
 }
 
+.menu-row {
+  display: flex;
+  align-items: flex-start; /* Aligns items to the top */
+  justify-content: flex-start; /* Aligns content to the left */
+  gap: 30px; /* Space between image and menu */
+  margin-bottom: 50px;
+  width: 100%;
+}
+
+.category-header {
+    display: flex;
+    align-items: center;  /* Align text and image */
+    justify-content: space-between;  /* Space out name and image */
+    gap: 10px;  /* Reduce space between heading and image */
+    margin-bottom: 5px; /* Reduce gap between heading and description */
+}
+
+.category-heading {
+    font-size: 24px;
+    font-weight: bold;
+    margin: 0;  /* Remove extra spacing */
+}
+
+
+
+
+.category-image {
+  width: 70%;  
+  max-width: 250px;  
+  display: block;
+  margin: 10px auto;
+  border-radius: 10px;
+  transition: transform 0.3s ease-in-out;
+  cursor: pointer;
+}
+
+/* Zoom effect when clicked */
+.category-image.expanded {
+  transform: translate(-50%, -50%) scale(1.9); 
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 8px;
+  border-radius: 12px;  
+}
+
+
+
+.menu-text {
+  flex-grow: 1; 
+}
+
+.menu-image {
+  flex: 0.3; /* Takes up less space than text */
+  text-align: left;
+}
+
+.menu-side-image {
+  width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.menu-content {
+  flex: 0.7;
+}
+
+
 .unavailable {
   opacity: 0.5;
 }
