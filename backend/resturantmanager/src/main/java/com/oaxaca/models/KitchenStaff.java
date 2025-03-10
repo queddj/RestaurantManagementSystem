@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 @Entity
 @Table(name = "kitchen_staff")
 @Getter
@@ -23,6 +25,7 @@ public class KitchenStaff {
     private RegisteredUser registeredUser;
 
     @OneToMany(mappedBy = "kitchenStaff")
+    @JsonIgnore
     private List<Order> orders;
 
     // Method to confirm an order

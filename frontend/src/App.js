@@ -14,11 +14,16 @@ function App() {
   const [userRole, setUserRole] = useState(''); // "WAITER", "KITCHEN_STAFF", "CUSTOMER", or "OWNER"
 
   useEffect(() => {
-    const storedRole = localStorage.getItem("role");
-    if(storedRole) {
-      setUserRole(storedRole);
-      setIsLoggedIn(true);
-    }
+	const storedRole = localStorage.getItem("role");
+	if (storedRole) {
+	  setUserRole(storedRole);
+	  setIsLoggedIn(true);
+	} else {
+	  // Default to CUSTOMER if no role is stored
+	  setUserRole("CUSTOMER");
+	  setIsLoggedIn(true);
+	  localStorage.setItem("role", "CUSTOMER"); // Persist default role
+	}
   }, []);
   
   const handleLogin = (role) => {
@@ -27,10 +32,9 @@ function App() {
   };
 
   const handleLogout = () => {
-    setIsLoggedIn(false);
-    setUserRole("");
-    localStorage.removeItem("role");
-    window.location.reload();
+	setIsLoggedIn(false);
+	setUserRole("CUSTOMER"); // Default to CUSTOMER view on logout
+	localStorage.setItem("role", "CUSTOMER");
   };
 
   return (
@@ -65,34 +69,35 @@ function Navbar({ isLoggedIn, handleLogout, userRole }) {
   const navigate = useNavigate();
 
   return (
-    <nav style={{ padding: "10px", textAlign: "center", borderBottom: "1px solid #ccc", backgroundColor: "#333" }}>
+    <nav
+      style={{
+        padding: "10px",
+        textAlign: "center",
+        borderBottom: "1px solid #ccc",
+        backgroundColor: "#333",
+      }}
+    >
       <StyledLink to="/">Menu</StyledLink>
       <StyledLink to="/basket">Basket</StyledLink>
 
-      {isLoggedIn && userRole === "CUSTOMER" && (
-        <StyledLink to="/customer-dashboard">Customer Dashboard</StyledLink>
-      )}
-
-      {isLoggedIn && userRole === "OWNER" && (
-        <StyledLink to="/owner-dashboard">Owner Dashboard</StyledLink>
-      )}
-
-      {!isLoggedIn ? (
+      {/* If user is logged in as CUSTOMER (default), show Login link */}
+      {userRole === "CUSTOMER" ? (
         <StyledLink to="/login">Login</StyledLink>
       ) : (
         <>
-          {(userRole === "WAITER" || userRole === "KITCHEN_STAFF") && (
+          {/* For staff roles, show Dashboard and Logout */}
+          {(userRole === "WAITER" || userRole === "KITCHEN_STAFF" || userRole === "OWNER") && (
             <StyledLink to="/dashboard">Dashboard</StyledLink>
           )}
-          <button 
-            onClick={() => { 
+          <button
+            onClick={() => {
               handleLogout();
               navigate("/");
             }}
             style={{
-              margin: "10px", 
-              padding: "8px 16px", 
-              backgroundColor: "#e74c3c", 
+              margin: "10px",
+              padding: "8px 16px",
+              backgroundColor: "#e74c3c",
               color: "white",
               border: "none",
               cursor: "pointer",

@@ -1,34 +1,59 @@
 package com.oaxaca.services;
 
+import com.oaxaca.models.OrderTime;
+import com.oaxaca.models.Order;
 import com.oaxaca.repositories.OrderTimeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
 
 @Service
 public class OrderTimeService {
 
     @Autowired
-    public OrderTimeRepository orderTimeRepository;
+    private OrderTimeRepository orderTimeRepository;
 
-    private static final long maxOrderTime = 30; //placeholder time for order (may vary per item)
-
-    public boolean isMaxOrderTimeExceeded(LocalDateTime orderPlacedTime) {
-        LocalDateTime currentTime = LocalDateTime.now();
-        long elapsedTime = ChronoUnit.SECONDS.between(orderPlacedTime, currentTime);
-        return elapsedTime > maxOrderTime;
+    // Create an OrderTime record when an order is placed
+    public OrderTime createOrderTime(Order order) {
+        OrderTime orderTime = new OrderTime();
+        orderTime.setOrder(order);
+        orderTime.setOrderPlacedTime(LocalDateTime.now());
+        return orderTimeRepository.save(orderTime);
     }
 
-    //Used for waiters to check status of order times
-    public String getOrderStatusMessage(LocalDateTime orderPlacedTime) {
-        if (isMaxOrderTimeExceeded(orderPlacedTime)) {
-            long elapsedMinutes = ChronoUnit.MINUTES.between(orderPlacedTime, LocalDateTime.now());
-            return "Order is over the allowed time limit. Elapsed time: " + elapsedMinutes + " minutes.";
-        } else {
-            long remainingMinutes = maxOrderTime - ChronoUnit.MINUTES.between(orderPlacedTime, LocalDateTime.now());
-            return "Order is within time limit. Time remaining: " + remainingMinutes + " minutes.";
+    // Update the timestamp for first confirmation
+    public OrderTime updateOrderConfirmedTime(Order order) {
+        OrderTime orderTime = orderTimeRepository.findByOrder(order)
+            .orElseThrow(() -> new RuntimeException("OrderTime not found for order ID: " + order.getOrderId()));
+        
+        // Only set if not already set (first confirmation)
+        if(orderTime.getOrderConfirmedTime() == null) {
+            orderTime.setOrderConfirmedTime(LocalDateTime.now());
         }
+        return orderTimeRepository.save(orderTime);
     }
 
+    // Update the in-progress timestamp
+    public OrderTime updateOrderInProgressTime(Order order) {
+        OrderTime orderTime = orderTimeRepository.findByOrder(order)
+            .orElseThrow(() -> new RuntimeException("OrderTime not found for order ID: " + order.getOrderId()));
+        
+        orderTime.setOrderInProgressTime(LocalDateTime.now());
+        return orderTimeRepository.save(orderTime);
+    }
+
+    // Update the delivered timestamp
+    public OrderTime updateOrderDeliveredTime(Order order) {
+        OrderTime orderTime = orderTimeRepository.findByOrder(order)
+            .orElseThrow(() -> new RuntimeException("OrderTime not found for order ID: " + order.getOrderId()));
+        
+        orderTime.setOrderDeliveredTime(LocalDateTime.now());
+        return orderTimeRepository.save(orderTime);
+    }
+
+    // Retrieve OrderTime record
+    public OrderTime findByOrder(Order order) {
+        return orderTimeRepository.findByOrder(order)
+            .orElseThrow(() -> new RuntimeException("OrderTime not found for order ID: " + order.getOrderId()));
+    }
 }

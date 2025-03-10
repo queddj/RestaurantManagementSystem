@@ -2,6 +2,9 @@ package com.oaxaca.models;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -23,11 +26,17 @@ public class Order {
 
     @ManyToOne
     @JoinColumn(name = "kitchen_staff_id")
+    @JsonIgnore
     private KitchenStaff kitchenStaff;
 
     @ManyToOne
     @JoinColumn(name = "user_id")
+    @JsonIgnore
     private User user;
+    
+    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private OrderTime orderTime;
 
     @Column(name = "waiter_confirmed", nullable = false)
     private boolean waiterConfirmed = false;
@@ -86,5 +95,13 @@ public class Order {
 
     public void setKitchenConfirmed(boolean kitchenConfirmed) {
         this.kitchenConfirmed = kitchenConfirmed;
+    }
+    
+    public OrderTime getOrderTime() { 
+    	return orderTime; 
+    }
+    
+    public void setOrderTime(OrderTime orderTime) { 
+    	this.orderTime = orderTime; 
     }
 }

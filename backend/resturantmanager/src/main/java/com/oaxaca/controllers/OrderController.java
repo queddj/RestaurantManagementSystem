@@ -4,6 +4,9 @@ import com.oaxaca.models.*;
 import com.oaxaca.repositories.OrderRepository;
 import com.oaxaca.repositories.OrderItemRepository;
 import com.oaxaca.repositories.UserRepository;
+import com.oaxaca.services.OrderService;
+import com.oaxaca.services.OrderTimeService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,13 +26,19 @@ public class OrderController {
     private OrderItemRepository orderItemRepository;
 
     @Autowired
-    private UserRepository userRepository; // Added UserRepository for fetching users
+    private UserRepository userRepository;
+    
+    @Autowired
+    private OrderService orderService;
+    
+    @Autowired
+    private OrderTimeService orderTimeService;
 
     // Create empty order
     @PostMapping
     public ResponseEntity<Long> createOrder() {
-        Order order = new Order();
-        order.setStatus(OrderStatus.PENDING);
+        // Create order via service layer (handles OrderTime creation)
+        Order order = orderService.createNewOrder();
 
         User defaultUser = userRepository.findById((long) 1)
             .orElseThrow(() -> new RuntimeException("Default user with ID 1 not found"));
@@ -76,8 +85,10 @@ public class OrderController {
         // If kitchen has confirmed, update status to IN_PROGRESS, otherwise CONFIRMED
         if (order.isKitchenConfirmed()) {
             order.setStatus(OrderStatus.IN_PROGRESS);
+            orderTimeService.updateOrderInProgressTime(order); // Update in-progress time
         } else {
             order.setStatus(OrderStatus.CONFIRMED);
+            orderTimeService.updateOrderConfirmedTime(order); // Update confirmed time
         }
         orderRepository.save(order);
         return ResponseEntity.ok("Order confirmed by waiter");
@@ -93,8 +104,10 @@ public class OrderController {
         // If waiter has confirmed, update status to IN_PROGRESS, otherwise CONFIRMED
         if (order.isWaiterConfirmed()) {
             order.setStatus(OrderStatus.IN_PROGRESS);
+            orderTimeService.updateOrderInProgressTime(order);
         } else {
             order.setStatus(OrderStatus.CONFIRMED);
+            orderTimeService.updateOrderConfirmedTime(order);
         }
         orderRepository.save(order);
         return ResponseEntity.ok("Order confirmed by kitchen staff");
@@ -108,6 +121,7 @@ public class OrderController {
 
         if (order.getStatus() == OrderStatus.IN_PROGRESS) {
             order.setStatus(OrderStatus.COMPLETED);
+            orderTimeService.updateOrderDeliveredTime(order);
             orderRepository.save(order);
             return ResponseEntity.ok("Order marked as complete");
         } else {

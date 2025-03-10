@@ -2,9 +2,14 @@ package com.oaxaca.services;
 
 import com.oaxaca.models.Order;
 import com.oaxaca.models.OrderStatus;
+import com.oaxaca.models.OrderTime;
 import com.oaxaca.repositories.OrderRepository;
+import com.oaxaca.repositories.OrderTimeRepository;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 
 @Service
@@ -12,27 +17,23 @@ public class OrderService {
 
     @Autowired
     private OrderRepository orderRepository;
+    
+    @Autowired
+    private OrderTimeService orderTimeService;
 
     // Create a new order (no user/kitchen staff required currently)
+    @Transactional
     public Order createNewOrder() {
-        try {
-            Order order = new Order();
-            order.setStatus(OrderStatus.PENDING);
-            order.setCreatedAt(LocalDateTime.now());
-            
-            // Debug: Print order details before saving
-            System.out.println("Creating order: " + order);
-            
-            Order savedOrder = orderRepository.save(order);
-            
-            // Debug: Confirm save succeeded
-            System.out.println("Saved order ID: " + savedOrder.getOrderId());
-            return savedOrder;
-        } catch (Exception e) {
-            // Log the exact error
-            e.printStackTrace();
-            throw new RuntimeException("Failed to create order: " + e.getMessage());
-        }
+        Order order = new Order();
+        order.setStatus(OrderStatus.PENDING);
+        order.setCreatedAt(LocalDateTime.now());
+        
+        Order savedOrder = orderRepository.save(order);
+        
+        // Create and link OrderTime (critical for order_times table)
+        OrderTime orderTime = orderTimeService.createOrderTime(savedOrder);
+        savedOrder.setOrderTime(orderTime);
+        return orderRepository.save(savedOrder);
     }
 
     // Confirm order (update status)
