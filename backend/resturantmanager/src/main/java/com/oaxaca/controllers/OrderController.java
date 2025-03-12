@@ -1,14 +1,19 @@
 package com.oaxaca.controllers;
 
-import com.oaxaca.models.*;
-import com.oaxaca.repositories.OrderRepository;
+import com.oaxaca.models.MenuItem;
+import com.oaxaca.models.Order;
+import com.oaxaca.models.OrderItem;
+import com.oaxaca.models.OrderStatus;
+import com.oaxaca.models.User;
+import com.oaxaca.repositories.MenuItemRepository;
 import com.oaxaca.repositories.OrderItemRepository;
+import com.oaxaca.repositories.OrderRepository;
 import com.oaxaca.repositories.UserRepository;
 import com.oaxaca.services.OrderService;
 import com.oaxaca.services.OrderTimeService;
-
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
@@ -28,6 +33,9 @@ public class OrderController {
     @Autowired
     private UserRepository userRepository;
     
+    @Autowired
+    private MenuItemRepository menuItemRepository;
+
     @Autowired
     private OrderService orderService;
     
@@ -60,7 +68,10 @@ public class OrderController {
         for (OrderItemRequest request : items) {
             OrderItem item = new OrderItem();
             item.setOrder(order);
-            item.setMenuId(request.getMenuId());
+            // Lookup MenuItem using the provided menuId
+            MenuItem menuItem = menuItemRepository.findById(request.getMenuId())
+                .orElseThrow(() -> new RuntimeException("Menu item not found"));
+            item.setMenuItem(menuItem);
             item.setQuantity(request.getQuantity());
             orderItemRepository.save(item);
         }
@@ -127,6 +138,33 @@ public class OrderController {
         } else {
             return ResponseEntity.badRequest().body("Order cannot be completed at this stage");
         }
+    }
+    
+    // Endpoint for waiter to cancel an order (cancels order and deletes associated order items)
+    @Transactional
+    @PutMapping("/cancel/{orderId}")
+    public ResponseEntity<String> cancelOrder(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
+        
+        // Delete all order items associated with the order
+        orderItemRepository.deleteByOrderOrderId(orderId);
+        
+        order.setStatus(OrderStatus.CANCELLED);
+        orderRepository.save(order);
+        return ResponseEntity.ok("Order cancelled");
+    }
+
+    // Endpoint to delete a specific order item from an order
+    @DeleteMapping("/{orderId}/items/{orderItemId}")
+    public ResponseEntity<String> deleteOrderItem(@PathVariable Long orderId, @PathVariable Long orderItemId) {
+        OrderItem orderItem = orderItemRepository.findById(orderItemId)
+            .orElseThrow(() -> new RuntimeException("Order item not found"));
+        if (orderItem.getOrder() == null || !orderItem.getOrder().getOrderId().equals(orderId)) {
+            return ResponseEntity.badRequest().body("Order item does not belong to the specified order");
+        }
+        orderItemRepository.deleteById(orderItemId);
+        return ResponseEntity.ok("Order item deleted");
     }
     
     // Endpoint to fetch all orders

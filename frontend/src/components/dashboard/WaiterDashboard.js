@@ -4,8 +4,9 @@ const WaiterDashboard = () => {
   const [activeRequests, setActiveRequests] = useState([]);
   const [orders, setOrders] = useState([]);
   const [orderTimes, setOrderTimes] = useState({});
+  const [orderItems, setOrderItems] = useState({});
+  const [expandedOrder, setExpandedOrder] = useState(null);
 
-  // Poll for orders and active requests every 5 seconds
   useEffect(() => {
     fetchOrders();
     fetchActiveRequests();
@@ -16,14 +17,15 @@ const WaiterDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch all orders from the backend
   const fetchOrders = async () => {
     try {
+      // Clear cached order items so that they get refetched
+      setOrderItems({});
+
       const response = await fetch("http://localhost:8080/api/orders");
       if (response.ok) {
         const allOrders = await response.json();
         setOrders(allOrders);
-        // Fetch corresponding order times for each order
         const times = {};
         await Promise.all(
           allOrders.map(async (order) => {
@@ -45,7 +47,40 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Waiter confirms an order
+  const fetchActiveRequests = async () => {
+    try {
+      const response = await fetch("http://localhost:8080/api/waiter-requests/active");
+      if (response.ok) {
+        const data = await response.json();
+        setActiveRequests(data);
+      }
+    } catch (error) {
+      console.error("Error fetching active requests:", error);
+    }
+  };
+
+  // Fetch order items for a given orderId and toggle dropdown
+  const fetchOrderItems = async (orderId) => {
+    // If order items already exist and are non-empty, just toggle the expansion.
+    if (orderItems.hasOwnProperty(orderId) && orderItems[orderId].length > 0) {
+      setExpandedOrder(expandedOrder === orderId ? null : orderId);
+      return;
+    }
+    try {
+      console.log("Fetching order items for order", orderId);
+      const response = await fetch(`http://localhost:8080/api/order-items/${orderId}`);
+      if (response.ok) {
+        const items = await response.json();
+        setOrderItems((prev) => ({ ...prev, [orderId]: items }));
+        setExpandedOrder(orderId);
+      } else {
+        console.error("Failed to fetch order items", response);
+      }
+    } catch (error) {
+      console.error("Error fetching order items:", error);
+    }
+  };
+
   const handleWaiterConfirm = async (orderId) => {
     try {
       const response = await fetch(`http://localhost:8080/api/orders/confirm/waiter/${orderId}`, {
@@ -61,7 +96,6 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Waiter marks an order as delivered (only when order is IN_PROGRESS)
   const handleCompleteOrder = async (orderId) => {
     try {
       const response = await fetch(`http://localhost:8080/api/orders/complete/${orderId}`, {
@@ -77,20 +111,43 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Fetch active waiter requests
-  const fetchActiveRequests = async () => {
+  const handleCancelOrder = async (orderId) => {
     try {
-      const response = await fetch("http://localhost:8080/api/waiter-requests/active");
+      const response = await fetch(`http://localhost:8080/api/orders/cancel/${orderId}`, {
+        method: "PUT",
+      });
       if (response.ok) {
-        const data = await response.json();
-        setActiveRequests(data);
+        fetchOrders();
+      } else {
+        console.error("Failed to cancel order", response);
       }
     } catch (error) {
-      console.error("Error fetching active requests:", error);
+      console.error("Order cancellation failed:", error);
     }
   };
 
-  // Clear a waiter request
+  const handleDeleteOrderItem = async (orderId, orderItemId) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/orders/${orderId}/items/${orderItemId}`, {
+        method: "DELETE",
+      });
+      if (response.ok) {
+        // Clear cached order items for this order and re-fetch
+        setOrderItems((prev) => {
+          const updated = { ...prev };
+          delete updated[orderId];
+          return updated;
+        });
+        // Re-fetch order items for the updated order
+        fetchOrderItems(orderId);
+      } else {
+        console.error("Failed to delete order item", response);
+      }
+    } catch (error) {
+      console.error("Error deleting order item:", error);
+    }
+  };
+
   const clearRequest = async (id) => {
     try {
       await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
@@ -102,39 +159,27 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Compute relative time from a timestamp string
   const getRelativeTime = (dateTimeStr) => {
     if (!dateTimeStr) return "N/A";
     const now = new Date();
     const then = new Date(dateTimeStr);
-    const diff = now - then; // difference in milliseconds
-    
+    const diff = now - then;
     const diffSeconds = Math.floor(diff / 1000);
-    if (diffSeconds < 60) {
-      return `${diffSeconds} second${diffSeconds !== 1 ? "s" : ""} ago`;
-    }
-    
+    if (diffSeconds < 60) return `${diffSeconds} second${diffSeconds !== 1 ? "s" : ""} ago`;
     const diffMinutes = Math.floor(diff / (1000 * 60));
-    if (diffMinutes < 60) {
-      return `${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
-    }
-    
+    if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
     const diffHours = Math.floor(diff / (1000 * 60 * 60));
-    if (diffHours < 24) {
-      return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
-    }
-    
+    if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
     const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
     return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
   };
 
-  // Get the most recent update time from order time data
   const getLastUpdateInfo = (orderTime) => {
     const events = [
       { time: orderTime.orderPlacedTime, type: "placed" },
       { time: orderTime.orderConfirmedTime, type: "confirmed" },
       { time: orderTime.orderInProgressTime, type: "in-progress" },
-      { time: orderTime.orderDeliveredTime, type: "delivered" }
+      { time: orderTime.orderDeliveredTime, type: "delivered" },
     ];
 
     let lastEvent = events[0];
@@ -143,17 +188,15 @@ const WaiterDashboard = () => {
         lastEvent = event;
       }
     }
-
     const eventLabels = {
       placed: "Order Placed",
       confirmed: "Confirmed",
       "in-progress": "In Progress",
-      delivered: "Delivered"
+      delivered: "Delivered",
     };
-
     return {
       description: eventLabels[lastEvent.type],
-      time: lastEvent.time
+      time: lastEvent.time,
     };
   };
 
@@ -161,67 +204,97 @@ const WaiterDashboard = () => {
     <div>
       <h1>Waiter Dashboard</h1>
       
-      {/* Orders Section */}
       <h2>Orders</h2>
       {orders.length > 0 ? (
         orders.map((order) => {
-          let button = null;
-          if (order.status === "IN_PROGRESS") {
-            button = (
-              <button onClick={() => handleCompleteOrder(order.orderId)} style={{ padding: "8px 16px", cursor: "pointer" }}>
-                Mark as Delivered
-              </button>
-            );
-          } else if (order.status === "PENDING" || order.status === "CONFIRMED") {
-            const label = order.status === "CONFIRMED" && !order.waiterConfirmed ? "Confirm Order (Confirmed by kitchen staff)" : "Confirm Order";
-            button = (
-              <button
-                onClick={() => handleWaiterConfirm(order.orderId)}
-                disabled={order.waiterConfirmed}
-                style={
-                  order.waiterConfirmed
-                    ? { backgroundColor: "grey", cursor: "not-allowed", padding: "8px 16px", border: "none", borderRadius: "5px" }
-                    : { padding: "8px 16px", cursor: "pointer" }
-                }
-              >
-                {order.waiterConfirmed ? "Order Confirmed" : label}
-              </button>
-            );
-          }
-          
           const orderTime = orderTimes[order.orderId];
+          const isExpanded = expandedOrder === order.orderId;
+
           return (
             <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
               <p>
-                <strong>Order #{order.orderId}</strong> - Status:{" "}
-                {order.status === "CONFIRMED" && !order.waiterConfirmed ? "Confirmed by kitchen staff" : order.status}
+                <strong>Order #{order.orderId}</strong> - Status: {order.status}
               </p>
-              {button}
+              <div>
+                {order.status === "IN_PROGRESS" && (
+                  <button onClick={() => handleCompleteOrder(order.orderId)} style={{ padding: "8px 16px", cursor: "pointer" }}>
+                    Mark as Delivered
+                  </button>
+                )}
+                {(order.status === "PENDING" || order.status === "CONFIRMED") && (
+                  <button
+                    onClick={() => handleWaiterConfirm(order.orderId)}
+                    disabled={order.waiterConfirmed}
+                    style={
+                      order.waiterConfirmed
+                        ? { backgroundColor: "grey", cursor: "not-allowed", padding: "8px 16px", border: "none", borderRadius: "5px", marginRight: "10px" }
+                        : { padding: "8px 16px", cursor: "pointer", marginRight: "10px" }
+                    }
+                  >
+                    {order.waiterConfirmed ? "Order Confirmed" : "Confirm Order"}
+                  </button>
+                )}
+                <button
+                  onClick={() => handleCancelOrder(order.orderId)}
+                  style={{
+                    backgroundColor: "red",
+                    color: "white",
+                    padding: "8px 16px",
+                    border: "none",
+                    borderRadius: "5px",
+                    cursor: "pointer"
+                  }}
+                >
+                  Cancel Order
+                </button>
+              </div>
               <div style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#555" }}>
                 <p>
-                  <em>Order Placed:</em>{" "}
-                  {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
+                  <em>Order Placed:</em> {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
                 </p>
                 <p>
                   <em>Last Update:</em>{" "}
-                  {orderTime ? (
-                    <>
-                      {getLastUpdateInfo(orderTime).description} -{" "}
-                      {getRelativeTime(getLastUpdateInfo(orderTime).time)}
-                    </>
-                  ) : (
-                    "Loading..."
-                  )}
+                  {orderTime ? `${getLastUpdateInfo(orderTime).description} - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}` : "Loading..."}
                 </p>
               </div>
+              <button onClick={() => fetchOrderItems(order.orderId)} style={{ marginTop: "10px" }}>
+                {isExpanded ? "Hide Items" : "View Items"}
+              </button>
+              {isExpanded && (
+                <ul style={{ marginTop: "10px", paddingLeft: "20px" }}>
+                  {orderItems[order.orderId]?.length > 0 ? (
+                    orderItems[order.orderId].map((item, index) => (
+                      <li key={index} style={{ display: "flex", alignItems: "center" }}>
+                        <span style={{ marginRight: "10px" }}>
+                          {item.quantity}x {item.menuItem?.name || "Unknown item"}
+                        </span>
+                        <button
+                          onClick={() => handleDeleteOrderItem(order.orderId, item.id)}
+                          style={{
+                            backgroundColor: "red",
+                            color: "white",
+                            padding: "4px 8px",
+                            border: "none",
+                            borderRadius: "3px",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </li>
+                    ))
+                  ) : (
+                    <li>Loading items...</li>
+                  )}
+                </ul>
+              )}
             </div>
           );
         })
       ) : (
         <p>No orders available.</p>
       )}
-      
-      {/* Active Waiter Requests Section */}
+
       <h2>Active Waiter Requests</h2>
       {activeRequests.length > 0 ? (
         <ul>

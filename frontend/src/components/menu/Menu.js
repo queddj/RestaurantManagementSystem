@@ -25,11 +25,13 @@ const Menu = () => {
   
   const fetchMenuItems = async (newUpdate) => {
     try{
-      const categoryDB = await fetch(`${API_BASE_URL}/api/menu-categories`);
-      const categories = await categoryDB.json();
-
-      const subCategoryDB = await fetch(`${API_BASE_URL}/api/menu-sub-categories`);
-      const subCategories = await subCategoryDB.json();
+		const categoryResponse = await fetch(`${API_BASE_URL}/api/menu-categories`);
+		if (!categoryResponse.ok) throw new Error("Categories fetch failed");
+		const categories = await categoryResponse.json();
+	
+		const subCategoryResponse = await fetch(`${API_BASE_URL}/api/menu-sub-categories`);
+		if (!subCategoryResponse.ok) throw new Error("Subcategories fetch failed");
+		const subCategories = await subCategoryResponse.json();
 
       const itemDB = await fetch(`${API_BASE_URL}/api/menu`);
       const items = await itemDB.json();
@@ -100,6 +102,7 @@ const Menu = () => {
       localStorage.setItem("menuDataTimestamp", newUpdate);
     }catch(error){
       console.error('Error fetching items', error);
+	  localStorage.removeItem("menuData");
     }
   }
 

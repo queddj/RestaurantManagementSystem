@@ -18,6 +18,7 @@ public class MenuCategoryController {
 
     @GetMapping
     public List<MenuCategory> getAllMenuCategories() {
+    	System.out.println("Fetched categories: " + menuCategoryService.getAllMenuCategories());
         return menuCategoryService.getAllMenuCategories();
     }
 
