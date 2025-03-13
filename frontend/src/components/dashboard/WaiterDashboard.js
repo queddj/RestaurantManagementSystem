@@ -107,21 +107,6 @@ const WaiterDashboard = () => {
     }
   };
 
-  // For non-completed orders, allow cancellation
-  const handleCancelOrder = async (orderId) => {
-    try {
-      const response = await fetch(`http://localhost:8080/api/orders/cancel/${orderId}`, {
-        method: "PUT",
-      });
-      if (response.ok) {
-        fetchOrders();
-      } else {
-        console.error("Failed to cancel order", response);
-      }
-    } catch (error) {
-      console.error("Order cancellation failed:", error);
-    }
-  };
 
   // For completed orders, clear the order entirely
   const handleClearOrder = async (orderId) => {
@@ -170,12 +155,13 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Clear a waiter request (mark as done, set flag to ACTIVE)
   const clearRequest = async (id) => {
     try {
       await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
-        method: "DELETE",
+        method: "PUT",
       });
-      fetchActiveRequests();
+      fetchActiveRequests();  // Re-fetch active requests after clearing one
     } catch (error) {
       console.error("Error clearing request:", error);
     }
@@ -375,7 +361,7 @@ const WaiterDashboard = () => {
         <ul>
           {activeRequests.map((request) => (
             <li key={request.id}>
-              {request.username} (User ID: {request.userId}) needs a waiter!
+              {request.name} (User ID: {request.id}) needs a waiter!
               <button onClick={() => clearRequest(request.id)}>Mark as Done</button>
             </li>
           ))}

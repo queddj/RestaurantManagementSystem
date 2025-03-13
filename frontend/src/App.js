@@ -173,40 +173,45 @@ const StyledLink = ({ to, children }) => {
 function LoginWithBypass({ handleLogin }) {
   const navigate = useNavigate();
 
-  const handleLoginSuccess = (role) => {
-    handleLogin(role);
-    navigate("/");
-  };
+  const handleCustomerLogin = async () => {
+    try {
+        const response = await fetch("http://localhost:8080/api/users", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: `Guest_${Math.floor(Math.random() * 1000000)}`
+            }),
+        });
 
-  const handleBypassLogin = () => {
-    // For testing, default role can be set here (e.g., "CUSTOMER")
-    handleLogin("CUSTOMER");
-    navigate("/");
-  };
+        if (!response.ok) {
+            throw new Error("Failed to create customer");
+        }
 
+        const responseData = await response.json();
+        console.log("User created successfully:", responseData);
+
+        // Store user details in local storage
+        localStorage.setItem("userId", responseData.id);
+        localStorage.setItem("role", "CUSTOMER");
+        localStorage.setItem("flag", "ACTIVE");
+
+        handleLogin("CUSTOMER");
+        navigate("/customer-dashboard");
+    } catch (error) {
+        console.error("Error creating customer:", error);
+        alert("Failed to register as a customer.");
+    }
+};
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
-      <Login handleLogin={handleLoginSuccess} />
-      <button
-        onClick={handleBypassLogin}
-        style={{
-          marginTop: "10px",
-          padding: "10px 20px",
-          backgroundColor: "#3498db",
-          color: "white",
-          border: "none",
-          cursor: "pointer",
-          borderRadius: "5px",
-          transition: "background-color 0.3s ease",
-        }}
-        onMouseEnter={(e) => (e.target.style.backgroundColor = "#2980b9")}
-        onMouseLeave={(e) => (e.target.style.backgroundColor = "#3498db")}
-      >
-        Bypass Login
+      <Login handleLogin={handleLogin} />
+      <button onClick={handleCustomerLogin}>
+        I am a Customer
       </button>
     </div>
   );
 }
+
 
 // Fallback component for unmatched routes
 const NotFound = () => (

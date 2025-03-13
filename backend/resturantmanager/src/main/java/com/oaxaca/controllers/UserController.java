@@ -1,33 +1,36 @@
 package com.oaxaca.controllers;
 
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.beans.factory.annotation.Autowired;  
 import com.oaxaca.models.User;
-import com.oaxaca.services.UserService;
-import java.util.List;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.oaxaca.repositories.UserRepository;
 
 @RestController
 @RequestMapping("/api/users")
-@CrossOrigin(origins = "http://localhost:3000") // Allow frontend to access API
+@CrossOrigin(origins = "http://localhost:3000")
 public class UserController {
 
-  private final UserService userService;
+    @Autowired
+    private UserRepository userRepository;
 
-  public UserController(UserService userService) {
-    this.userService = userService;
-  }
+    @PostMapping
+    public ResponseEntity<?> createUser(@RequestBody User user) {
+        try {
+            // Generate a new customer
+            User newUser = new User();
+            newUser.setName(user.getName());
+            newUser.setRole("CUSTOMER");
+            newUser.setFlag("ACTIVE");
 
-  @GetMapping
-  public List<User> getUsers() {
-    return userService.getAllUsers();
-  }
+            // Save user
+            User savedUser = userRepository.save(newUser);
 
-  @PostMapping
-  public User createUser(@RequestBody User user) {
-    return userService.saveUser(user);
-  }
+            return ResponseEntity.ok(savedUser);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error creating user");
+        }
+    }
 }
