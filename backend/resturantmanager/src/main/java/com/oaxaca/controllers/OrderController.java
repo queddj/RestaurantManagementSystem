@@ -203,6 +203,37 @@ public class OrderController {
     }
 
 
+    @GetMapping("/track/{orderId}")
+    public ResponseEntity<String> trackOrder(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found."));
+
+        String responseMessage;
+
+        switch (order.getStatus()) {
+            case PENDING:
+                responseMessage = "Your order has been placed and is waiting for confirmation.";
+                break;
+            case CONFIRMED:
+                responseMessage = "Your order has been confirmed and will be prepared soon.";
+                break;
+            case IN_PROGRESS:
+                responseMessage = "Your order is being prepared.";
+                break;
+            case COMPLETED:
+                responseMessage = "Your order is being delivered to you.";
+                break;
+            case CANCELLED:
+                responseMessage = "Your order has been cancelled.";
+                break;
+            default:
+                responseMessage = "Your order status is unavailable.";
+        }
+
+        return ResponseEntity.ok(responseMessage);
+     }
+
+
     // DTO for order items
     public static class OrderItemRequest {
         private int menuId;
