@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { BasketContext } from "./BasketContext";
 
 const Basket = () => {
-  const { basket, confirmOrder } = useContext(BasketContext);
+  const { basket, confirmOrder, removeFromBasket } = useContext(BasketContext);
 
   return (
     <div style={{ maxWidth: "900px", margin: "auto", padding: "20px", textAlign: "center" }}>
@@ -30,18 +30,37 @@ const Basket = () => {
       ) : (
         <ul style={{ listStyleType: "none", padding: "0" }}>
           {basket.map((item, index) => (
-            <li 
+            <li
               key={index}
-              style={{ 
-                fontSize: "18px", 
-                marginBottom: "10px", 
-                padding: "10px", 
-                backgroundColor: "#fff", 
-                borderRadius: "8px", 
-                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)" 
+              style={{
+                fontSize: "18px",
+                marginBottom: "10px",
+                padding: "10px",
+                backgroundColor: "#fff",
+                borderRadius: "8px",
+                boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center"
               }}
             >
-              <strong>{item.name ?? "Unknown Item"}</strong> - ${item.price.toFixed(2)}
+              <div>
+                <strong>{item.name ?? "Unknown Item"}</strong> - ${item.price.toFixed(2)} x {item.quantity}
+              </div>
+
+              <button
+                onClick={() => removeFromBasket(item.id)}
+                style={{
+                  padding: "6px 12px",
+                  backgroundColor: "red",
+                  color: "white",
+                  border: "none",
+                  borderRadius: "5px",
+                  cursor: "pointer"
+                }}
+              >
+                Remove
+              </button>
             </li>
           ))}
         </ul>
