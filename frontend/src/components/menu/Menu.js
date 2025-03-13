@@ -122,6 +122,8 @@ const Menu = () => {
       localStorage.removeItem("menuData");
     }
   };
+  
+  
 
   const updateMenuVersion = async () => {
     const currentTimestamp = new Date().getTime();
@@ -192,15 +194,22 @@ const Menu = () => {
   };
 
   const categoryImages = {
-    Nibbles: "/images/nibbles2.jpg",
-    "Small Plates": "/images/smallPlates1.jpg",
-    "Bigger Plates": "/images/BiggerPlates1.jpg",
-    Sides: "/images/sides2.jpg",
-    Desserts: "/images/desserts1.jpg",
-    Drinks: "/images/drinks1.jpg",
-    Quesadillas: "/images/Quesadillas.jpg",
+    "Small Plates": ["/images/smallPlates1.jpg", "/images/smallPlates2.jpg"], 
+    "Nibbles": ["/images/nibbles.jpg", "/images/nibbles2.jpg"], 
+    "Bigger Plates": ["/images/biggerPlates1.jpg", "/images/biggerPlates2.jpg"], 
+    "Platitos": ["/images/platitos.jpg", "/images/platitos2.jpg"], 
+    "Quesadillas": ["/images/quasadillas.jpg"], 
+    "Sides": ["/images/sides2.jpg", "/images/sides1.jpg"],
+    "Desserts": ["/images/dessert1.jpg", "/images/dessert2.jpg"],
+    "Chef's Specialties": ["/images/chef1.jpg", "/images/chef2.jpg"],
   };
 
+
+    const getSubcategoryImages = (subcategory) => {
+    const formattedSubcategory = subcategory.replace(/\s+/g, "").toLowerCase();
+    return imageFiles.filter((image) => image.toLowerCase().includes(formattedSubcategory));
+  };
+  
   const handleEditClick = (categoryIndex, item) => {
     setEditingItem({ categoryIndex, id: item.id });
     setEditValues({
@@ -454,6 +463,8 @@ const Menu = () => {
 
         // if no items in category, skip
         if (filteredItems.length === 0) return null;
+        
+        
 
         const subcategories = {};
         filteredItems.forEach((item) => {
@@ -462,29 +473,48 @@ const Menu = () => {
           }
           subcategories[item.subcategory].push(item);
         });
+        
+    
 
         return (
           <section key={categoryIndex} className="category-section">
             <div className="category-container">
               <h2 className="category-heading">{category.category}</h2>
               <p className="category-description">{category.description}</p>
-              <img
-                src={categoryImages[category.category] || "/images/default.jpg"}
-                alt={category.category}
-                className={`category-image ${
-                  expandedImage === category.category ? "expanded" : ""
-                }`}
-                onClick={() => toggleImageSize(category.category)}
-                onError={(e) => {
-                  e.target.style.display = "none";
-                }}
-              />
+              {categoryImages[category.category]?.map((image, index) => (
+                      <img
+                        key={index}
+                        src={image || "/images/default.jpg"}
+                        alt={category.category}
+                        className={`category-image ${
+                          expandedImage === category.category ? "expanded" : ""
+                        }`}
+                        onClick={() => toggleImageSize(category.category)}
+                        onError={(e) => {
+                          e.target.style.display = "none";
+                        }}
+                      />
+                ))}
             </div>
-
+            
+            
+            
             {/* {console.log("This is the description: " + category.description)} */}
             {Object.entries(subcategories).map(([subcategory, items]) => (
               <div key={subcategory} className="subcategory-group">
                 <h3 className="subcategory-heading">{subcategory}</h3>
+                
+                {categoryImages[subcategory] && categoryImages[subcategory].map((image, index) => (
+                      <img
+                        key={index}
+                        src={image}
+                        alt={subcategory}
+                        className={`subcategory-image ${expandedImage === subcategory ? "expanded" : ""}`}
+                        onClick={() => toggleImageSize(subcategory)}
+                        onError={(e) => e.target.style.display = "none"}
+                      />
+                    ))}
+                
                 <div className="menu-items">
                   {items
                     .filter((item) => {
