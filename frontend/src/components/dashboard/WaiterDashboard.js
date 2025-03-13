@@ -56,9 +56,8 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Fetch order items and toggle dropdown
   const fetchOrderItems = async (orderId) => {
-    // Only skip the fetch if there is non-empty cached data
+    // Only toggle expansion if there is already non-empty cached data
     if (orderItems.hasOwnProperty(orderId) && orderItems[orderId].length > 0) {
       setExpandedOrder(expandedOrder === orderId ? null : orderId);
       return;
@@ -108,6 +107,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // For non-completed orders, allow cancellation
   const handleCancelOrder = async (orderId) => {
     try {
       const response = await fetch(`http://localhost:8080/api/orders/cancel/${orderId}`, {
@@ -123,38 +123,38 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Modified delete handler for an individual order item
+  // For completed orders, clear the order entirely
+  const handleClearOrder = async (orderId) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/orders/${orderId}`, {
+        method: "DELETE",
+      });
+      if (response.ok) {
+        fetchOrders();
+      } else {
+        console.error("Failed to clear order", response);
+      }
+    } catch (error) {
+      console.error("Error clearing order:", error);
+    }
+  };
+
   const handleDeleteOrderItem = async (orderId, orderItemId) => {
-    // Check if this is the last item in the order
     const items = orderItems[orderId] || [];
     if (items.length === 1) {
       const confirmDeletion = window.confirm(
         "Deleting the last item will remove the order from the system. Do you wish to proceed?"
       );
       if (confirmDeletion) {
-        // Call endpoint to delete entire order
-        try {
-          const response = await fetch(`http://localhost:8080/api/orders/${orderId}`, {
-            method: "DELETE",
-          });
-          if (response.ok) {
-            fetchOrders();
-          } else {
-            console.error("Failed to delete order", response);
-          }
-        } catch (error) {
-          console.error("Error deleting order:", error);
-        }
+        handleClearOrder(orderId);
       }
     } else {
-      // Otherwise, delete just the order item
       try {
         const response = await fetch(`http://localhost:8080/api/orders/${orderId}/items/${orderItemId}`, {
           method: "DELETE",
         });
         if (response.ok) {
-          // Refresh order items for this order
-          // Remove cached order items for this order and re-fetch them:
+          // Remove the cached items for this order and re-fetch them:
           setOrderItems((prev) => {
             const updated = { ...prev };
             delete updated[orderId];
@@ -231,25 +231,71 @@ const WaiterDashboard = () => {
         orders.map((order) => {
           const orderTime = orderTimes[order.orderId];
           const isExpanded = expandedOrder === order.orderId;
+          
+          // For waiters: if order is COMPLETED, show "Clear Order" button.
+          // Otherwise, show "Cancel Order" button if order is not COMPLETED.
+          const cancelOrClearButton =
+            order.status === "COMPLETED" ? (
+              <button
+                onClick={() => handleClearOrder(order.orderId)}
+                style={{
+                  backgroundColor: "green",
+                  color: "white",
+                  padding: "8px 16px",
+                  border: "none",
+                  borderRadius: "5px",
+                  cursor: "pointer",
+                  marginLeft: "10px"
+                }}
+              >
+                Clear Order
+              </button>
+            ) : (
+              <button
+                onClick={() => handleCancelOrder(order.orderId)}
+                style={{
+                  backgroundColor: "red",
+                  color: "white",
+                  padding: "8px 16px",
+                  border: "none",
+                  borderRadius: "5px",
+                  cursor: "pointer",
+                  marginLeft: "10px"
+                }}
+              >
+                Cancel Order
+              </button>
+            );
 
           let actionButton = null;
           if (order.status === "IN_PROGRESS") {
             actionButton = (
-              <button onClick={() => handleCompleteOrder(order.orderId)} style={{ padding: "8px 16px", cursor: "pointer" }}>
+              <button
+                onClick={() => handleCompleteOrder(order.orderId)}
+                style={{ padding: "8px 16px", cursor: "pointer" }}
+              >
                 Mark as Delivered
               </button>
             );
           } else if (order.status === "PENDING" || order.status === "CONFIRMED") {
-            const label = order.status === "CONFIRMED" && !order.waiterConfirmed 
-              ? "Confirm Order (Confirmed by kitchen staff)" 
-              : "Confirm Order";
+            const label =
+              order.status === "CONFIRMED" && !order.waiterConfirmed
+                ? "Confirm Order (Confirmed by kitchen staff)"
+                : "Confirm Order";
             actionButton = (
               <button
                 onClick={() => handleWaiterConfirm(order.orderId)}
                 disabled={order.waiterConfirmed}
                 style={
                   order.waiterConfirmed
-                    ? { backgroundColor: "grey", cursor: "not-allowed", padding: "8px 16px", border: "none", borderRadius: "5px", marginRight: "10px" }
+                    ? {
+                        backgroundColor: "grey",
+                        cursor: "not-allowed",
+                        padding: "8px 16px",
+                        border: "none",
+                        borderRadius: "5px",
+                        marginRight: "10px",
+                      }
                     : { padding: "8px 16px", cursor: "pointer", marginRight: "10px" }
                 }
               >
@@ -262,22 +308,15 @@ const WaiterDashboard = () => {
             <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
               <p>
                 <strong>Order #{order.orderId}</strong> - Status: {order.status}
+                {order.orderReady && (
+                  <span style={{ color: "green", marginLeft: "10px", fontWeight: "bold" }}>
+                    (Ready)
+                  </span>
+                )}
               </p>
               <div>
                 {actionButton}
-                <button
-                  onClick={() => handleCancelOrder(order.orderId)}
-                  style={{
-                    backgroundColor: "red",
-                    color: "white",
-                    padding: "8px 16px",
-                    border: "none",
-                    borderRadius: "5px",
-                    cursor: "pointer"
-                  }}
-                >
-                  Cancel Order
-                </button>
+                {cancelOrClearButton}
               </div>
               <div style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#555" }}>
                 <p>
@@ -285,7 +324,9 @@ const WaiterDashboard = () => {
                 </p>
                 <p>
                   <em>Last Update:</em>{" "}
-                  {orderTime ? `${getLastUpdateInfo(orderTime).description} - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}` : "Loading..."}
+                  {orderTime
+                    ? `${getLastUpdateInfo(orderTime).description} - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}`
+                    : "Loading..."}
                 </p>
               </div>
               <button onClick={() => fetchOrderItems(order.orderId)} style={{ marginTop: "10px" }}>
@@ -299,19 +340,22 @@ const WaiterDashboard = () => {
                         <span style={{ marginRight: "10px" }}>
                           {item.quantity}x {item.menuItem?.name || "Unknown item"}
                         </span>
-                        <button
-                          onClick={() => handleDeleteOrderItem(order.orderId, item.id)}
-                          style={{
-                            backgroundColor: "red",
-                            color: "white",
-                            padding: "4px 8px",
-                            border: "none",
-                            borderRadius: "3px",
-                            cursor: "pointer"
-                          }}
-                        >
-                          Delete
-                        </button>
+                        {/* Only show Delete button if order is not COMPLETED */}
+                        {order.status !== "COMPLETED" && (
+                          <button
+                            onClick={() => handleDeleteOrderItem(order.orderId, item.id)}
+                            style={{
+                              backgroundColor: "red",
+                              color: "white",
+                              padding: "4px 8px",
+                              border: "none",
+                              borderRadius: "3px",
+                              cursor: "pointer",
+                            }}
+                          >
+                            Delete
+                          </button>
+                        )}
                       </li>
                     ))
                   ) : (

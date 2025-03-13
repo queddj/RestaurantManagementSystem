@@ -155,7 +155,7 @@ public class OrderController {
         return ResponseEntity.ok("Order cancelled");
     }
     
-    // NEW: Endpoint to delete a specific order item from an order
+    // Endpoint to delete a specific order item from an order
     @DeleteMapping("/{orderId}/items/{orderItemId}")
     public ResponseEntity<String> deleteOrderItem(@PathVariable Long orderId, @PathVariable Long orderItemId) {
         OrderItem orderItem = orderItemRepository.findById(orderItemId)
@@ -167,7 +167,7 @@ public class OrderController {
         return ResponseEntity.ok("Order item deleted");
     }
     
-    // NEW: Endpoint to delete an entire order
+    // Endpoint to delete an entire order
     @Transactional
     @DeleteMapping("/{orderId}")
     public ResponseEntity<String> deleteOrder(@PathVariable Long orderId) {
@@ -186,6 +186,22 @@ public class OrderController {
         List<Order> orders = orderRepository.findAll();
         return ResponseEntity.ok(orders);
     }
+    
+    // Endpoint for kitchen staff to notify waiters that an order is ready.
+    @PutMapping("/notify-ready/{orderId}")
+    public ResponseEntity<String> notifyOrderReady(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
+        
+        if (order.getStatus() == OrderStatus.IN_PROGRESS) {
+            order.setOrderReady(true);
+            orderRepository.save(order);
+            return ResponseEntity.ok("Order marked as ready for delivery");
+        } else {
+            return ResponseEntity.badRequest().body("Order is not in progress");
+        }
+    }
+
 
     // DTO for order items
     public static class OrderItemRequest {

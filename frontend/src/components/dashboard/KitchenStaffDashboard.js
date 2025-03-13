@@ -52,7 +52,23 @@ const KitchenStaffDashboard = () => {
     }
   };
 
-  // Compute relative time with seconds for <1 minute
+  // Handler for notifying waiters that an order is ready
+  const handleNotifyReady = async (orderId) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/orders/notify-ready/${orderId}`, {
+        method: "PUT",
+      });
+      if (response.ok) {
+        fetchOrders();
+      } else {
+        console.error("Failed to notify waiters", response);
+      }
+    } catch (error) {
+      console.error("Notification failed:", error);
+    }
+  };
+
+  // Compute relative time from a timestamp string
   const getRelativeTime = (dateTimeStr) => {
     if (!dateTimeStr) return "N/A";
     const now = new Date();
@@ -115,10 +131,12 @@ const KitchenStaffDashboard = () => {
       <h2>Orders</h2>
       {orders.length > 0 ? (
         orders.map((order) => {
-          let button = null;
+          let actionButton = null;
           if (order.status === "PENDING" || order.status === "CONFIRMED") {
-            const label = order.status === "CONFIRMED" && !order.kitchenConfirmed ? "Confirm Order (Confirmed by waiters)" : "Confirm Order";
-            button = (
+            const label = order.status === "CONFIRMED" && !order.kitchenConfirmed
+              ? "Confirm Order (Confirmed by waiters)"
+              : "Confirm Order";
+            actionButton = (
               <button
                 onClick={() => handleKitchenConfirm(order.orderId)}
                 disabled={order.kitchenConfirmed}
@@ -132,25 +150,43 @@ const KitchenStaffDashboard = () => {
               </button>
             );
           }
+
+          // Add Notify Waiters button if order is IN_PROGRESS and not yet marked ready
+          let notifyButton = null;
+          if (order.status === "IN_PROGRESS" && !order.orderReady) {
+            notifyButton = (
+              <button
+                onClick={() => handleNotifyReady(order.orderId)}
+                style={{ padding: "8px 16px", marginLeft: "10px", cursor: "pointer" }}
+              >
+                Notify Waiters
+              </button>
+            );
+          }
+
           const orderTime = orderTimes[order.orderId];
           return (
             <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
               <p>
-                <strong>Order #{order.orderId}</strong> - Status:{" "}
-                {order.status === "CONFIRMED" && !order.kitchenConfirmed ? "Confirmed by waiters" : order.status}
+                <strong>Order #{order.orderId}</strong> - Status: {order.status}
+                {order.orderReady && (
+                  <span style={{ color: "green", marginLeft: "10px", fontWeight: "bold" }}>
+                    (Ready)
+                  </span>
+                )}
               </p>
-              {button}
+              <div>
+                {actionButton}
+                {notifyButton}
+                {/* Kitchen staff should not see a cancel order button */}
+              </div>
               <div style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#555" }}>
-                <p><em>Order Placed:</em> {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}</p>
-                <p><em>Last Update:</em>{" "}
-                  {orderTime ? (
-                    <>
-                      {getLastUpdateInfo(orderTime).description} -{" "}
-                      {getRelativeTime(getLastUpdateInfo(orderTime).time)}
-                    </>
-                  ) : (
-                    "Loading..."
-                  )}
+                <p>
+                  <em>Order Placed:</em> {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
+                </p>
+                <p>
+                  <em>Last Update:</em>{" "}
+                  {orderTime ? `${getLastUpdateInfo(orderTime).description} - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}` : "Loading..."}
                 </p>
               </div>
             </div>

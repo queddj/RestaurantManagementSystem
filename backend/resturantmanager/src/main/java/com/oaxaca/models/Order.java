@@ -43,6 +43,9 @@ public class Order {
 
     @Column(name = "kitchen_confirmed", nullable = false)
     private boolean kitchenConfirmed = false;
+    
+    @Column(name = "order_ready", nullable = false)
+    private boolean orderReady = false;
 
     // Getters and Setters
     public Long getOrderId() {
@@ -103,5 +106,13 @@ public class Order {
     
     public void setOrderTime(OrderTime orderTime) { 
     	this.orderTime = orderTime; 
+    }
+    
+    public boolean isOrderReady() {
+        return orderReady;
+    }
+
+    public void setOrderReady(boolean orderReady) {
+        this.orderReady = orderReady;
     }
 }
