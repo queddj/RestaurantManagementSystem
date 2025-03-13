@@ -1,11 +1,11 @@
-import React, { createContext, useState, useContext } from "react";
+import React, { createContext, useState } from "react";
 
 export const BasketContext = createContext();
 
 export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
 
-  // Add item to basket (no backend interaction)
+  // Add item to basket (no backend interaction yet)
   const addToBasket = (menuItem) => {
     setBasket((prevBasket) => {
       const existingItem = prevBasket.find((item) => item.id === menuItem.id);
@@ -20,8 +20,30 @@ export const BasketProvider = ({ children }) => {
             : item
         );
       }
+
       return [...prevBasket, { ...menuItem, quantity: 1, price: rawPrice }];
     });
+  };
+
+  // Remove item from basket (frontend + backend)
+  const removeFromBasket = async (id) => {
+    try {
+      // Backend call to remove item
+      const response = await fetch(`http://localhost:8080/api/basket/remove/${id}`, {
+        method: "DELETE"
+      });
+
+      if (!response.ok) {
+        console.error("Failed to remove item from backend");
+        return;
+      }
+
+      // Update local basket state
+      setBasket((prevBasket) => prevBasket.filter((item) => item.id !== id));
+
+    } catch (error) {
+      console.error("Error removing item:", error);
+    }
   };
 
   // Confirm order (create order + add items + confirm)
@@ -31,6 +53,7 @@ export const BasketProvider = ({ children }) => {
       const orderResponse = await fetch("http://localhost:8080/api/orders", {
         method: "POST",
       });
+
       if (!orderResponse.ok) throw new Error("Failed to create order");
 
       const orderId = await orderResponse.json();
@@ -42,11 +65,11 @@ export const BasketProvider = ({ children }) => {
 
       // Ensure order items have correct structure
       const orderItems = basket.map((item) => ({
-        menuId: Number(item.id),  // Ensure it's a number
-        quantity: Number(item.quantity) || 1, // Default to 1 if missing
+        menuId: Number(item.id),
+        quantity: Number(item.quantity) || 1,
       }));
 
-      console.log("Order Items Payload:", orderItems); // Debugging
+      console.log("Order Items Payload:", orderItems);
 
       // Add items to the order
       const itemsResponse = await fetch(`http://localhost:8080/api/orders/${orderId}/items`, {
@@ -60,7 +83,8 @@ export const BasketProvider = ({ children }) => {
         throw new Error("Failed to add items to order");
       }
 
-      setBasket([]); // Clear basket on success
+      // Clear basket on success
+      setBasket([]);
       return true;
 
     } catch (error) {
@@ -74,7 +98,7 @@ export const BasketProvider = ({ children }) => {
       value={{
         basket,
         addToBasket,
-        removeFromBasket: (id) => setBasket(prev => prev.filter(i => i.id !== id)),
+        removeFromBasket,
         clearBasket: () => setBasket([]),
         confirmOrder,
       }}
