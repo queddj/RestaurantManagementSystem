@@ -8,6 +8,7 @@ import WaiterDashboard from "./components/dashboard/WaiterDashboard";
 import KitchenDashboard from "./components/dashboard/KitchenStaffDashboard";
 import CustomerDashboard from "./components/dashboard/CustomerDashboard";
 import OwnerDashboard from "./components/dashboard/OwnerDashboard";
+import Register from "./components/authentication/Register";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -45,6 +46,7 @@ function App() {
           <Route path="/" element={<Menu />} />
           <Route path="/basket" element={<Basket />} />
           <Route path="/login" element={<LoginWithBypass handleLogin={handleLogin} />} />
+          <Route path="/register" element={<Register />} />
           
           {/* Conditional dashboard routes */}
           {isLoggedIn && userRole === "WAITER" && <Route path="/dashboard" element={<WaiterDashboard />} />}
@@ -52,7 +54,7 @@ function App() {
           {isLoggedIn && userRole === "CUSTOMER" && (
             <Route path="/customer-dashboard" element={<CustomerDashboard />} />
           )}
-          {isLoggedIn && userRole === "OWNER" && <Route path="/owner-dashboard" element={<OwnerDashboard />} />}
+          {isLoggedIn && userRole === "OWNER" && <Route path="/dashboard" element={<OwnerDashboard />} />}
           
           {/* If not logged in, redirect /dashboard to /login */}
           {!isLoggedIn && <Route path="/dashboard" element={<Navigate to="/login" replace />} />}
