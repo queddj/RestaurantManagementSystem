@@ -154,8 +154,8 @@ public class OrderController {
         orderRepository.save(order);
         return ResponseEntity.ok("Order cancelled");
     }
-
-    // Endpoint to delete a specific order item from an order
+    
+    // NEW: Endpoint to delete a specific order item from an order
     @DeleteMapping("/{orderId}/items/{orderItemId}")
     public ResponseEntity<String> deleteOrderItem(@PathVariable Long orderId, @PathVariable Long orderItemId) {
         OrderItem orderItem = orderItemRepository.findById(orderItemId)
@@ -165,6 +165,19 @@ public class OrderController {
         }
         orderItemRepository.deleteById(orderItemId);
         return ResponseEntity.ok("Order item deleted");
+    }
+    
+    // NEW: Endpoint to delete an entire order
+    @Transactional
+    @DeleteMapping("/{orderId}")
+    public ResponseEntity<String> deleteOrder(@PathVariable Long orderId) {
+        Order order = orderRepository.findById(orderId)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
+        // Delete all associated order items first
+        orderItemRepository.deleteByOrderOrderId(orderId);
+        // Then delete the order itself
+        orderRepository.delete(order);
+        return ResponseEntity.ok("Order deleted");
     }
     
     // Endpoint to fetch all orders

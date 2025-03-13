@@ -19,9 +19,6 @@ const WaiterDashboard = () => {
 
   const fetchOrders = async () => {
     try {
-      // Clear cached order items so that they get refetched
-      setOrderItems({});
-
       const response = await fetch("http://localhost:8080/api/orders");
       if (response.ok) {
         const allOrders = await response.json();
@@ -59,9 +56,9 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Fetch order items for a given orderId and toggle dropdown
+  // Fetch order items and toggle dropdown
   const fetchOrderItems = async (orderId) => {
-    // If order items already exist and are non-empty, just toggle the expansion.
+    // Only skip the fetch if there is non-empty cached data
     if (orderItems.hasOwnProperty(orderId) && orderItems[orderId].length > 0) {
       setExpandedOrder(expandedOrder === orderId ? null : orderId);
       return;
@@ -126,25 +123,50 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Modified delete handler for an individual order item
   const handleDeleteOrderItem = async (orderId, orderItemId) => {
-    try {
-      const response = await fetch(`http://localhost:8080/api/orders/${orderId}/items/${orderItemId}`, {
-        method: "DELETE",
-      });
-      if (response.ok) {
-        // Clear cached order items for this order and re-fetch
-        setOrderItems((prev) => {
-          const updated = { ...prev };
-          delete updated[orderId];
-          return updated;
-        });
-        // Re-fetch order items for the updated order
-        fetchOrderItems(orderId);
-      } else {
-        console.error("Failed to delete order item", response);
+    // Check if this is the last item in the order
+    const items = orderItems[orderId] || [];
+    if (items.length === 1) {
+      const confirmDeletion = window.confirm(
+        "Deleting the last item will remove the order from the system. Do you wish to proceed?"
+      );
+      if (confirmDeletion) {
+        // Call endpoint to delete entire order
+        try {
+          const response = await fetch(`http://localhost:8080/api/orders/${orderId}`, {
+            method: "DELETE",
+          });
+          if (response.ok) {
+            fetchOrders();
+          } else {
+            console.error("Failed to delete order", response);
+          }
+        } catch (error) {
+          console.error("Error deleting order:", error);
+        }
       }
-    } catch (error) {
-      console.error("Error deleting order item:", error);
+    } else {
+      // Otherwise, delete just the order item
+      try {
+        const response = await fetch(`http://localhost:8080/api/orders/${orderId}/items/${orderItemId}`, {
+          method: "DELETE",
+        });
+        if (response.ok) {
+          // Refresh order items for this order
+          // Remove cached order items for this order and re-fetch them:
+          setOrderItems((prev) => {
+            const updated = { ...prev };
+            delete updated[orderId];
+            return updated;
+          });
+          fetchOrderItems(orderId);
+        } else {
+          console.error("Failed to delete order item", response);
+        }
+      } catch (error) {
+        console.error("Error deleting order item:", error);
+      }
     }
   };
 
@@ -210,30 +232,39 @@ const WaiterDashboard = () => {
           const orderTime = orderTimes[order.orderId];
           const isExpanded = expandedOrder === order.orderId;
 
+          let actionButton = null;
+          if (order.status === "IN_PROGRESS") {
+            actionButton = (
+              <button onClick={() => handleCompleteOrder(order.orderId)} style={{ padding: "8px 16px", cursor: "pointer" }}>
+                Mark as Delivered
+              </button>
+            );
+          } else if (order.status === "PENDING" || order.status === "CONFIRMED") {
+            const label = order.status === "CONFIRMED" && !order.waiterConfirmed 
+              ? "Confirm Order (Confirmed by kitchen staff)" 
+              : "Confirm Order";
+            actionButton = (
+              <button
+                onClick={() => handleWaiterConfirm(order.orderId)}
+                disabled={order.waiterConfirmed}
+                style={
+                  order.waiterConfirmed
+                    ? { backgroundColor: "grey", cursor: "not-allowed", padding: "8px 16px", border: "none", borderRadius: "5px", marginRight: "10px" }
+                    : { padding: "8px 16px", cursor: "pointer", marginRight: "10px" }
+                }
+              >
+                {order.waiterConfirmed ? "Order Confirmed" : label}
+              </button>
+            );
+          }
+
           return (
             <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
               <p>
                 <strong>Order #{order.orderId}</strong> - Status: {order.status}
               </p>
               <div>
-                {order.status === "IN_PROGRESS" && (
-                  <button onClick={() => handleCompleteOrder(order.orderId)} style={{ padding: "8px 16px", cursor: "pointer" }}>
-                    Mark as Delivered
-                  </button>
-                )}
-                {(order.status === "PENDING" || order.status === "CONFIRMED") && (
-                  <button
-                    onClick={() => handleWaiterConfirm(order.orderId)}
-                    disabled={order.waiterConfirmed}
-                    style={
-                      order.waiterConfirmed
-                        ? { backgroundColor: "grey", cursor: "not-allowed", padding: "8px 16px", border: "none", borderRadius: "5px", marginRight: "10px" }
-                        : { padding: "8px 16px", cursor: "pointer", marginRight: "10px" }
-                    }
-                  >
-                    {order.waiterConfirmed ? "Order Confirmed" : "Confirm Order"}
-                  </button>
-                )}
+                {actionButton}
                 <button
                   onClick={() => handleCancelOrder(order.orderId)}
                   style={{
@@ -276,7 +307,7 @@ const WaiterDashboard = () => {
                             padding: "4px 8px",
                             border: "none",
                             borderRadius: "3px",
-                            cursor: "pointer",
+                            cursor: "pointer"
                           }}
                         >
                           Delete
@@ -284,7 +315,7 @@ const WaiterDashboard = () => {
                       </li>
                     ))
                   ) : (
-                    <li>Loading items...</li>
+                    <li>No items in order</li>
                   )}
                 </ul>
               )}
