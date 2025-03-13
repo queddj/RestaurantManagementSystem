@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Map;
 
 @Service
 public class MenuItemService {
@@ -35,22 +36,36 @@ public class MenuItemService {
         return menuItemRepository.save(menuItem);
     }
 
-    public MenuItem updateMenuItem(int id, MenuItem updatedItem) {
+    // public MenuItem updateMenuItem(int id, MenuItem updatedItem) {
+    //     return menuItemRepository.findById(id)
+    //             .map(item -> {
+    //                 item.setName(updatedItem.getName());
+    //                 item.setPrice(updatedItem.getPrice());
+    //                 item.setDescription(updatedItem.getDescription());
+    //                 return menuItemRepository.save(item);
+    //             }).orElseThrow(() -> new RuntimeException("Menu item not found"));
+    // }
+
+    public MenuItem updateMenuItem(int id, Map<String, Object> updates) {
         return menuItemRepository.findById(id)
-                .map(item -> {
-                    item.setName(updatedItem.getName());
-                    item.setPrice(updatedItem.getPrice());
-                    item.setVegan(updatedItem.isVegan());
-                    item.setVegetarian(updatedItem.isVegetarian());
-                    item.setGlutenFree(updatedItem.isGlutenFree());
-                    item.setDescription(updatedItem.getDescription());
-                    item.setCategory(updatedItem.getCategory());
-                    item.setSubcategory(updatedItem.getSubcategory());
-                    item.setCalories(updatedItem.getCalories());
-                    item.setAllergens(updatedItem.getAllergens());
-                    return menuItemRepository.save(item);
-                }).orElseThrow(() -> new RuntimeException("Menu item not found"));
+            .map(existingItem -> {
+                updates.forEach((key, value) -> {
+                    switch (key) {
+                        case "name":
+                            existingItem.setName((String) value);
+                            break;
+                        case "price":
+                            existingItem.setPrice(Float.parseFloat((value.toString())));
+                            break;
+                        case "description":
+                            existingItem.setDescription((String) value);
+                            break;
+                    }
+                });
+                return menuItemRepository.save(existingItem);
+            }).orElseThrow(() -> new RuntimeException("Menu item not found"));
     }
+    
 
     public void deleteMenuItem(int id) {
         menuItemRepository.deleteById(id);

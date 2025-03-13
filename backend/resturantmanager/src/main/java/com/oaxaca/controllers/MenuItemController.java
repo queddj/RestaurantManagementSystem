@@ -46,9 +46,19 @@ public class MenuItemController {
         return menuItemService.addMenuItem(menuItem);
     }
 
+    // @PutMapping("/{id}")
+    // public MenuItem updateMenuItem(@PathVariable int id, @RequestBody MenuItem updatedItem) {
+    //     return menuItemService.updateMenuItem(id, updatedItem);
+    // }
+
     @PutMapping("/{id}")
-    public MenuItem updateMenuItem(@PathVariable int id, @RequestBody MenuItem updatedItem) {
-        return menuItemService.updateMenuItem(id, updatedItem);
+    public ResponseEntity<?> updateMenuItem(@PathVariable int id, @RequestBody Map<String, Object> updates) {
+        try {
+            MenuItem updatedMenuItem = menuItemService.updateMenuItem(id, updates);
+            return ResponseEntity.ok(updatedMenuItem);
+        } catch (RuntimeException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Menu item not found");
+        }
     }
 
     @DeleteMapping("/{id}")
