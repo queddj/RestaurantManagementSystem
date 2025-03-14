@@ -68,7 +68,19 @@ const Menu = () => {
           // console.log("Comparing:", item.category.categoryID, category.categoryID); // show comparing ids
           return item.category.categoryID === category.categoryID; // add items matching category
         });
+        
+        window.onscroll = function() {
+          const backToTopBtn = document.getElementById("backToTop");
+          if (!backToTopBtn) return; // Prevents the error if the element is not found
 
+          // Show button after scrolling 500px, hide otherwise
+          if (window.scrollY > 500) {
+            backToTopBtn.style.display = "block";
+          } else {
+            backToTopBtn.style.display = "none";
+          }
+        };
+        
         return {
           category: category.categoryName,
           description: category.description,
@@ -113,6 +125,7 @@ const Menu = () => {
           }),
         };
       });
+      
 
       setMenuData(categorisedMenu);
       localStorage.setItem("menuData", JSON.stringify(categorisedMenu));
@@ -344,7 +357,8 @@ const Menu = () => {
   };
 
   const toggleDropdown = () => setDropdownVisible(!dropdownVisible);
-
+  
+  
   return (
     <div className="menu-container">
       {/* Search Input Field */}
@@ -356,6 +370,10 @@ const Menu = () => {
         className="search-input"
       />
       <button onClick={toggleDropdown}>Filter</button>
+      
+      <button id="backToTop" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+        ↑ <span>Back to the Top</span>
+      </button>
 
       {dropdownVisible && (
         <div className="dropdown">

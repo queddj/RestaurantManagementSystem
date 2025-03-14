@@ -59,6 +59,7 @@
 
 .menu-item:hover {
   transform: scale(1.2);
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
 }
 
 .menu-row {
@@ -96,10 +97,11 @@
 }
 
 
-.subcategory-image:hover, .category-image:hover {
-  transform: scale(1.5); 
+.category-image:hover, 
+.subcategory-image:hover {
+  transform: scale(1.2);
+  box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.2);
 }
-
 
 .subcategory-image, .category-image {
   transition: transform 0.5s ease-in-out;
@@ -144,6 +146,7 @@
   margin-top: 0px;
   flex-grow: 1;
 }
+
 
 .menu-item-calories-allergens {
   font-size: 0.8rem;
@@ -377,3 +380,21 @@ button:hover {
   border-color: #ff7f50;
 }
 
+#backToTop {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  display: none;  /* Initially hidden */
+  opacity: 0.7;
+  background-color: #333;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+#backToTop:hover {
+  opacity: 1;
+}
