@@ -14,12 +14,12 @@ import Login from "./components/authentication/authentication";
 import WaiterDashboard from "./components/dashboard/WaiterDashboard";
 import KitchenDashboard from "./components/dashboard/KitchenStaffDashboard";
 import CustomerDashboard from "./components/dashboard/CustomerDashboard";
-import OwnerDashboard from "./components/dashboard/OwnerDashboard";
+import ManagerDashboard from "./components/dashboard/ManagerDashboard";
 import Register from "./components/authentication/Register";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userRole, setUserRole] = useState(""); // "WAITER", "KITCHEN_STAFF", "CUSTOMER", or "OWNER"
+  const [userRole, setUserRole] = useState(""); // "WAITER", "KITCHEN_STAFF", "CUSTOMER", or "Manager"
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -76,8 +76,8 @@ function App() {
           {userRole === "CUSTOMER" && (
             <Route path="/dashboard" element={<CustomerDashboard />} />
           )}
-          {isLoggedIn && userRole === "OWNER" && (
-            <Route path="/dashboard" element={<OwnerDashboard />} />
+          {isLoggedIn && userRole === "MANAGER" && (
+            <Route path="/dashboard" element={<ManagerDashboard />} />
           )}
 
           {/* If not logged in, redirect /dashboard to /login */}
@@ -128,7 +128,7 @@ function Navbar({ isLoggedIn, handleLogout, userRole }) {
           {/* For staff roles, show Dashboard and Logout */}
           {(userRole === "WAITER" ||
             userRole === "KITCHEN_STAFF" ||
-            userRole === "OWNER") && (
+            userRole === "MANAGER") && (
             <StyledLink to="/dashboard">Dashboard</StyledLink>
           )}
           <button

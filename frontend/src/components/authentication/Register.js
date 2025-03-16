@@ -77,7 +77,7 @@ const Register = ({ onClose }) => {
               <option value="CUSTOMER">Customer</option>
               <option value="WAITER">Waiter</option>
               <option value="KITCHEN_STAFF">Kitchen staff</option>
-              <option value="OWNER">Owner</option>
+              <option value="MANAGER">Manager</option>
             </select>
           </div>
           <button type="submit">Register new worker</button>

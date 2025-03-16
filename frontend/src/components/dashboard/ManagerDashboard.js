@@ -1,7 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 
-const OwnerDashboard = () => {
+const ManagerDashboard = () => {
   const navigate = useNavigate();
 
   const handleRegisterClick = () => {
@@ -10,11 +10,11 @@ const OwnerDashboard = () => {
 
   return (
     <div>
-      <h1>Owner Dashboard</h1>
+      <h1>Manager Dashboard</h1>
       <h2>Management Options</h2>
       <div style={{ marginBottom: "1rem" }}>
         <p>Register a new user for the system</p>
-        <button 
+        <button
           onClick={handleRegisterClick}
           style={{
             marginTop: "10px",
@@ -36,4 +36,4 @@ const OwnerDashboard = () => {
   );
 };
 
-export default OwnerDashboard;
+export default ManagerDashboard;
