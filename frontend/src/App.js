@@ -73,8 +73,8 @@ function App() {
           {isLoggedIn && userRole === "KITCHEN_STAFF" && (
             <Route path="/dashboard" element={<KitchenDashboard />} />
           )}
-          {isLoggedIn && userRole === "CUSTOMER" && (
-            <Route path="/customer-dashboard" element={<CustomerDashboard />} />
+          {userRole === "CUSTOMER" && (
+            <Route path="/dashboard" element={<CustomerDashboard />} />
           )}
           {isLoggedIn && userRole === "OWNER" && (
             <Route path="/dashboard" element={<OwnerDashboard />} />
@@ -111,9 +111,18 @@ function Navbar({ isLoggedIn, handleLogout, userRole }) {
       <StyledLink to="/">Menu</StyledLink>
       <StyledLink to="/basket">Basket</StyledLink>
 
-      {/* If user is logged in as CUSTOMER (default), show Login link */}
+      {/* If user is logged in as CUSTOMER (default), show Login link and also customer dashboard*/}
       {userRole === "CUSTOMER" ? (
-        <StyledLink to="/login">Login</StyledLink>
+        <>
+          {localStorage.getItem("userId") != null ? (
+            <>
+              <StyledLink to="/dashboard">Dashboard</StyledLink>
+              <StyledLink to="/login">Login</StyledLink>
+            </>
+          ) : (
+            <StyledLink to="/dashboard">Dashboard</StyledLink>
+          )}
+        </>
       ) : (
         <>
           {/* For staff roles, show Dashboard and Logout */}
@@ -175,43 +184,40 @@ function LoginWithBypass({ handleLogin }) {
 
   const handleCustomerLogin = async () => {
     try {
-        const response = await fetch("http://localhost:8080/api/users", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                name: `Guest_${Math.floor(Math.random() * 1000000)}`
-            }),
-        });
+      const response = await fetch("http://localhost:8080/api/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: `Guest_${Math.floor(Math.random() * 1000000)}`,
+        }),
+      });
 
-        if (!response.ok) {
-            throw new Error("Failed to create customer");
-        }
+      if (!response.ok) {
+        throw new Error("Failed to create customer");
+      }
 
-        const responseData = await response.json();
-        console.log("User created successfully:", responseData);
+      const responseData = await response.json();
+      console.log("User created successfully:", responseData);
 
-        // Store user details in local storage
-        localStorage.setItem("userId", responseData.id);
-        localStorage.setItem("role", "CUSTOMER");
-        localStorage.setItem("flag", "ACTIVE");
+      // Store user details in local storage
+      localStorage.setItem("userId", responseData.id);
+      localStorage.setItem("role", "CUSTOMER");
+      localStorage.setItem("flag", "ACTIVE");
 
-        handleLogin("CUSTOMER");
-        navigate("/customer-dashboard");
+      handleLogin("CUSTOMER");
+      navigate("/dashboard");
     } catch (error) {
-        console.error("Error creating customer:", error);
-        alert("Failed to register as a customer.");
+      console.error("Error creating customer:", error);
+      alert("Failed to register as a customer.");
     }
-};
+  };
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
       <Login handleLogin={handleLogin} />
-      <button onClick={handleCustomerLogin}>
-        I am a Customer
-      </button>
+      <button onClick={handleCustomerLogin}>I am a new customer</button>
     </div>
   );
 }
-
 
 // Fallback component for unmatched routes
 const NotFound = () => (
