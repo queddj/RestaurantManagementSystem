@@ -57,7 +57,6 @@ const WaiterDashboard = () => {
   };
 
   const fetchOrderItems = async (orderId) => {
-    // Only toggle expansion if there is already non-empty cached data
     if (orderItems.hasOwnProperty(orderId) && orderItems[orderId].length > 0) {
       setExpandedOrder(expandedOrder === orderId ? null : orderId);
       return;
@@ -107,8 +106,23 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Cancel a single order (updates its status to CANCELLED).
+  const handleCancelOrder = async (orderId) => {
+    try {
+      const response = await fetch(`http://localhost:8080/api/orders/cancel/${orderId}`, {
+        method: "PUT",
+      });
+      if (response.ok) {
+        fetchOrders();
+      } else {
+        console.error("Failed to cancel order", response);
+      }
+    } catch (error) {
+      console.error("Error cancelling order:", error);
+    }
+  };
 
-  // For completed orders, clear the order entirely
+  // Clear a single order from the system.
   const handleClearOrder = async (orderId) => {
     try {
       const response = await fetch(`http://localhost:8080/api/orders/${orderId}`, {
@@ -121,6 +135,34 @@ const WaiterDashboard = () => {
       }
     } catch (error) {
       console.error("Error clearing order:", error);
+    }
+  };
+
+  // Cancel all orders (set status to CANCELLED) regardless of current status.
+  const handleCancelAllOrders = async () => {
+    const confirmCancelAll = window.confirm("Are you sure you want to cancel all orders?");
+    if (confirmCancelAll) {
+      for (const order of orders) {
+        if (order.status !== "CANCELLED") {
+          await fetch(`http://localhost:8080/api/orders/cancel/${order.orderId}`, {
+            method: "PUT",
+          });
+        }
+      }
+      fetchOrders();
+    }
+  };
+
+  // Clear all orders that are in a final state (CANCELLED or COMPLETED).
+  const handleClearAllOrders = async () => {
+    const confirmClearAll = window.confirm("Are you sure you want to clear all orders?");
+    if (confirmClearAll) {
+      for (const order of orders) {
+        if (order.status === "CANCELLED" || order.status === "COMPLETED") {
+          await fetch(`http://localhost:8080/api/orders/${order.orderId}`, { method: "DELETE" });
+        }
+      }
+      fetchOrders();
     }
   };
 
@@ -139,7 +181,6 @@ const WaiterDashboard = () => {
           method: "DELETE",
         });
         if (response.ok) {
-          // Remove the cached items for this order and re-fetch them:
           setOrderItems((prev) => {
             const updated = { ...prev };
             delete updated[orderId];
@@ -155,13 +196,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Clear a waiter request (mark as done, set flag to ACTIVE)
   const clearRequest = async (id) => {
     try {
       await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
         method: "PUT",
       });
-      fetchActiveRequests();  // Re-fetch active requests after clearing one
+      fetchActiveRequests();
     } catch (error) {
       console.error("Error clearing request:", error);
     }
@@ -189,7 +229,6 @@ const WaiterDashboard = () => {
       { time: orderTime.orderInProgressTime, type: "in-progress" },
       { time: orderTime.orderDeliveredTime, type: "delivered" },
     ];
-
     let lastEvent = events[0];
     for (const event of events) {
       if (event.time && new Date(event.time) > new Date(lastEvent.time)) {
@@ -211,17 +250,48 @@ const WaiterDashboard = () => {
   return (
     <div>
       <h1>Waiter Dashboard</h1>
-      
+
+      <div style={{ marginBottom: "20px" }}>
+        {/* New Cancel All Orders and Clear All Orders Buttons */}
+        <button
+          onClick={handleCancelAllOrders}
+          style={{
+            backgroundColor: "red",
+            color: "white",
+            padding: "8px 16px",
+            border: "none",
+            borderRadius: "5px",
+            cursor: "pointer",
+            marginRight: "10px",
+          }}
+        >
+          Cancel All Orders
+        </button>
+        <button
+          onClick={handleClearAllOrders}
+          style={{
+            backgroundColor: "green",
+            color: "white",
+            padding: "8px 16px",
+            border: "none",
+            borderRadius: "5px",
+            cursor: "pointer",
+          }}
+        >
+          Clear All Orders
+        </button>
+      </div>
+
       <h2>Orders</h2>
       {orders.length > 0 ? (
         orders.map((order) => {
           const orderTime = orderTimes[order.orderId];
           const isExpanded = expandedOrder === order.orderId;
-          
-          // For waiters: if order is COMPLETED, show "Clear Order" button.
-          // Otherwise, show "Cancel Order" button if order is not COMPLETED.
+
+          // If the order status is CANCELLED or COMPLETED, show "Clear Order" button;
+          // Otherwise, show "Cancel Order" button.
           const cancelOrClearButton =
-            order.status === "COMPLETED" ? (
+            order.status === "CANCELLED" || order.status === "COMPLETED" ? (
               <button
                 onClick={() => handleClearOrder(order.orderId)}
                 style={{
@@ -231,7 +301,7 @@ const WaiterDashboard = () => {
                   border: "none",
                   borderRadius: "5px",
                   cursor: "pointer",
-                  marginLeft: "10px"
+                  marginLeft: "10px",
                 }}
               >
                 Clear Order
@@ -246,7 +316,7 @@ const WaiterDashboard = () => {
                   border: "none",
                   borderRadius: "5px",
                   cursor: "pointer",
-                  marginLeft: "10px"
+                  marginLeft: "10px",
                 }}
               >
                 Cancel Order
@@ -326,8 +396,7 @@ const WaiterDashboard = () => {
                         <span style={{ marginRight: "10px" }}>
                           {item.quantity}x {item.menuItem?.name || "Unknown item"}
                         </span>
-                        {/* Only show Delete button if order is not COMPLETED */}
-                        {order.status !== "COMPLETED" && (
+                        {order.status !== "COMPLETED" && order.status !== "CANCELLED" && (
                           <button
                             onClick={() => handleDeleteOrderItem(order.orderId, item.id)}
                             style={{
