@@ -19,7 +19,7 @@ import Register from "./components/authentication/Register";
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [userRole, setUserRole] = useState(""); // "WAITER", "KITCHEN_STAFF", "CUSTOMER", or "Manager"
+  const [userRole, setUserRole] = useState(""); // "WAITER", "KITCHEN_STAFF", "CUSTOMER", or "MANAGER"
 
   useEffect(() => {
     const storedRole = localStorage.getItem("role");
@@ -44,9 +44,6 @@ function App() {
     setUserRole("CUSTOMER"); // Default to CUSTOMER view on logout
     localStorage.setItem("role", "CUSTOMER");
     window.location.reload();
-    // Refresh webpage when user logs out
-    // prevents customers from being able to see edit and mark unavailable buttons
-    // when a staff member logs out
   };
 
   return (
@@ -60,10 +57,7 @@ function App() {
         <Routes>
           <Route path="/" element={<Menu />} />
           <Route path="/basket" element={<Basket />} />
-          <Route
-            path="/login"
-            element={<LoginWithBypass handleLogin={handleLogin} />}
-          />
+          <Route path="/login" element={<LoginWithBypass handleLogin={handleLogin} />} />
           <Route path="/register" element={<Register />} />
 
           {/* Conditional dashboard routes */}
@@ -81,12 +75,7 @@ function App() {
           )}
 
           {/* If not logged in, redirect /dashboard to /login */}
-          {!isLoggedIn && (
-            <Route
-              path="/dashboard"
-              element={<Navigate to="/login" replace />}
-            />
-          )}
+          {!isLoggedIn && <Route path="/dashboard" element={<Navigate to="/login" replace />} />}
 
           {/* Fallback route for unmatched paths */}
           <Route path="*" element={<NotFound />} />
@@ -111,17 +100,11 @@ function Navbar({ isLoggedIn, handleLogout, userRole }) {
       <StyledLink to="/">Menu</StyledLink>
       <StyledLink to="/basket">Basket</StyledLink>
 
-      {/* If user is logged in as CUSTOMER (default), show Login link and also customer dashboard*/}
+      {/* For CUSTOMER role, show Login button */}
       {userRole === "CUSTOMER" ? (
         <>
-          {localStorage.getItem("userId") != null ? (
-            <>
-              <StyledLink to="/dashboard">Dashboard</StyledLink>
-              <StyledLink to="/login">Login</StyledLink>
-            </>
-          ) : (
-            <StyledLink to="/dashboard">Dashboard</StyledLink>
-          )}
+          <StyledLink to="/dashboard">Dashboard</StyledLink>
+          <StyledLink to="/login">Login</StyledLink>
         </>
       ) : (
         <>
@@ -182,39 +165,37 @@ const StyledLink = ({ to, children }) => {
 function LoginWithBypass({ handleLogin }) {
   const navigate = useNavigate();
 
-  const handleCustomerLogin = async () => {
-    try {
-      const response = await fetch("http://localhost:8080/api/users", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: `Guest_${Math.floor(Math.random() * 1000000)}`,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to create customer");
-      }
-
-      const responseData = await response.json();
-      console.log("User created successfully:", responseData);
-
-      // Store user details in local storage
-      localStorage.setItem("userId", responseData.id);
-      localStorage.setItem("role", "CUSTOMER");
-      localStorage.setItem("flag", "ACTIVE");
-
-      handleLogin("CUSTOMER");
-      navigate("/dashboard");
-    } catch (error) {
-      console.error("Error creating customer:", error);
-      alert("Failed to register as a customer.");
-    }
+  const handleLoginSuccess = (role) => {
+    handleLogin(role);
+    navigate("/");
   };
+
+  const handleBypassLogin = () => {
+    // For testing, default role can be set here (e.g., "CUSTOMER")
+    handleLogin("CUSTOMER");
+    navigate("/");
+  };
+
   return (
     <div style={{ textAlign: "center", marginTop: "50px" }}>
-      <Login handleLogin={handleLogin} />
-      <button onClick={handleCustomerLogin}>I am a new customer</button>
+      <Login handleLogin={handleLoginSuccess} />
+      <button
+        onClick={handleBypassLogin}
+        style={{
+          marginTop: "10px",
+          padding: "10px 20px",
+          backgroundColor: "#3498db",
+          color: "white",
+          border: "none",
+          cursor: "pointer",
+          borderRadius: "5px",
+          transition: "background-color 0.3s ease",
+        }}
+        onMouseEnter={(e) => (e.target.style.backgroundColor = "#2980b9")}
+        onMouseLeave={(e) => (e.target.style.backgroundColor = "#3498db")}
+      >
+        Bypass Login
+      </button>
     </div>
   );
 }
