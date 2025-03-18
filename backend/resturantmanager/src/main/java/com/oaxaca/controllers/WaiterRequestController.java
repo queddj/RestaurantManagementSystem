@@ -3,32 +3,36 @@ package com.oaxaca.controllers;
 import com.oaxaca.models.WaiterRequest;
 import com.oaxaca.services.WaiterRequestService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/waiter-requests")
-@CrossOrigin(origins = "http://localhost:3000") // Allow frontend access
+@CrossOrigin(origins = "http://localhost:3000")
 public class WaiterRequestController {
+
     @Autowired
     private WaiterRequestService waiterRequestService;
 
-    // Allow any user to request a waiter
-    @PostMapping("/call")
-    public WaiterRequest callWaiter(@RequestBody WaiterRequest request) {
-        return waiterRequestService.createWaiterRequest(request.getUserId(), request.getUsername());
+    // Create a new waiter request (e.g., when a waiter clicks "Request Help")
+    @PostMapping
+    public ResponseEntity<WaiterRequest> createWaiterRequest(@RequestBody WaiterRequest request) {
+        WaiterRequest createdRequest = waiterRequestService.createWaiterRequest(request);
+        return ResponseEntity.ok(createdRequest);
     }
 
-    // Fetch all active waiter requests
+    // Get all active waiter requests for display on dashboards
     @GetMapping("/active")
-    public List<WaiterRequest> getActiveRequests() {
-        return waiterRequestService.getActiveRequests();
+    public ResponseEntity<List<WaiterRequest>> getActiveRequests() {
+        List<WaiterRequest> activeRequests = waiterRequestService.getActiveRequests();
+        return ResponseEntity.ok(activeRequests);
     }
 
-    // Clear a request after being handled
-    @DeleteMapping("/clear/{id}")
-    public void clearRequest(@PathVariable Long id) {
-        waiterRequestService.clearRequest(id);
+    // Cancel (clear) a waiter request – for example, when the requester cancels their help request
+    @PutMapping("/clear/{id}")
+    public ResponseEntity<WaiterRequest> clearWaiterRequest(@PathVariable Long id) {
+        WaiterRequest clearedRequest = waiterRequestService.cancelWaiterRequest(id);
+        return ResponseEntity.ok(clearedRequest);
     }
 }

@@ -1,63 +1,64 @@
 package com.oaxaca.models;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import jakarta.persistence.*;
+import org.hibernate.annotations.CreationTimestamp;
+import java.time.LocalDateTime;
 
 @Entity
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@Table(name = "waiter_requests")
 public class WaiterRequest {
-  public Long getId() {
-    return id;
-  }
 
-  public void setId(Long id) {
-    this.id = id;
-  }
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
 
-  public Long getUserId() {
-    return userId;
-  }
+    @Column(nullable = false)
+    private Long orderId;
 
-  public void setUserId(Long userId) {
-    this.userId = userId;
-  }
+    @Column(nullable = false)
+    private String waiterUsername;
 
-  public String getUsername() {
-    return username;
-  }
+    @Column(nullable = false)
+    private Boolean active = true;
 
-  public void setUsername(String username) {
-    this.username = username;
-  }
+    @Column(nullable = false, updatable = false)
+    @CreationTimestamp
+    private LocalDateTime requestTime;
 
-  public boolean isFlag() {
-    return flag;
-  }
+    // Getters and Setters
+    public Long getId() {
+        return id;
+    }
 
-  public void setFlag(boolean flag) {
-    this.flag = flag;
-  }
+    public Long getOrderId() {
+        return orderId;
+    }
 
-  @Id
-  @GeneratedValue(strategy = GenerationType.IDENTITY)
-  private Long id;
+    public void setOrderId(Long orderId) {
+        this.orderId = orderId;
+    }
 
-  @Column(nullable = false)
-  private Long userId; // Customer who requested the waiter
+    public String getWaiterUsername() {
+        return waiterUsername;
+    }
 
-  @Column(nullable = false)
-  private String username; // Customer's name
+    public void setWaiterUsername(String waiterUsername) {
+        this.waiterUsername = waiterUsername;
+    }
 
-  @Column(nullable = false)
-  private Boolean flag; // Indicates whether the waiter is needed
+    public Boolean getActive() {
+        return active;
+    }
+
+    public void setActive(Boolean active) {
+        this.active = active;
+    }
+
+    public LocalDateTime getRequestTime() {
+        return requestTime;
+    }
+
+    public void setRequestTime(LocalDateTime requestTime) {
+        this.requestTime = requestTime;
+    }
 }

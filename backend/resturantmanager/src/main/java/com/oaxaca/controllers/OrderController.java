@@ -11,6 +11,8 @@ import com.oaxaca.repositories.OrderRepository;
 import com.oaxaca.repositories.UserRepository;
 import com.oaxaca.services.OrderService;
 import com.oaxaca.services.OrderTimeService;
+import com.oaxaca.services.WaiterRequestService;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
@@ -41,6 +43,9 @@ public class OrderController {
     
     @Autowired
     private OrderTimeService orderTimeService;
+    
+    @Autowired
+    private WaiterRequestService waiterRequestService;
 
     // Create empty order
     @PostMapping
@@ -134,7 +139,11 @@ public class OrderController {
             order.setStatus(OrderStatus.COMPLETED);
             orderTimeService.updateOrderDeliveredTime(order);
             orderRepository.save(order);
-            return ResponseEntity.ok("Order marked as complete");
+            
+            // Clear any waiter requests associated with this order
+            waiterRequestService.deleteByOrderId(orderId);
+            
+            return ResponseEntity.ok("Order marked as complete and associated waiter requests cleared");
         } else {
             return ResponseEntity.badRequest().body("Order cannot be completed at this stage");
         }

@@ -25,9 +25,11 @@ function Login({ handleLogin }) {
       if (response.data.success) {
         const { role } = response.data;
 
+        // Store role and the username from the login form
         localStorage.setItem("role", role);
-        setRole(role);
+        localStorage.setItem("username", username);
 
+        setRole(role);
         handleLogin(role);
         navigate("/dashboard");
       } else {

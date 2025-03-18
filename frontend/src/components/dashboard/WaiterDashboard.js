@@ -7,6 +7,9 @@ const WaiterDashboard = () => {
   const [orderItems, setOrderItems] = useState({});
   const [expandedOrder, setExpandedOrder] = useState(null);
 
+  // Assume the current waiter's username is stored in localStorage (set during login)
+  const currentWaiterName = localStorage.getItem("username") || "Unknown";
+
   useEffect(() => {
     fetchOrders();
     fetchActiveRequests();
@@ -62,7 +65,6 @@ const WaiterDashboard = () => {
       return;
     }
     try {
-      console.log("Fetching order items for order", orderId);
       const response = await fetch(`http://localhost:8080/api/order-items/${orderId}`);
       if (response.ok) {
         const items = await response.json();
@@ -106,7 +108,6 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Cancel a single order (updates its status to CANCELLED).
   const handleCancelOrder = async (orderId) => {
     try {
       const response = await fetch(`http://localhost:8080/api/orders/cancel/${orderId}`, {
@@ -122,7 +123,6 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Clear a single order from the system.
   const handleClearOrder = async (orderId) => {
     try {
       const response = await fetch(`http://localhost:8080/api/orders/${orderId}`, {
@@ -138,7 +138,6 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Cancel all orders (set status to CANCELLED) regardless of current status.
   const handleCancelAllOrders = async () => {
     const confirmCancelAll = window.confirm("Are you sure you want to cancel all orders?");
     if (confirmCancelAll) {
@@ -153,7 +152,6 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Clear all orders that are in a final state (CANCELLED or COMPLETED).
   const handleClearAllOrders = async () => {
     const confirmClearAll = window.confirm("Are you sure you want to clear all orders?");
     if (confirmClearAll) {
@@ -193,6 +191,47 @@ const WaiterDashboard = () => {
       } catch (error) {
         console.error("Error deleting order item:", error);
       }
+    }
+  };
+
+  const handleRequestHelp = async (orderId) => {
+    // Retrieve the current waiter's username from localStorage.
+    const currentWaiterName = localStorage.getItem("username") || "Unknown";
+
+    // Check if a valid username exists; if not, show an error.
+    if (currentWaiterName === "Unknown") {
+      alert("You must be logged in as a staff member to request help.");
+      return;
+    }
+
+    try {
+      const response = await fetch("http://localhost:8080/api/waiter-requests", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: orderId,
+          waiterUsername: currentWaiterName,
+        }),
+      });
+      if (response.ok) {
+        fetchActiveRequests();
+      } else {
+        console.error("Failed to request help", response);
+      }
+    } catch (error) {
+      console.error("Error requesting help:", error);
+    }
+  };
+
+  // Cancel an existing help request for a specific order.
+  const handleCancelHelpRequest = async (requestId) => {
+    try {
+      await fetch(`http://localhost:8080/api/waiter-requests/clear/${requestId}`, {
+        method: "PUT",
+      });
+      fetchActiveRequests();
+    } catch (error) {
+      console.error("Error canceling help request:", error);
     }
   };
 
@@ -252,7 +291,6 @@ const WaiterDashboard = () => {
       <h1>Waiter Dashboard</h1>
 
       <div style={{ marginBottom: "20px" }}>
-        {/* New Cancel All Orders and Clear All Orders Buttons */}
         <button
           onClick={handleCancelAllOrders}
           style={{
@@ -288,8 +326,6 @@ const WaiterDashboard = () => {
           const orderTime = orderTimes[order.orderId];
           const isExpanded = expandedOrder === order.orderId;
 
-          // If the order status is CANCELLED or COMPLETED, show "Clear Order" button;
-          // Otherwise, show "Cancel Order" button.
           const cancelOrClearButton =
             order.status === "CANCELLED" || order.status === "COMPLETED" ? (
               <button
@@ -360,6 +396,9 @@ const WaiterDashboard = () => {
             );
           }
 
+          // Determine if a help request exists for this order.
+          const helpRequest = activeRequests.find((req) => req.orderId === order.orderId);
+
           return (
             <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
               <p>
@@ -373,10 +412,40 @@ const WaiterDashboard = () => {
               <div>
                 {actionButton}
                 {cancelOrClearButton}
+                {helpRequest ? (
+                  <div style={{ display: "inline-block", marginLeft: "10px", color: "orange", fontWeight: "bold" }}>
+                    {helpRequest.waiterUsername === currentWaiterName ? (
+                      <>
+                        Help requested by you{" "}
+                        <button onClick={() => handleCancelHelpRequest(helpRequest.id)} style={{ padding: "4px 8px", marginLeft: "5px" }}>
+                          Cancel Help
+                        </button>
+                      </>
+                    ) : (
+                      <>Help requested by {helpRequest.waiterUsername}</>
+                    )}
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => handleRequestHelp(order.orderId)}
+                    style={{
+                      backgroundColor: "orange",
+                      color: "white",
+                      padding: "8px 16px",
+                      border: "none",
+                      borderRadius: "5px",
+                      cursor: "pointer",
+                      marginLeft: "10px",
+                    }}
+                  >
+                    Request Help
+                  </button>
+                )}
               </div>
               <div style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#555" }}>
                 <p>
-                  <em>Order Placed:</em> {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
+                  <em>Order Placed:</em>{" "}
+                  {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
                 </p>
                 <p>
                   <em>Last Update:</em>{" "}
@@ -386,9 +455,9 @@ const WaiterDashboard = () => {
                 </p>
               </div>
               <button onClick={() => fetchOrderItems(order.orderId)} style={{ marginTop: "10px" }}>
-                {isExpanded ? "Hide Items" : "View Items"}
+                {expandedOrder === order.orderId ? "Hide Items" : "View Items"}
               </button>
-              {isExpanded && (
+              {expandedOrder === order.orderId && (
                 <ul style={{ marginTop: "10px", paddingLeft: "20px" }}>
                   {orderItems[order.orderId]?.length > 0 ? (
                     orderItems[order.orderId].map((item, index) => (
@@ -425,19 +494,23 @@ const WaiterDashboard = () => {
         <p>No orders available.</p>
       )}
 
-      <h2>Active Waiter Requests</h2>
-      {activeRequests.length > 0 ? (
-        <ul>
-          {activeRequests.map((request) => (
-            <li key={request.id}>
-              {request.name} (User ID: {request.id}) needs a waiter!
-              <button onClick={() => clearRequest(request.id)}>Mark as Done</button>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>No active requests.</p>
-      )}
+	  <h2>Active Waiter Requests</h2>
+	  {activeRequests.filter(req => req.waiterUsername !== currentWaiterName).length > 0 ? (
+	    <ul>
+	      {activeRequests
+	        .filter(req => req.waiterUsername !== currentWaiterName)
+	        .map((request) => (
+	          <li key={request.id}>
+	            {request.waiterUsername} (Order #{request.orderId}) needs help!
+	            <button onClick={() => clearRequest(request.id)}>
+	              Mark as Done
+	            </button>
+	          </li>
+	        ))}
+	    </ul>
+	  ) : (
+	    <p>No active requests.</p>
+	  )}
     </div>
   );
 };

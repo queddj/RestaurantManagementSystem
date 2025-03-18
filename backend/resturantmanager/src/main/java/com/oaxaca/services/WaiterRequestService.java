@@ -4,27 +4,34 @@ import com.oaxaca.models.WaiterRequest;
 import com.oaxaca.repositories.WaiterRequestRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-
 import java.util.List;
 
 @Service
 public class WaiterRequestService {
+
     @Autowired
     private WaiterRequestRepository waiterRequestRepository;
 
-    // Create a request for any logged-in user
-    public WaiterRequest createWaiterRequest(Long userId, String username) {
-        WaiterRequest request = new WaiterRequest(null, userId, username, true);
+    // Create a new waiter request
+    public WaiterRequest createWaiterRequest(WaiterRequest request) {
         return waiterRequestRepository.save(request);
     }
 
-    // Fetch all active requests
+    // Retrieve all active waiter requests
     public List<WaiterRequest> getActiveRequests() {
-        return waiterRequestRepository.findByFlagTrue();
+        return waiterRequestRepository.findByActiveTrue();
     }
 
-    // Clear a waiter request
-    public void clearRequest(Long id) {
-        waiterRequestRepository.deleteById(id);
+    // Cancel (clear) a waiter request by marking it inactive
+    public WaiterRequest cancelWaiterRequest(Long requestId) {
+        WaiterRequest request = waiterRequestRepository.findById(requestId)
+                .orElseThrow(() -> new RuntimeException("Waiter request not found"));
+        request.setActive(false);
+        return waiterRequestRepository.save(request);
+    }
+    
+    // Delete all waiter requests for a specific order
+    public void deleteByOrderId(Long orderId) {
+        waiterRequestRepository.deleteByOrderId(orderId);
     }
 }
