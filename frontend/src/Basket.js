@@ -2,7 +2,7 @@ import React, { useContext } from "react";
 import { BasketContext } from "./BasketContext";
 
 const Basket = () => {
-  const { basket, confirmOrder, removeFromBasket } = useContext(BasketContext);
+  const { basket, confirmOrder, removeFromBasket, clearBasket } = useContext(BasketContext);
 
   return (
     <div style={{ maxWidth: "900px", margin: "auto", padding: "20px", textAlign: "center" }}>
@@ -10,9 +10,16 @@ const Basket = () => {
 
       {/* Confirm Order Button */}
       <button
-        onClick={confirmOrder}
+        onClick={async () => {
+          const confirmed = await confirmOrder();
+          if (confirmed) {
+            alert("Order confirmed!");
+          } else {
+            alert("There was an issue confirming your order.");
+          }
+        }}
         style={{
-          marginBottom: "20px",
+          marginBottom: "10px",
           padding: "12px 20px",
           backgroundColor: "orange",
           color: "white",
@@ -22,6 +29,23 @@ const Basket = () => {
         }}
       >
         Confirm Order
+      </button>
+
+      {/* Optional Clear Basket Button */}
+      <button
+        onClick={() => clearBasket()}
+        style={{
+          marginBottom: "20px",
+          marginLeft: "10px",
+          padding: "12px 20px",
+          backgroundColor: "gray",
+          color: "white",
+          border: "none",
+          borderRadius: "5px",
+          cursor: "pointer"
+        }}
+      >
+        Clear Basket
       </button>
 
       {/* Basket Items */}
