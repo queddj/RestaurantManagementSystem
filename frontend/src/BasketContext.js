@@ -44,7 +44,7 @@ export const BasketProvider = ({ children }) => {
   // Remove item from basket
   const removeFromBasket = async (id) => {
     try {
-      // Backend call to remove item (optional - you can remove if not using backend here)
+      // Backend call to remove item (could remove not using backend here)
       const response = await fetch(`http://localhost:8080/api/basket/remove/${id}`, {
         method: "DELETE"
       });
