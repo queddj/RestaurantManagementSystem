@@ -1,11 +1,24 @@
-import React, { createContext, useState } from "react";
+import React, { createContext, useState, useEffect } from "react";
 
 export const BasketContext = createContext();
 
 export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
 
-  // Add item to basket (no backend interaction yet)
+  // Load basket from localStorage when the app mounts
+  useEffect(() => {
+    const storedBasket = localStorage.getItem("basket");
+    if (storedBasket) {
+      setBasket(JSON.parse(storedBasket));
+    }
+  }, []);
+
+  // Save basket to localStorage whenever it changes
+  useEffect(() => {
+    localStorage.setItem("basket", JSON.stringify(basket));
+  }, [basket]);
+
+  // Add item to basket
   const addToBasket = (menuItem) => {
     setBasket((prevBasket) => {
       const existingItem = prevBasket.find((item) => item.id === menuItem.id);
@@ -13,22 +26,25 @@ export const BasketProvider = ({ children }) => {
         ? parseFloat(menuItem.price.toString().replace(/[^0-9.]/g, ""))
         : 0;
 
+      let updatedBasket;
       if (existingItem) {
-        return prevBasket.map((item) =>
+        updatedBasket = prevBasket.map((item) =>
           item.id === menuItem.id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
+      } else {
+        updatedBasket = [...prevBasket, { ...menuItem, quantity: 1, price: rawPrice }];
       }
 
-      return [...prevBasket, { ...menuItem, quantity: 1, price: rawPrice }];
+      return updatedBasket;
     });
   };
 
-  // Remove item from basket (frontend + backend)
+  // Remove item from basket
   const removeFromBasket = async (id) => {
     try {
-      // Backend call to remove item
+      // Backend call to remove item (optional - you can remove if not using backend here)
       const response = await fetch(`http://localhost:8080/api/basket/remove/${id}`, {
         method: "DELETE"
       });
@@ -40,18 +56,16 @@ export const BasketProvider = ({ children }) => {
 
       // Update local basket state
       setBasket((prevBasket) => prevBasket.filter((item) => item.id !== id));
-
     } catch (error) {
       console.error("Error removing item:", error);
     }
   };
 
-  // Confirm order (create order + add items + confirm)
+  // Confirm order (create order + add items + clear basket)
   const confirmOrder = async () => {
     try {
-      // Create order
       const orderResponse = await fetch("http://localhost:8080/api/orders", {
-        method: "POST",
+        method: "POST"
       });
 
       if (!orderResponse.ok) throw new Error("Failed to create order");
@@ -63,19 +77,17 @@ export const BasketProvider = ({ children }) => {
         throw new Error("Invalid order ID received");
       }
 
-      // Ensure order items have correct structure
       const orderItems = basket.map((item) => ({
         menuId: Number(item.id),
-        quantity: Number(item.quantity) || 1,
+        quantity: Number(item.quantity) || 1
       }));
 
       console.log("Order Items Payload:", orderItems);
 
-      // Add items to the order
       const itemsResponse = await fetch(`http://localhost:8080/api/orders/${orderId}/items`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(orderItems),
+        body: JSON.stringify(orderItems)
       });
 
       if (!itemsResponse.ok) {
@@ -83,14 +95,21 @@ export const BasketProvider = ({ children }) => {
         throw new Error("Failed to add items to order");
       }
 
-      // Clear basket on success
+      // Clear basket on success (local state + localStorage)
       setBasket([]);
-      return true;
+      localStorage.removeItem("basket");
 
+      return true;
     } catch (error) {
       console.error("Confirmation error:", error);
       return false;
     }
+  };
+
+  // Optional clearBasket function if you want to manually clear
+  const clearBasket = () => {
+    setBasket([]);
+    localStorage.removeItem("basket");
   };
 
   return (
@@ -99,8 +118,8 @@ export const BasketProvider = ({ children }) => {
         basket,
         addToBasket,
         removeFromBasket,
-        clearBasket: () => setBasket([]),
-        confirmOrder,
+        clearBasket,
+        confirmOrder
       }}
     >
       {children}
