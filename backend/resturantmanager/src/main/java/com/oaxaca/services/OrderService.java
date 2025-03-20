@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class OrderService {
@@ -42,5 +43,10 @@ public class OrderService {
             .orElseThrow(() -> new RuntimeException("Order not found"));
         order.setStatus(OrderStatus.CONFIRMED);
         orderRepository.save(order);
+    }
+
+    // Gets the order for a specific user
+    public List<Order> getOrdersByUserId(Long userId) {
+        return orderRepository.findByUserUserId(userId);
     }
 }
