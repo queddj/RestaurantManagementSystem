@@ -3,9 +3,13 @@ import React, { useState, useEffect } from "react";
 const CustomerDashboard = () => {
   const [callingWaiter, setCallingWaiter] = useState(false);
   const [userId, setUserId] = useState(null);
+  const [orderId, setOrderId] = useState(null);
+  const [orderStatus, setOrderStatus] = useState("");
+  const [orderTimes, setOrderTimes] = useState({});
 
   useEffect(() => {
     setUserId(localStorage.getItem("userId")); // Retrieve userId
+    setOrderId(localStorage.getItem("orderId")); // Retrieve orderId
   }, []);
 
   const callWaiter = async () => {
@@ -37,6 +41,42 @@ const CustomerDashboard = () => {
     }
   };
 
+  const trackOrder = async () => {
+    if (!orderId) {
+      alert("No order found. Please place an order first.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`http://localhost:8080/api/orders/track/${orderId}`);
+      if (!response.ok) throw new Error("Failed to fetch order status.");
+
+      const data = await response.json();
+      console.log("Fetched Order Data: ", data);
+
+      if (data.length === 0) {
+        alert("No orders found for this user.");
+        return;
+      }
+
+      const order = data[0];
+      setOrderStatus(`Order ${order.orderId} is currently ${order.status}.`);
+
+
+    } catch (error) {
+      console.error("Error tracking order:", error);
+      alert("Error fetching order status.");
+    }
+  };
+
+  useEffect(() => {
+    if (orderId) {
+      fetchOrderStatus(); 
+      const interval = setInterval(fetchOrderStatus, 10000); // Updates every 10 seconds
+      return () => clearInterval(interval); 
+    }
+  }, [orderId]);
+
   const handlePayBillClick = () => {
     alert("Pay Bill button clicked! (Currently doesn't perform any action.)");
   };
@@ -53,6 +93,12 @@ const CustomerDashboard = () => {
       <button onClick={handlePayBillClick}>
         Pay Bill
       </button>
+
+      <h2>Your Orders</h2>
+      {orderStatus && <p><strong>Order Status:</strong> {orderStatus}</p>}
+
+      <button onClick={trackOrder}>Track My Order</button>
+
     </div>
   );
 };
