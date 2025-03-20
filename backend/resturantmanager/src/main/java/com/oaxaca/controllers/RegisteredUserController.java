@@ -7,6 +7,7 @@ import com.oaxaca.repositories.RegisteredUserRepository;
 import com.oaxaca.utils.PasswordUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -93,5 +94,11 @@ public class RegisteredUserController {
         }
 
         return response;
+    }
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<?> deleteWorker(@PathVariable Long id) {
+        userService.deleteUser(id);
+        return ResponseEntity.ok().body("{\"message\": \"Item removed successfully\"}");
     }
 }

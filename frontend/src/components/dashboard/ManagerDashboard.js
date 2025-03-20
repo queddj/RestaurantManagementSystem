@@ -31,6 +31,31 @@ const ManagerDashboard = () => {
     navigate("/register");
   };
 
+  const handleDelete = async (workerId) => {
+    try {
+      const response = await fetch(
+        `http://localhost:8080/api/auth/delete/${workerId}`,
+        {
+          method: "DELETE",
+        }
+      );
+
+      if (response.ok) {
+        const updatedWorkers = workers.filter(
+          (worker) => worker.id !== workerId
+        );
+        setWorkers(updatedWorkers);
+        //Remove deleted worker from session storage
+
+        sessionStorage.setItem("workers", JSON.stringify(updatedWorkers));
+      } else {
+        console.error("Failed to delete worker");
+      }
+    } catch (error) {
+      console.error("Error deleting worker: ", error);
+    }
+  };
+
   const managers = workers.filter((worker) => worker.role === "MANAGER");
   const kitchenStaff = workers.filter(
     (worker) => worker.role === "KITCHEN_STAFF"
@@ -46,6 +71,7 @@ const ManagerDashboard = () => {
             <th>ID</th>
             <th>Name</th>
             <th>Role</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -70,6 +96,14 @@ const ManagerDashboard = () => {
                 <td>
                   {worker.role[0] +
                     worker.role.substring(1).toLowerCase().replace("_", " ")}
+                </td>
+                <td>
+                  <button
+                    className="delete-button"
+                    onClick={() => handleDelete(worker.id)}
+                  >
+                    Delete
+                  </button>
                 </td>
               </tr>
             ))

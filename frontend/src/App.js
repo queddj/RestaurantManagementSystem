@@ -43,6 +43,7 @@ function App() {
     setIsLoggedIn(false);
     setUserRole("CUSTOMER"); // Default to CUSTOMER view on logout
     localStorage.setItem("role", "CUSTOMER");
+    sessionStorage.clear();
     window.location.reload();
     // Refresh webpage when user logs out
     // prevents customers from being able to see edit and mark unavailable buttons
