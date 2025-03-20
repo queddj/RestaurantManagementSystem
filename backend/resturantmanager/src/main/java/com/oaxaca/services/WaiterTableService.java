@@ -26,9 +26,31 @@ public class WaiterTableService {
         Optional<WaiterTable> waiterOpt = waiterTableRepository.findById(waiterId);
         if (waiterOpt.isPresent()) {
             WaiterTable waiter = waiterOpt.get();
+            List<WaiterTable> tablesToRemove = waiterTableRepository.findAllById(tableIds);
+            if (tablesToRemove.size() != tableIds.size()) {
+                throw new IllegalArgumentException("One or more tables were not found");
+            }
+            waiter.setTables(null);
             return waiterTableRepository.save(waiter);
+            } else {
+                throw new IllegalArgumentException("Waiter not found with ID: " + waiterId);
         }
-        return null;
+    }
+
+    @SuppressWarnings("unlikely-arg-type")
+    public WaiterTable unassignTablesFromWaiter(Long waiterId, List<Long> tableIds) {
+        Optional<WaiterTable> waiterOpt = waiterTableRepository.findById(waiterId);
+        if (waiterOpt.isPresent()) {
+            WaiterTable waiter = waiterOpt.get();
+            List<WaiterTable> tablesToRemove = waiterTableRepository.findAllById(tableIds);
+            if (tablesToRemove.size() != tableIds.size()) {
+                throw new IllegalArgumentException("One or more tables were not found");
+            }
+            waiter.getTables().removeAll(tablesToRemove);
+            return waiterTableRepository.save(waiter);
+            } else {
+                throw new IllegalArgumentException("Waiter not found with ID: " + waiterId);
+        }
     }
 
     public WaiterTable saveOrUpdateWaiter(WaiterTable waiter) {
