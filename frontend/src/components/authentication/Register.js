@@ -32,6 +32,7 @@ const Register = ({ onClose }) => {
 
       if (response.data.success) {
         setMessage("User registered successfully");
+        sessionStorage.clear();
       } else {
         setMessage(response.data.message || "Registration failed.");
       }
