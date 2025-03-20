@@ -211,7 +211,14 @@ public class OrderController {
         }
     }
 
+    // Endpoint to retrieve all orders placed by a specific user
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<List<Order>> getOrdersByUser(@PathVariable Long userId) {
+        List<Order> orders = orderService.getOrdersByUserId(userId);
+        return ResponseEntity.ok(orders);
+    }
 
+    // Endpoint to track the status of a specific order
     @GetMapping("/track/{orderId}")
     public ResponseEntity<String> trackOrder(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)
@@ -252,5 +259,23 @@ public class OrderController {
         public void setMenuId(int menuId) { this.menuId = menuId; }
         public int getQuantity() { return quantity; }
         public void setQuantity(int quantity) { this.quantity = quantity; }
+    }
+
+    public static class OrderTrackingResponse {
+        public Long orderId;
+        public String status;
+        public LocalDateTime orderPlacedTime;
+        public LocalDateTime orderConfirmedTime;
+        public LocalDateTime orderInProgressTime;
+        public LocalDateTime orderDeliveredTime;
+
+        public OrderTrackingResponse(Long orderId, String status, LocalDateTime placed, LocalDateTime confirmed, LocalDateTime inProgress, LocalDateTime delivered) {
+            this.orderId = orderId;
+            this.status = status;
+            this.orderPlacedTime = placed;
+            this.orderConfirmedTime = confirmed;
+            this.orderInProgressTime = inProgress;
+            this.orderDeliveredTime = delivered;
+        }
     }
 }
