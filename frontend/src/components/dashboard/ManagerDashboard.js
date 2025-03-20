@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import "./dashboards.css";
 
 const ManagerDashboard = () => {
   const navigate = useNavigate();
@@ -37,36 +38,14 @@ const ManagerDashboard = () => {
   const waiters = workers.filter((worker) => worker.role === "WAITER");
 
   const renderTable = (title, data) => (
-    <div style={{ marginBottom: "30px" }}>
-      <h2
-        style={{
-          padding: "10px",
-          borderRadius: "5px",
-        }}
-      >
-        {title}
-      </h2>
-      <table
-        style={{
-          width: "100%",
-          borderCollapse: "collapse",
-          marginTop: "10px",
-          boxShadow: "0px 4px 10px rgba(0, 0, 0, 0.1)",
-          borderRadius: "10px",
-          overflow: "hidden",
-        }}
-      >
+    <div>
+      <h2>{title}</h2>
+      <table className="dashboard-table">
         <thead>
-          <tr
-            style={{
-              backgroundColor: "#34495e",
-              color: "white",
-              textAlign: "left",
-            }}
-          >
-            <th style={{ padding: "12px" }}>ID</th>
-            <th style={{ padding: "12px" }}>Name</th>
-            <th style={{ padding: "12px" }}>Role</th>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Role</th>
           </tr>
         </thead>
         <tbody>
@@ -86,23 +65,9 @@ const ManagerDashboard = () => {
                     index % 2 === 0 ? "#ecf0f1" : "white")
                 }
               >
-                <td
-                  style={{ padding: "12px", borderBottom: "1px solid #bdc3c7" }}
-                >
-                  {worker.id}
-                </td>
-                <td
-                  style={{ padding: "12px", borderBottom: "1px solid #bdc3c7" }}
-                >
-                  {worker.username}
-                </td>
-                <td
-                  style={{
-                    padding: "12px",
-                    borderBottom: "1px solid #bdc3c7",
-                    textTransform: "capitalize",
-                  }}
-                >
+                <td>{worker.id}</td>
+                <td>{worker.username}</td>
+                <td>
                   {worker.role[0] +
                     worker.role.substring(1).toLowerCase().replace("_", " ")}
                 </td>
@@ -110,16 +75,7 @@ const ManagerDashboard = () => {
             ))
           ) : (
             <tr>
-              <td
-                colSpan={4}
-                style={{
-                  textAlign: "center",
-                  padding: "12px",
-                  backgroundColor: "#f8f9fa",
-                }}
-              >
-                No {title.toLowerCase()} found
-              </td>
+              <td>No {title.toLowerCase()} found</td>
             </tr>
           )}
         </tbody>
@@ -135,16 +91,6 @@ const ManagerDashboard = () => {
         <p>Register a new user for the system</p>
         <button
           onClick={handleRegisterClick}
-          style={{
-            marginTop: "10px",
-            padding: "10px 20px",
-            backgroundColor: "#e74c3c",
-            color: "white",
-            border: "none",
-            cursor: "pointer",
-            borderRadius: "5px",
-            transition: "background-color 0.3s ease",
-          }}
           onMouseEnter={(e) => (e.target.style.backgroundColor = "#c0392b")}
           onMouseLeave={(e) => (e.target.style.backgroundColor = "#e74c3c")}
         >
