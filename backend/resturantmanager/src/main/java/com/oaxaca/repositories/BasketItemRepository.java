@@ -10,9 +10,11 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface BasketItemRepository extends JpaRepository<BasketItem, Integer> {
 
-  @Query("SELECT bi FROM BasketItem bi JOIN FETCH bi.menuItem WHERE bi.basket.id = :basketId")
-  List<BasketItem> findByBasketId(@Param("basketId") int basketId);
+  // Query to fetch basket items for a given order using the new orderId field
+  @Query("SELECT bi FROM BasketItem bi JOIN FETCH bi.menuItem WHERE bi.orderId = :orderId")
+  List<BasketItem> findByOrderId(@Param("orderId") Long orderId);
 
-  @Query("SELECT bi FROM BasketItem bi WHERE bi.basket.id = :basketId AND bi.menuItem.id = :menuItemId")
-  BasketItem findByBasketIdAndMenuItemId(@Param("basketId") int basketId, @Param("menuItemId") int menuItemId);
+  // Query to fetch a specific basket item for an order and a given menu item id
+  @Query("SELECT bi FROM BasketItem bi WHERE bi.orderId = :orderId AND bi.menuItem.menuID = :menuItemId")
+  BasketItem findByOrderIdAndMenuItemId(@Param("orderId") Long orderId, @Param("menuItemId") int menuItemId);
 }

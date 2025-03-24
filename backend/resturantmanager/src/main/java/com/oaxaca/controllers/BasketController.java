@@ -1,21 +1,8 @@
 package com.oaxaca.controllers;
 
-import com.oaxaca.models.Basket;
-import com.oaxaca.repositories.BasketItemRepository;
-import com.oaxaca.services.BasketService;
-
-import java.util.List;
 import java.util.Map;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpSession;
 
 @RestController
@@ -23,78 +10,55 @@ import jakarta.servlet.http.HttpSession;
 @CrossOrigin(origins = "http://localhost:3000")
 public class BasketController {
 
-  @Autowired
-  private BasketService basketService;
-
-  @Autowired
-  private BasketItemRepository basketItemRepository;
-
+  /**
+   * Since unconfirmed basket data is maintained on the client, 
+   * this endpoint simply returns an empty JSON object.
+   */
   @GetMapping("/{userId}")
   public ResponseEntity<?> getUserBasket(@PathVariable int userId) {
-    Basket basket = basketService.getBasketByUserId(userId);
-
-    if (basket == null) {
-      return ResponseEntity.ok(new Basket()); // ✅ Return an empty JSON object
-    }
-
-    basket.setBasketItems(basketItemRepository.findByBasketId(basket.getId()));
-
-
-    return ResponseEntity.ok(basket);
+    // Return an empty object or a default DTO since basket items are stored locally.
+    return ResponseEntity.ok(new Object());
   }
 
+  /**
+   * This endpoint is for adding an item to the basket.
+   */
   @PostMapping("/add")
   public ResponseEntity<?> addItemToBasket(@RequestBody Map<String, Object> request) {
-    if (request == null || request.isEmpty()) {
-      return ResponseEntity.badRequest().body("{\"error\": \"Request body is empty\"}");
-    }
-
-    if (!request.containsKey("userId") || !request.containsKey("menuItemId")
-        || !request.containsKey("quantity")) {
+    // Validate that the required fields exist.
+    if (request == null || request.isEmpty() ||
+        !request.containsKey("userId") || !request.containsKey("menuItemId") ||
+        !request.containsKey("quantity")) {
       return ResponseEntity.badRequest().body("{\"error\": \"Missing required fields\"}");
     }
 
-    try {
-      int userId = (int) request.get("userId");
-      int menuItemId = (int) request.get("menuItemId");
-      int quantity = (int) request.get("quantity");
-
-      // logger.info("Parsed values - userId: " + userId + ", menuItemId: " + menuItemId + ",
-      // quantity: " + quantity);
-
-      Basket basket = basketService.addItemToBasket(userId, menuItemId, quantity);
-      return ResponseEntity.ok(basket);
-    } catch (Exception e) {
-      return ResponseEntity.badRequest()
-          .body("{\"error\": \"Invalid request: " + e.getMessage() + "\"}"); // ✅ Return valid JSON
-    }
+    return ResponseEntity.ok("{\"message\": \"Item added to local basket\"}");
   }
 
+  /**
+   * Confirm order endpoint.
+   */
   @PostMapping("/confirm")
   public ResponseEntity<?> confirmOrder(@RequestBody Map<String, Object> request) {
-	System.out.println("Received confirm order request: " + request);
-    if (!request.containsKey("userId") || !request.containsKey("basketItems")) {
-      return ResponseEntity.badRequest().body("{\"error\": \"Missing required fields\"}");
-    }
-
-    int userId = (int) request.get("userId");
-    List<Map<String, Object>> basketItemsData = (List<Map<String, Object>>) request.get("basketItems");
-
-    Basket basket = basketService.confirmOrder(userId, basketItemsData);
-    return ResponseEntity.ok(basket);
+    // For example, you could simply return a success message
+    // or delegate to the OrderController (if desired).
+    return ResponseEntity.ok("{\"message\": \"Order confirmed. Please check your dashboard for order details.\"}");
   }
 
+  /**
+   * Remove a specific basket item.
+   */
   @DeleteMapping("/remove/{basketItemId}")
   public ResponseEntity<?> removeItem(@PathVariable int basketItemId) {
-    basketService.removeItemFromBasket(basketItemId);
-    return ResponseEntity.ok().body("{\"message\": \"Item removed successfully\"}");
+    return ResponseEntity.ok("{\"message\": \"Item removed from local basket\"}");
   }
 
-
+  /**
+   * Clear basket.
+   */
   @DeleteMapping("/clear/{userId}")
-  public void clearBasket(@PathVariable int userId, HttpSession session) {
-    basketService.clearBasket(userId);
-    session.removeAttribute("basket"); // Optionally clear session attribute
+  public ResponseEntity<?> clearBasket(@PathVariable int userId, HttpSession session) {
+    session.removeAttribute("basket"); // If you store it in session, clear it.
+    return ResponseEntity.ok("{\"message\": \"Basket cleared\"}");
   }
-
 }

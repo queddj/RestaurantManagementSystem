@@ -13,5 +13,5 @@ import org.springframework.stereotype.Repository;
 public interface OrderRepository extends JpaRepository<Order, Long> {
     List<Order> findByStatus(OrderStatus status);
     Optional<Order> findByOrderId(Long orderId);
-    List<Order> findByUserUserId(Long userId);
+    List<Order> findByUser_Id(Long id);
 }

@@ -47,6 +47,6 @@ public class OrderService {
 
     // Gets the order for a specific user
     public List<Order> getOrdersByUserId(Long userId) {
-        return orderRepository.findByUserUserId(userId);
+    	return orderRepository.findByUser_Id(userId);
     }
 }
