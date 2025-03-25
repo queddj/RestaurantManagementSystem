@@ -27,7 +27,6 @@ public class OrderService {
     public Order createNewOrder() {
         Order order = new Order();
         order.setStatus(OrderStatus.PENDING);
-        order.setCreatedAt(LocalDateTime.now());
         
         Order savedOrder = orderRepository.save(order);
         
@@ -45,7 +44,7 @@ public class OrderService {
         orderRepository.save(order);
     }
     
-    //Gets the order by status
+    // Gets the order by status
     public List<Order> getOrdersByStatus(OrderStatus status){
     	return orderRepository.findByStatus(status);
     }
@@ -53,5 +52,12 @@ public class OrderService {
     // Gets the order for a specific user
     public List<Order> getOrdersByUserId(Long userId) {
     	return orderRepository.findByUser_Id(userId);
+    }
+    
+    // Gets the status of a specific order
+    public OrderStatus getOrderStatus(Long orderId) {
+        return orderRepository.findById(orderId)
+            .map(Order::getStatus)
+            .orElseThrow(() -> new RuntimeException("Order not found"));
     }
 }

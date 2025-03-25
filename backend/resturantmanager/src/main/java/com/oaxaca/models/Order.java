@@ -2,19 +2,17 @@ package com.oaxaca.models;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
-
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "orders")
 public class Order {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "orderid")
-    private Long orderId;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	@Column(name = "orderid")
+	private Long orderId;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
@@ -33,8 +31,8 @@ public class Order {
     @JoinColumn(name = "user_id")
     @JsonIgnore
     private User user;
-    
-    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
+
+    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)  // Added orphanRemoval
     @JsonIgnore
     private OrderTime orderTime;
 
@@ -43,7 +41,7 @@ public class Order {
 
     @Column(name = "kitchen_confirmed", nullable = false)
     private boolean kitchenConfirmed = false;
-    
+
     @Column(name = "order_ready", nullable = false)
     private boolean orderReady = false;
 
@@ -64,10 +62,6 @@ public class Order {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt){
-        this.createdAt = createdAt;
-    }
-
     public KitchenStaff getKitchenStaff() {
         return kitchenStaff;
     }
@@ -84,35 +78,15 @@ public class Order {
         this.user = user;
     }
 
-    public boolean isWaiterConfirmed() {
-        return waiterConfirmed;
-    }
+    public boolean getWaiterConfirmed() { return waiterConfirmed; }
+    public void setWaiterConfirmed(boolean waiterConfirmed) { this.waiterConfirmed = waiterConfirmed; }
 
-    public void setWaiterConfirmed(boolean waiterConfirmed) {
-        this.waiterConfirmed = waiterConfirmed;
-    }
+    public boolean getKitchenConfirmed() { return kitchenConfirmed; }
+    public void setKitchenConfirmed(boolean kitchenConfirmed) { this.kitchenConfirmed = kitchenConfirmed; }
 
-    public boolean isKitchenConfirmed() {
-        return kitchenConfirmed;
-    }
+    public OrderTime getOrderTime() { return orderTime; }
+    public void setOrderTime(OrderTime orderTime) { this.orderTime = orderTime; }
 
-    public void setKitchenConfirmed(boolean kitchenConfirmed) {
-        this.kitchenConfirmed = kitchenConfirmed;
-    }
-    
-    public OrderTime getOrderTime() { 
-    	return orderTime; 
-    }
-    
-    public void setOrderTime(OrderTime orderTime) { 
-    	this.orderTime = orderTime; 
-    }
-    
-    public boolean isOrderReady() {
-        return orderReady;
-    }
-
-    public void setOrderReady(boolean orderReady) {
-        this.orderReady = orderReady;
-    }
+    public boolean getOrderReady() { return orderReady; }
+    public void setOrderReady(boolean orderReady) { this.orderReady = orderReady; }
 }

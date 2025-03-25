@@ -7,6 +7,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 @Entity
 @Table(name = "basket_items")
 public class OrderItem {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -17,12 +18,12 @@ public class OrderItem {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "basket_id", referencedColumnName = "orderid", nullable = false)
     @JsonIgnore
-    private Order order;
+    private Order order;  // The associated order for this basket item
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "menu_item_id", referencedColumnName = "menuID", nullable = false)
     @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
-    private MenuItem menuItem;
+    private MenuItem menuItem;  // The menu item associated with this order item
 
     // Getters and Setters
     public Long getId() { 
@@ -32,23 +33,23 @@ public class OrderItem {
     public int getQuantity() { 
         return quantity; 
     }
-    
+
     public void setQuantity(int quantity) { 
         this.quantity = quantity; 
     }
-    
+
     public Order getOrder() { 
         return order; 
     }
-    
+
     public void setOrder(Order order) { 
         this.order = order; 
     }
-    
+
     public MenuItem getMenuItem() { 
         return menuItem; 
     }
-    
+
     public void setMenuItem(MenuItem menuItem) { 
         this.menuItem = menuItem; 
     }
