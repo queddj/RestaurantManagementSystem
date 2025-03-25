@@ -44,6 +44,11 @@ public class OrderService {
         order.setStatus(OrderStatus.CONFIRMED);
         orderRepository.save(order);
     }
+    
+    //Gets the order by status
+    public List<Order> getOrdersByStatus(OrderStatus status){
+    	return orderRepository.findByStatus(status);
+    }
 
     // Gets the order for a specific user
     public List<Order> getOrdersByUserId(Long userId) {

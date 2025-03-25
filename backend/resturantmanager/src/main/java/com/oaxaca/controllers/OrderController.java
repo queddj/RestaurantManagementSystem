@@ -90,6 +90,13 @@ public class OrderController {
         List<Order> pendingOrders = orderRepository.findByStatus(OrderStatus.PENDING);
         return ResponseEntity.ok(pendingOrders);
     }
+    
+    //GET endpoint for fetching orders by status
+    @GetMapping("/status/{status}")
+    public ResponseEntity<List<Order>> getOrderByStatus(@PathVariable OrderStatus status){
+    	List<Order> orders = orderRepository.findByStatus(status);
+    	return ResponseEntity.ok(orders);
+    }
 
     // Endpoint for waiter confirmation
     @PutMapping("/confirm/waiter/{orderId}")
@@ -217,7 +224,25 @@ public class OrderController {
         List<Order> orders = orderService.getOrdersByUserId(userId);
         return ResponseEntity.ok(orders);
     }
+    
+    //Endpoint for ManagerDashboard, to get detailed tracking info
+    @GetMapping("/track/details/{orderId}")
+    public ResponseEntity<OrderTrackingResponse> trackOrderDetails(@PathVariable Long orderId){
+    	Order order = orderRepository.findById(orderId)
+    			.orElseThrow(() -> new RuntimeException("Order not found."));
+    	
+    	OrderTrackingResponse response = new OrderTrackingResponse(
+    			order.getOrderId(),
+    			order.getStatus().name(),
+    			order.getOrderTime().getOrderPlacedTime(),
+    			order.getOrderTime().getOrderConfirmedTime(),
+    			order.getOrderTime().getOrderInProgressTime(),
+    			order.getOrderTime().getOrderDeliveredTime()
+    	);
+    	return ResponseEntity.ok(response);
+    }
 
+    
     // Endpoint to track the status of a specific order
     @GetMapping("/track/{orderId}")
     public ResponseEntity<String> trackOrder(@PathVariable Long orderId) {

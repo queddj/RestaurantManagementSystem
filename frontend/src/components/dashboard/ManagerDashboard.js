@@ -5,10 +5,19 @@ import "./dashboards.css";
 const ManagerDashboard = () => {
   const navigate = useNavigate();
   const [workers, setWorkers] = useState([]);
+  const[orders, setOrders] = useState([]);
+  const[waiterRequests, setWaiterRequests] = useState([]);
 
   useEffect(() => {
     fetchWorkers();
   }, []);
+
+  useEffect(() => {
+    fetchWorkers();
+    fetchOrdersByStatus("IN_PROGRESS");
+    fetchWaiterRequests();
+  }, []);
+
 
   const fetchWorkers = async () => {
     try {
@@ -27,6 +36,31 @@ const ManagerDashboard = () => {
     }
   };
 
+  const fetchOrdersByStatus = async() => {
+    try{
+      const response = await fetch('http://localhost:8080/api/orders/status/${status}');
+      if(!response.ok){
+        throw new Error("Failed to fetch orders");
+      }
+      const data = await response.json();
+      setOrders(data);
+    } catch (error){
+      console.error("Error fetching orders: ", error);
+    }
+  };
+
+  const fetchWaiterRequests = async() => {
+    try {
+      const response = await fetch("http://localhost:8080/api/waiter-requests");
+      if (!response.ok) {
+        throw new Error("Failed to fetch waiter requests");
+      }
+      const data = await response.json();
+      setWaiterRequests(data);
+    } catch (error) {
+      console.error("Error fetching waiter requests: ", error);
+    }
+};
   const handleRegisterClick = () => {
     navigate("/register");
   };
@@ -62,6 +96,66 @@ const ManagerDashboard = () => {
   );
   const waiters = workers.filter((worker) => worker.role === "WAITER");
 
+  const renderOrdersTable = () => (
+    <div>
+      <h2>Orders In Progress</h2>
+      <table className="dashboard-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Status</th>
+            <th>Placed Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {orders.length > 0 ? (
+            orders.map((order, index) => (
+              <tr key={order.id} style={{ backgroundColor: index % 2 === 0 ? "#ecf0f1" : "white" }}>
+                <td>{order.id}</td>
+                <td>{order.status}</td>
+                <td>{new Date(order.placedTime).toLocaleString()}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="3">No orders in progress</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+
+  const renderWaiterRequestTable = () => (
+    <div>
+      <h2>Waiter Requests</h2>
+      <table className="dashboard-table">
+        <thead>
+          <tr>
+            <th>Request ID</th>
+            <th>Table Number</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {waiterRequests.length > 0 ? (
+            waiterRequests.map((request, index) => (
+              <tr key={request.id} style={{ backgroundColor: index % 2 === 0 ? "#ecf0f1" : "white" }}>
+                <td>{request.id}</td>
+                <td>{request.tableNumber}</td>
+                <td>{request.status}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="3">No active waiter requests</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+  
   const renderTable = (title, data) => (
     <div>
       <h2>{title}</h2>
@@ -135,6 +229,8 @@ const ManagerDashboard = () => {
       {renderTable("Managers", managers)}
       {renderTable("Kitchen Staff", kitchenStaff)}
       {renderTable("Waiters", waiters)}
+      {renderOrdersTable()} 
+      {renderWaiterRequestTable()} 
     </div>
   );
 };

@@ -20,6 +20,14 @@ public class WaiterRequestController {
     public ResponseEntity<WaiterRequest> createWaiterRequest(@RequestBody WaiterRequest request) {
         WaiterRequest createdRequest = waiterRequestService.createWaiterRequest(request);
         return ResponseEntity.ok(createdRequest);
+        
+    }
+    
+ // Fetch all waiter requests for the Manager Dashboard
+    @GetMapping
+    public ResponseEntity<List<WaiterRequest>> getAllWaiterRequests() {
+        List<WaiterRequest> waiterRequests = waiterRequestService.getAllWaiterRequests();
+        return ResponseEntity.ok(waiterRequests);
     }
 
     // Get all active waiter requests for display on dashboards
@@ -35,4 +43,6 @@ public class WaiterRequestController {
         WaiterRequest clearedRequest = waiterRequestService.cancelWaiterRequest(id);
         return ResponseEntity.ok(clearedRequest);
     }
+    
+    
 }

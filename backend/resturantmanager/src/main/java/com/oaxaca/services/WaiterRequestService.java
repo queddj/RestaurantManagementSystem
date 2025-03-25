@@ -21,6 +21,11 @@ public class WaiterRequestService {
     public List<WaiterRequest> getActiveRequests() {
         return waiterRequestRepository.findByActiveTrue();
     }
+    
+    //Retrieve all waiter requests
+    public List<WaiterRequest> getAllWaiterRequests() {
+    	return waiterRequestRepository.findAll();
+    }
 
     // Cancel (clear) a waiter request by marking it inactive
     public WaiterRequest cancelWaiterRequest(Long requestId) {
