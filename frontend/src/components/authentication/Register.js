@@ -11,27 +11,45 @@ const Register = ({ onClose }) => {
   });
 
   const [message, setMessage] = useState("");
+  const [validated, setValidated] = useState(false);
+  const [touchedFields, setTouchedFields] = useState({
+    username: false,
+    password: false,
+    role: false,
+  });
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const handleBlur = (e) => {
+    setTouchedFields({ ...touchedFields, [e.target.name]: true });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setValidated(true);
+  
+    // Mark all fields as touched to show validation messages immediately
+    setTouchedFields({ username: true, password: true, role: true });
+  
+    if (!formData.username || !formData.password || !formData.role) {
+      return; // Stop if fields are empty
+    }
+  
     setMessage("");
-
     try {
       const users = await axios.get("http://localhost:8080/api/auth/usernames");
       if (users.data.includes(formData.username)) {
         setMessage(users.data.message || "Username taken.");
         return;
       }
-
+  
       const response = await axios.post(
         "http://localhost:8080/api/auth/register",
         formData
       );
-
+  
       if (response.data.success) {
         setMessage("User registered successfully");
         sessionStorage.clear();
@@ -43,60 +61,90 @@ const Register = ({ onClose }) => {
     }
   };
 
+  const handleCancel = () => {
+    setFormData({ username: "", password: "", role: "" }); // Clear fields
+    setValidated(false); // Reset validation state
+    setTouchedFields({ username: false, password: false, role: false }); // Reset touched fields
+    setMessage(""); // Clear messages
+    if (onClose) onClose(); // Close modal if function provided
+  };
+
   return (
     <div className="register-container">
       <div className="register-box">
-        <h2>Register new worker</h2>
+        <h2>Register</h2>
         <div>{message && <p>{message}</p>}</div>
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label>Username</label>
+        <form className="row g-3 needs-validation" noValidate onSubmit={handleSubmit}>
+          <div className="col-md-6">
+            <label htmlFor="username" className="form-label">Username</label>
             <input
               type="text"
+              className={`form-control ${validated && !formData.username ? "is-invalid" : ""}`}
+              id="username"
               name="username"
+              value={formData.username}
               onChange={handleChange}
+              onBlur={handleBlur}
               required
             />
+            {validated && !formData.username && touchedFields.username && (
+              <div className="invalid-feedback">Please choose a username.</div>
+            )}
           </div>
-          <div className="form-group">
-            <label>Password</label>
+
+          <div className="col-md-6">
+            <label htmlFor="password" className="form-label">Password</label>
             <input
               type="password"
+              className={`form-control ${validated && !formData.password ? "is-invalid" : ""}`}
+              id="password"
               name="password"
+              value={formData.password}
               onChange={handleChange}
+              onBlur={handleBlur}
               required
             />
+            {validated && !formData.password && touchedFields.password && (
+              <div className="invalid-feedback">Please provide a password.</div>
+            )}
           </div>
-          <div className="form-group">
-            <label>Role</label>
-            <select name="role" onChange={handleChange}>
+
+          <div className="col-md-6">
+            <label htmlFor="role" className="form-label">Role</label>
+            <select
+              name="role"
+              id="role"
+              className={`form-select ${validated && !formData.role ? "is-invalid" : ""}`}
+              value={formData.role}
+              onChange={handleChange}
+              onBlur={handleBlur}
+              required
+            >
+              <option value="">Select a role</option>
               <option value="CUSTOMER">Customer</option>
               <option value="WAITER">Waiter</option>
               <option value="KITCHEN_STAFF">Kitchen staff</option>
               <option value="MANAGER">Manager</option>
             </select>
+            {validated && !formData.role && touchedFields.role && (
+              <div className="invalid-feedback">Please select a role.</div>
+            )}
           </div>
-          <button type="submit" className="btn">Register new worker</button>
-          <button type="button" className="cancel-btn" onClick={onClose}>
-            Cancel
-          </button>
+
+          <div className="col-12">
+            <button className="btn btn-primary" type="submit">
+              Register new worker
+            </button>
+            <button type="button" className="cancel-btn btn" onClick={handleCancel}>
+              Cancel
+            </button>
+          </div>
         </form>
       </div>
-
       <style>{`
         @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; background-color: #007bff; color: #ffffff; display: flex; flex-direction: column; align-items: center; height: 100vh; justify-content: flex-start; padding-top: 20px; }
-
-        .top-buttons {
-          position: fixed;
-          top: 20px;
-          left: 50%;
-          transform: translateX(-50%);
-          display: flex;
-          gap: 20px;
-          z-index: 10;
-        }
+        
+        body { background-color: #1f2029; color: #ffffff;  }
 
         .btn {
           background-color: #ffeba7;
@@ -175,7 +223,12 @@ const Register = ({ onClose }) => {
           color: red;
           margin-top: 10px;
         }
+
+        .invalid-feedback {
+          display: block;
+        }
       `}</style>
+
     </div>
   );
 };

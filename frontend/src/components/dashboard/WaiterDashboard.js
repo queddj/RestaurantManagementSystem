@@ -511,6 +511,13 @@ const WaiterDashboard = () => {
 	  ) : (
 	    <p>No active requests.</p>
 	  )}
+
+<style>{`
+  @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
+    `}
+</style>
     </div>
   );
 };
