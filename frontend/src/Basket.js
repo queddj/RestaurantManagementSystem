@@ -1,23 +1,29 @@
-import React, { useContext } from "react";
+import React, { useContext, useRef } from "react";
 import { BasketContext } from "./BasketContext";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "bootstrap/dist/js/bootstrap.bundle.min.js";
+import { Toast } from "bootstrap";
 
 const Basket = () => {
   const { basket, confirmOrder, removeFromBasket, clearBasket } = useContext(BasketContext);
+  const toastRef = useRef(null);
+
+  const handleConfirmOrder = async () => {
+    const confirmed = await confirmOrder();
+    if (confirmed) {
+      const toastInstance = new Toast(toastRef.current);
+      toastInstance.show();
+    } else {
+      alert("There was an issue confirming your order.");
+    }
+  };
 
   return (
     <div style={{ maxWidth: "900px", margin: "auto", padding: "20px", textAlign: "center" }}>
       <h1 style={{ fontSize: "32px", fontWeight: "bold" }}>Basket</h1>
 
-      {/* Confirm Order Button */}
       <button
-        onClick={async () => {
-          const confirmed = await confirmOrder();
-          if (confirmed) {
-            alert("Order confirmed!");
-          } else {
-            alert("There was an issue confirming your order.");
-          }
-        }}
+        onClick={handleConfirmOrder}
         style={{
           marginBottom: "10px",
           padding: "12px 20px",
@@ -25,15 +31,14 @@ const Basket = () => {
           color: "white",
           border: "none",
           borderRadius: "5px",
-          cursor: "pointer"
+          cursor: "pointer",
         }}
       >
         Confirm Order
       </button>
 
-      {/* Optional Clear Basket Button */}
       <button
-        onClick={() => clearBasket()}
+        onClick={clearBasket}
         style={{
           marginBottom: "20px",
           marginLeft: "10px",
@@ -42,13 +47,23 @@ const Basket = () => {
           color: "white",
           border: "none",
           borderRadius: "5px",
-          cursor: "pointer"
+          cursor: "pointer",
         }}
       >
         Clear Basket
       </button>
 
-      {/* Basket Items */}
+      {/* Bootstrap Toast */}
+      <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: 11 }}>
+        <div ref={toastRef} className="toast hide" role="alert" aria-live="assertive" aria-atomic="true">
+          <div className="toast-header">
+            <strong className="me-auto">Order Confirmation</strong>
+            <button type="button" className="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+          </div>
+          <div className="toast-body">Your order has been confirmed!</div>
+        </div>
+      </div>
+
       {basket.length === 0 ? (
         <p style={{ fontSize: "18px", color: "#777" }}>Your basket is empty.</p>
       ) : (
@@ -65,7 +80,7 @@ const Basket = () => {
                 boxShadow: "0 4px 8px rgba(0, 0, 0, 0.1)",
                 display: "flex",
                 justifyContent: "space-between",
-                alignItems: "center"
+                alignItems: "center",
               }}
             >
               <div>
@@ -80,7 +95,7 @@ const Basket = () => {
                   color: "white",
                   border: "none",
                   borderRadius: "5px",
-                  cursor: "pointer"
+                  cursor: "pointer",
                 }}
               >
                 Remove
@@ -89,8 +104,19 @@ const Basket = () => {
           ))}
         </ul>
       )}
+
+<style>{`
+  @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
+    `}
+</style>
     </div>
   );
 };
+
+
+
+
 
 export default Basket;

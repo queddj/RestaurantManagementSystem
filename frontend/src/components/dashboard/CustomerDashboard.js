@@ -5,7 +5,6 @@ const CustomerDashboard = () => {
   const [userId, setUserId] = useState(null);
   const [orderId, setOrderId] = useState(null);
   const [orderStatus, setOrderStatus] = useState("");
-  const [orderTimes, setOrderTimes] = useState({});
 
   useEffect(() => {
     setUserId(localStorage.getItem("userId")); // Retrieve userId
@@ -52,8 +51,6 @@ const CustomerDashboard = () => {
       if (!response.ok) throw new Error("Failed to fetch order status.");
 
       const data = await response.json();
-      console.log("Fetched Order Data: ", data);
-
       if (data.length === 0) {
         alert("No orders found for this user.");
         return;
@@ -61,44 +58,82 @@ const CustomerDashboard = () => {
 
       const order = data[0];
       setOrderStatus(`Order ${order.orderId} is currently ${order.status}.`);
-
-
     } catch (error) {
       console.error("Error tracking order:", error);
       alert("Error fetching order status.");
     }
   };
 
-  useEffect(() => {
-    if (orderId) {
-      fetchOrderStatus(); 
-      const interval = setInterval(fetchOrderStatus, 10000); // Updates every 10 seconds
-      return () => clearInterval(interval); 
-    }
-  }, [orderId]);
-
-  const handlePayBillClick = () => {
-    alert("Pay Bill button clicked! (Currently doesn't perform any action.)");
-  };
-
   return (
-    <div>
-      <h1>Customer Dashboard</h1>
-      <p>User ID: {userId || "Loading..."}</p>
-      <button onClick={callWaiter} disabled={callingWaiter}>
-        {callingWaiter ? "Calling Waiter..." : "Call Waiter"}
-      </button>
+    <div className="dashboard-main">
+      {/* Navbar */}
+      <nav style={{ backgroundColor: " #1f2029", padding: "15px", color: "white", textAlign: "center" }}>
+      <h1 className="dashboard-title">Customer Dashboard</h1>
       
-      {/* Pay Bill Button */}
-      <button onClick={handlePayBillClick}>
-        Pay Bill
-      </button>
+      </nav>
 
-      <h2>Your Orders</h2>
-      {orderStatus && <p><strong>Order Status:</strong> {orderStatus}</p>}
+      <div className="dashboard-container">
+        
+        
+        <p>User ID: {userId || "Loading..."}</p>
+        <button onClick={callWaiter} disabled={callingWaiter}>
+          {callingWaiter ? "Calling Waiter..." : "Call Waiter"}
+        </button>
+        <button onClick={() => alert("Pay Bill feature coming soon!")}>Pay Bill</button>
+        
+        {orderStatus && <p><strong>Order Status:</strong> {orderStatus}</p>}
+        <button onClick={trackOrder}>Track My Order</button>
+      </div>
 
-      <button onClick={trackOrder}>Track My Order</button>
+      {/* Embedded CSS */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
 
+        .dashboard-main {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          height: 100vh;
+          justify-content: flex-start;
+          padding-top: 20px;
+        }
+
+        .dashboard-container {
+          
+          padding: 40px;
+          border-radius: 6px;
+          
+          text-align: center;
+          width: 350px;
+          margin-top: 30px;
+        }
+
+        .dashboard-title {
+          font-size: 36px;
+          font-weight: 700;
+          color:rgb(224, 221, 213);
+          margin-bottom: 20px;
+        }
+
+        button {
+          width: 100%;
+          padding: 10px;
+          border-radius: 4px;
+          background-color: #ffeba7;
+          color: #102770;
+          font-size: 16px;
+          cursor: pointer;
+          border: none;
+          margin-top: 15px;
+        }
+
+        button:hover {
+          background-color: #102770;
+          color: #ffeba7;
+        }
+      `}</style>
     </div>
   );
 };

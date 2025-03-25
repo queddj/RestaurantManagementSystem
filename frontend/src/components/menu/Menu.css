@@ -1,7 +1,8 @@
 .menu-container {
-  max-width: 900px;
+  width: 100%; /* Allow the container to stretch across the full width */
   margin: 0 auto;
   padding: 20px;
+  background-color: #1f2029; 
 }
 
 .menu-title {
