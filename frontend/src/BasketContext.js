@@ -26,35 +26,27 @@ export const BasketProvider = ({ children }) => {
         ? parseFloat(menuItem.price.toString().replace(/[^0-9.]/g, ""))
         : 0;
 
-      let updatedBasket;
       if (existingItem) {
-        updatedBasket = prevBasket.map((item) =>
+        return prevBasket.map((item) =>
           item.id === menuItem.id
             ? { ...item, quantity: item.quantity + 1 }
             : item
         );
-      } else {
-        updatedBasket = [...prevBasket, { ...menuItem, quantity: 1, price: rawPrice }];
       }
-
-      return updatedBasket;
+      return [...prevBasket, { ...menuItem, quantity: 1, price: rawPrice }];
     });
   };
 
   // Remove item from basket
   const removeFromBasket = async (id) => {
     try {
-      // Backend call to remove item (could remove not using backend here)
       const response = await fetch(`http://localhost:8080/api/basket/remove/${id}`, {
-        method: "DELETE"
+        method: "DELETE",
       });
-
       if (!response.ok) {
         console.error("Failed to remove item from backend");
         return;
       }
-
-      // Update local basket state
       setBasket((prevBasket) => prevBasket.filter((item) => item.id !== id));
     } catch (error) {
       console.error("Error removing item:", error);
@@ -64,8 +56,17 @@ export const BasketProvider = ({ children }) => {
   // Confirm order (create order + add items + clear basket)
   const confirmOrder = async () => {
     try {
+      // Retrieve userId from localStorage (assuming it's stored when the user logs in)
+      const userId = localStorage.getItem("userId");
+      if (!userId) {
+        throw new Error("User ID not found. Please log in again.");
+      }
+      
+      // Send userId in the request payload to create the order
       const orderResponse = await fetch("http://localhost:8080/api/orders", {
-        method: "POST"
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: Number(userId) }),
       });
 
       if (!orderResponse.ok) throw new Error("Failed to create order");
@@ -79,7 +80,7 @@ export const BasketProvider = ({ children }) => {
 
       const orderItems = basket.map((item) => ({
         menuId: Number(item.id),
-        quantity: Number(item.quantity) || 1
+        quantity: Number(item.quantity) || 1,
       }));
 
       console.log("Order Items Payload:", orderItems);
@@ -87,7 +88,7 @@ export const BasketProvider = ({ children }) => {
       const itemsResponse = await fetch(`http://localhost:8080/api/orders/${orderId}/items`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(orderItems)
+        body: JSON.stringify(orderItems),
       });
 
       if (!itemsResponse.ok) {
@@ -106,7 +107,6 @@ export const BasketProvider = ({ children }) => {
     }
   };
 
-  // Optional clearBasket function if you want to manually clear
   const clearBasket = () => {
     setBasket([]);
     localStorage.removeItem("basket");
@@ -119,7 +119,7 @@ export const BasketProvider = ({ children }) => {
         addToBasket,
         removeFromBasket,
         clearBasket,
-        confirmOrder
+        confirmOrder,
       }}
     >
       {children}

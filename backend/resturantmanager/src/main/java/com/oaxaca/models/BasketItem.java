@@ -12,13 +12,13 @@ public class BasketItem {
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   private int id;
 
-  @ManyToOne(fetch = FetchType.EAGER) // Ensure MenuItem is fully fetched
+  @ManyToOne(fetch = FetchType.EAGER)
   @JoinColumn(name = "menu_item_id", nullable = false)
   private MenuItem menuItem;
 
-  // Replace the Basket reference with a simple orderId field.
-  @Column(name = "basket_id", nullable = false)
-  private Long orderId;
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "basket_id", referencedColumnName = "orderid", nullable = false)
+  private Order order;
 
   private int quantity;
 
@@ -39,12 +39,12 @@ public class BasketItem {
     this.menuItem = menuItem;
   }
 
-  public Long getOrderId() {
-    return orderId;
+  public Order getOrder() {
+    return order;
   }
 
-  public void setOrderId(Long orderId) {
-    this.orderId = orderId;
+  public void setOrder(Order order) {
+    this.order = order;
   }
 
   public int getQuantity() {

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -49,14 +50,22 @@ public class OrderController {
 
     // Create empty order
     @PostMapping
-    public ResponseEntity<Long> createOrder() {
+    public ResponseEntity<Long> createOrder(@RequestBody Map<String, Object> request) {
+        // Validate that the request contains a userId
+        if (!request.containsKey("userId")) {
+            throw new RuntimeException("Missing userId in request");
+        }
+        int userId = (int) request.get("userId");
+        
+        // Look up the user using the provided userId
+        User user = userRepository.findById((long) userId)
+                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+
         // Create order via service layer (handles OrderTime creation)
         Order order = orderService.createNewOrder();
-
-        User defaultUser = userRepository.findById((long) 1)
-            .orElseThrow(() -> new RuntimeException("Default user with ID 1 not found"));
-        order.setUser(defaultUser);
-
+        
+        // Associate the order with the user that is placing the order
+        order.setUser(user);
         Order savedOrder = orderRepository.save(order);
         return ResponseEntity.ok(savedOrder.getOrderId());
     }
@@ -106,7 +115,7 @@ public class OrderController {
 
         order.setWaiterConfirmed(true);
         // If kitchen has confirmed, update status to IN_PROGRESS, otherwise CONFIRMED
-        if (order.isKitchenConfirmed()) {
+        if (order.getKitchenConfirmed()) {
             order.setStatus(OrderStatus.IN_PROGRESS);
             orderTimeService.updateOrderInProgressTime(order); // Update in-progress time
         } else {
@@ -125,7 +134,7 @@ public class OrderController {
 
         order.setKitchenConfirmed(true);
         // If waiter has confirmed, update status to IN_PROGRESS, otherwise CONFIRMED
-        if (order.isWaiterConfirmed()) {
+        if (order.getWaiterConfirmed()) {
             order.setStatus(OrderStatus.IN_PROGRESS);
             orderTimeService.updateOrderInProgressTime(order);
         } else {
