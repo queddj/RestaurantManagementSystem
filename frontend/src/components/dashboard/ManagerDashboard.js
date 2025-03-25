@@ -10,11 +10,7 @@ const ManagerDashboard = () => {
 
   useEffect(() => {
     fetchWorkers();
-  }, []);
-
-  useEffect(() => {
-    fetchWorkers();
-    fetchOrdersByStatus("IN_PROGRESS");
+    fetchOrdersByStatus("PENDING");
     fetchWaiterRequests();
   }, []);
 
@@ -36,31 +32,45 @@ const ManagerDashboard = () => {
     }
   };
 
-  const fetchOrdersByStatus = async() => {
-    try{
-      const response = await fetch('http://localhost:8080/api/orders/status/${status}');
-      if(!response.ok){
-        throw new Error("Failed to fetch orders");
+  const fetchOrdersByStatus = async (status) => {
+    try {
+      const storedOrders = sessionStorage.getItem(`orders-${status}`);
+      if (storedOrders) {
+        setOrders(JSON.parse(storedOrders));
+      } else {
+        const response = await fetch(`http://localhost:8080/api/orders/status/${status}`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch orders");
+        }
+        const data = await response.json();
+        setOrders(data);
+        sessionStorage.setItem(`orders-${status}`, JSON.stringify(data));
       }
-      const data = await response.json();
-      setOrders(data);
-    } catch (error){
+    } catch (error) {
       console.error("Error fetching orders: ", error);
     }
   };
 
-  const fetchWaiterRequests = async() => {
+  const fetchWaiterRequests = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/waiter-requests");
-      if (!response.ok) {
-        throw new Error("Failed to fetch waiter requests");
+      const storedRequests = sessionStorage.getItem("waiterRequests");
+
+      if (storedRequests) {
+        setWaiterRequests(JSON.parse(storedRequests));
+      } else {
+        const response = await fetch("http://localhost:8080/api/waiter-requests");
+        if (!response.ok) {
+          throw new Error("Failed to fetch waiter requests");
+        }
+        const data = await response.json();
+        setWaiterRequests(data);
+        sessionStorage.setItem("waiterRequests", JSON.stringify(data));
       }
-      const data = await response.json();
-      setWaiterRequests(data);
     } catch (error) {
       console.error("Error fetching waiter requests: ", error);
     }
-};
+  };
+
   const handleRegisterClick = () => {
     navigate("/register");
   };
@@ -113,7 +123,7 @@ const ManagerDashboard = () => {
               <tr key={order.id} style={{ backgroundColor: index % 2 === 0 ? "#ecf0f1" : "white" }}>
                 <td>{order.id}</td>
                 <td>{order.status}</td>
-                <td>{new Date(order.placedTime).toLocaleString()}</td>
+                <td>{new Date(order.createdAt).toLocaleString()}</td>
               </tr>
             ))
           ) : (
