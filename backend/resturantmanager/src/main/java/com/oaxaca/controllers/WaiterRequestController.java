@@ -24,7 +24,7 @@ public class WaiterRequestController {
     }
     
  // Fetch all waiter requests for the Manager Dashboard
-    @GetMapping
+    @GetMapping("api/waiter-requests/all")
     public ResponseEntity<List<WaiterRequest>> getAllWaiterRequests() {
         List<WaiterRequest> waiterRequests = waiterRequestService.getAllWaiterRequests();
         return ResponseEntity.ok(waiterRequests);

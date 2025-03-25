@@ -6,6 +6,7 @@ import com.oaxaca.repositories.OrderTimeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class OrderTimeService {
@@ -56,4 +57,10 @@ public class OrderTimeService {
         return orderTimeRepository.findByOrder(order)
             .orElseThrow(() -> new RuntimeException("OrderTime not found for order ID: " + order.getOrderId()));
     }
+    
+ // Fetch all OrderTime records from the database
+    public List<OrderTime> getAllOrderTimes() {
+        return orderTimeRepository.findAll();
+    }
+    
 }
