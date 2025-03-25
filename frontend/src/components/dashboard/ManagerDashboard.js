@@ -120,8 +120,8 @@ const ManagerDashboard = () => {
         <tbody>
           {orders.length > 0 ? (
             orders.map((order, index) => (
-              <tr key={order.id} style={{ backgroundColor: index % 2 === 0 ? "#ecf0f1" : "white" }}>
-                <td>{order.id}</td>
+              <tr key={order.orderId} style={{ backgroundColor: index % 2 === 0 ? "#ecf0f1" : "white" }}>
+                <td>{order.orderId}</td>
                 <td>{order.status}</td>
                 <td>{new Date(order.createdAt).toLocaleString()}</td>
               </tr>
