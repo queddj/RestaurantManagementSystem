@@ -206,7 +206,7 @@ public class OrderController {
     }
     
     // Endpoint to fetch all orders
-    @GetMapping("/api/orders/all")
+    @GetMapping("/all")
     public ResponseEntity<List<Order>> getAllOrders() {
         List<Order> orders = orderRepository.findAll();
         return ResponseEntity.ok(orders);

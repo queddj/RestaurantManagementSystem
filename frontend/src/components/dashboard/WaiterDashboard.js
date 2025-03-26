@@ -22,7 +22,7 @@ const WaiterDashboard = () => {
 
   const fetchOrders = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/orders");
+      const response = await fetch("http://localhost:8080/api/orders/all");
       if (response.ok) {
         const allOrders = await response.json();
         setOrders(allOrders);
