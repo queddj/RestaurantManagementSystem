@@ -5,15 +5,24 @@ import "./dashboards.css";
 const ManagerDashboard = () => {
   const navigate = useNavigate();
   const [workers, setWorkers] = useState([]);
-  const[orders, setOrders] = useState([]);
-  const[waiterRequests, setWaiterRequests] = useState([]);
+  const [orders, setOrders] = useState([]);
+  const [waiterRequests, setWaiterRequests] = useState([]);
+  const [orderTimes, setOrderTimes] = useState({});
+  const [orderItems, setOrderItems] = useState({});
+  const [expandedOrder, setExpandedOrder] = useState(null);
+
+  const currentManagerName = localStorage.getItem("username") || "Unknown";
 
   useEffect(() => {
     fetchWorkers();
-    fetchOrdersByStatus("PENDING");
+    fetchOrders();
     fetchWaiterRequests();
+    const interval = setInterval(() => {
+      fetchOrders();
+      fetchWaiterRequests();
+    }, 5000);
+    return () => clearInterval(interval);
   }, []);
-
 
   const fetchWorkers = async () => {
     try {
@@ -32,42 +41,42 @@ const ManagerDashboard = () => {
     }
   };
 
-  const fetchOrdersByStatus = async (status) => {
+  const fetchOrders = async () => {
     try {
-      const storedOrders = sessionStorage.getItem(`orders-${status}`);
-      if (storedOrders) {
-        setOrders(JSON.parse(storedOrders));
-      } else {
-        const response = await fetch(`http://localhost:8080/api/orders/status/${status}`);
-        if (!response.ok) {
-          throw new Error("Failed to fetch orders");
-        }
-        const data = await response.json();
-        setOrders(data);
-        sessionStorage.setItem(`orders-${status}`, JSON.stringify(data));
+      const response = await fetch("http://localhost:8080/api/orders/all");
+      if (response.ok) {
+        const allOrders = await response.json();
+        setOrders(allOrders);
+        const times = {};
+        await Promise.all(
+          allOrders.map(async (order) => {
+            try {
+              const res = await fetch(`http://localhost:8080/api/order-times/${order.orderId}`);
+              if (res.ok) {
+                const timeData = await res.json();
+                times[order.orderId] = timeData;
+              }
+            } catch (err) {
+              console.error("Error fetching order time for order", order.orderId, err);
+            }
+          })
+        );
+        setOrderTimes(times);
       }
     } catch (error) {
-      console.error("Error fetching orders: ", error);
+      console.error("Error fetching orders:", error);
     }
   };
 
   const fetchWaiterRequests = async () => {
     try {
-      const storedRequests = sessionStorage.getItem("waiterRequests");
-
-      if (storedRequests) {
-        setWaiterRequests(JSON.parse(storedRequests));
-      } else {
-        const response = await fetch("http://localhost:8080/api/waiter-requests");
-        if (!response.ok) {
-          throw new Error("Failed to fetch waiter requests");
-        }
+      const response = await fetch("http://localhost:8080/api/waiter-requests/active");
+      if (response.ok) {
         const data = await response.json();
         setWaiterRequests(data);
-        sessionStorage.setItem("waiterRequests", JSON.stringify(data));
       }
     } catch (error) {
-      console.error("Error fetching waiter requests: ", error);
+      console.error("Error fetching active requests:", error);
     }
   };
 
@@ -89,8 +98,6 @@ const ManagerDashboard = () => {
           (worker) => worker.id !== workerId
         );
         setWorkers(updatedWorkers);
-        //Remove deleted worker from session storage
-
         sessionStorage.setItem("workers", JSON.stringify(updatedWorkers));
       } else {
         console.error("Failed to delete worker");
@@ -100,72 +107,76 @@ const ManagerDashboard = () => {
     }
   };
 
+  const clearRequest = async (id) => {
+    try {
+      await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
+        method: "PUT",
+      });
+      fetchWaiterRequests();
+    } catch (error) {
+      console.error("Error clearing request:", error);
+    }
+  };
+
+  const getRelativeTime = (dateTimeStr) => {
+    if (!dateTimeStr) return "N/A";
+    const now = new Date();
+    const then = new Date(dateTimeStr);
+    const diff = now - then;
+    const diffSeconds = Math.floor(diff / 1000);
+    if (diffSeconds < 60) return `${diffSeconds} second${diffSeconds !== 1 ? "s" : ""} ago`;
+    const diffMinutes = Math.floor(diff / (1000 * 60));
+    if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
+    const diffHours = Math.floor(diff / (1000 * 60 * 60));
+    if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
+    const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+    return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
+  };
+
   const managers = workers.filter((worker) => worker.role === "MANAGER");
   const kitchenStaff = workers.filter(
     (worker) => worker.role === "KITCHEN_STAFF"
   );
   const waiters = workers.filter((worker) => worker.role === "WAITER");
 
-  const renderOrdersTable = () => (
-    <div>
-      <h2>Orders In Progress</h2>
-      <table className="dashboard-table">
-        <thead>
-          <tr>
-            <th>Order ID</th>
-            <th>Status</th>
-            <th>Placed Time</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.length > 0 ? (
-            orders.map((order, index) => (
-              <tr key={order.orderId} style={{ backgroundColor: index % 2 === 0 ? "#ecf0f1" : "white" }}>
-                <td>{order.orderId}</td>
-                <td>{order.status}</td>
-                <td>{new Date(order.createdAt).toLocaleString()}</td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="3">No orders in progress</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
-  );
-
   const renderWaiterRequestTable = () => (
     <div>
       <h2>Waiter Requests</h2>
-      <table className="dashboard-table">
-        <thead>
-          <tr>
-            <th>Request ID</th>
-            <th>Table Number</th>
-            <th>Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {waiterRequests.length > 0 ? (
-            waiterRequests.map((request, index) => (
-              <tr key={request.id} style={{ backgroundColor: index % 2 === 0 ? "#ecf0f1" : "white" }}>
-                <td>{request.id}</td>
-                <td>{request.tableNumber}</td>
-                <td>{request.status}</td>
-              </tr>
-            ))
-          ) : (
-            <tr>
-              <td colSpan="3">No active waiter requests</td>
-            </tr>
-          )}
-        </tbody>
-      </table>
+      {waiterRequests.length > 0 ? (
+        <ul>
+          {waiterRequests
+            .filter((req) => req.waiterUsername !== currentManagerName) 
+            .map((request) => (
+              <li key={request.id} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
+                <strong>Request ID:</strong> {request.id} <br />
+                <strong>Waiter:</strong> {request.waiterUsername} <br />
+                <strong>Active:</strong> {request.active ? "Yes" : "No"} <br />
+                {request.active && (
+                  <button
+                    onClick={() => clearRequest(request.id)} 
+                    style={{
+                      backgroundColor: "green",
+                      color: "white",
+                      padding: "8px 16px",
+                      border: "none",
+                      borderRadius: "5px",
+                      cursor: "pointer",
+                      marginTop: "10px",
+                    }}
+                  >
+                    Mark as Done
+                  </button>
+                )}
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <p>No active requests.</p>
+      )}
     </div>
   );
-  
+
+  // Render the workers table (Managers, Kitchen Staff, and Waiters)
   const renderTable = (title, data) => (
     <div>
       <h2>{title}</h2>
@@ -197,10 +208,7 @@ const ManagerDashboard = () => {
               >
                 <td>{worker.id}</td>
                 <td>{worker.username}</td>
-                <td>
-                  {worker.role[0] +
-                    worker.role.substring(1).toLowerCase().replace("_", " ")}
-                </td>
+                <td>{worker.role[0] + worker.role.substring(1).toLowerCase().replace("_", " ")}</td>
                 <td>
                   <button
                     className="delete-button"
@@ -213,7 +221,7 @@ const ManagerDashboard = () => {
             ))
           ) : (
             <tr>
-              <td>No {title.toLowerCase()} found</td>
+              <td colSpan="4">No {title.toLowerCase()} found</td>
             </tr>
           )}
         </tbody>
@@ -239,8 +247,67 @@ const ManagerDashboard = () => {
       {renderTable("Managers", managers)}
       {renderTable("Kitchen Staff", kitchenStaff)}
       {renderTable("Waiters", waiters)}
-      {renderOrdersTable()} 
-      {renderWaiterRequestTable()} 
+
+      <h2>Orders</h2>
+      {orders.length > 0 ? (
+        orders.map((order) => {
+          const orderTime = orderTimes[order.orderId];
+          const isExpanded = expandedOrder === order.orderId;
+
+          const cancelOrClearButton =
+            order.status === "CANCELLED" || order.status === "COMPLETED" ? (
+              <button
+                onClick={() => handleClearOrder(order.orderId)}
+                style={{
+                  backgroundColor: "green",
+                  color: "white",
+                  padding: "8px 16px",
+                  border: "none",
+                  borderRadius: "5px",
+                  cursor: "pointer",
+                  marginLeft: "10px",
+                }}
+              >
+                Clear Order
+              </button>
+            ) : (
+              <button
+                onClick={() => handleCancelOrder(order.orderId)}
+                style={{
+                  backgroundColor: "red",
+                  color: "white",
+                  padding: "8px 16px",
+                  border: "none",
+                  borderRadius: "5px",
+                  cursor: "pointer",
+                  marginLeft: "10px",
+                }}
+              >
+                Cancel Order
+              </button>
+            );
+
+          return (
+            <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
+              <p>
+                <strong>Order #{order.orderId}</strong> - Status: {order.status}
+                {order.orderReady && (
+                  <span style={{ color: "green", marginLeft: "10px", fontWeight: "bold" }}>
+                    (Ready)
+                  </span>
+                )}
+              </p>
+              <div>
+                {cancelOrClearButton}
+              </div>
+            </div>
+          );
+        })
+      ) : (
+        <p>No orders available.</p>
+      )}
+
+      {renderWaiterRequestTable()}
     </div>
   );
 };
