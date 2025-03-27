@@ -51,13 +51,19 @@ const ManagerDashboard = () => {
         await Promise.all(
           allOrders.map(async (order) => {
             try {
-              const res = await fetch(`http://localhost:8080/api/order-times/${order.orderId}`);
+              const res = await fetch(
+                `http://localhost:8080/api/order-times/${order.orderId}`
+              );
               if (res.ok) {
                 const timeData = await res.json();
                 times[order.orderId] = timeData;
               }
             } catch (err) {
-              console.error("Error fetching order time for order", order.orderId, err);
+              console.error(
+                "Error fetching order time for order",
+                order.orderId,
+                err
+              );
             }
           })
         );
@@ -70,7 +76,9 @@ const ManagerDashboard = () => {
 
   const fetchWaiterRequests = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/waiter-requests/active");
+      const response = await fetch(
+        "http://localhost:8080/api/waiter-requests/active"
+      );
       if (response.ok) {
         const data = await response.json();
         setWaiterRequests(data);
@@ -85,25 +93,30 @@ const ManagerDashboard = () => {
   };
 
   const handleDelete = async (workerId) => {
-    try {
-      const response = await fetch(
-        `http://localhost:8080/api/auth/delete/${workerId}`,
-        {
-          method: "DELETE",
-        }
-      );
-
-      if (response.ok) {
-        const updatedWorkers = workers.filter(
-          (worker) => worker.id !== workerId
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this worker?"
+    );
+    if (confirmDelete) {
+      try {
+        const response = await fetch(
+          `http://localhost:8080/api/auth/delete/${workerId}`,
+          {
+            method: "DELETE",
+          }
         );
-        setWorkers(updatedWorkers);
-        sessionStorage.setItem("workers", JSON.stringify(updatedWorkers));
-      } else {
-        console.error("Failed to delete worker");
+
+        if (response.ok) {
+          const updatedWorkers = workers.filter(
+            (worker) => worker.id !== workerId
+          );
+          setWorkers(updatedWorkers);
+          sessionStorage.setItem("workers", JSON.stringify(updatedWorkers));
+        } else {
+          console.error("Failed to delete worker");
+        }
+      } catch (error) {
+        console.error("Error deleting worker: ", error);
       }
-    } catch (error) {
-      console.error("Error deleting worker: ", error);
     }
   };
 
@@ -124,11 +137,14 @@ const ManagerDashboard = () => {
     const then = new Date(dateTimeStr);
     const diff = now - then;
     const diffSeconds = Math.floor(diff / 1000);
-    if (diffSeconds < 60) return `${diffSeconds} second${diffSeconds !== 1 ? "s" : ""} ago`;
+    if (diffSeconds < 60)
+      return `${diffSeconds} second${diffSeconds !== 1 ? "s" : ""} ago`;
     const diffMinutes = Math.floor(diff / (1000 * 60));
-    if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
+    if (diffMinutes < 60)
+      return `${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
     const diffHours = Math.floor(diff / (1000 * 60 * 60));
-    if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
+    if (diffHours < 24)
+      return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
     const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
     return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
   };
@@ -145,15 +161,22 @@ const ManagerDashboard = () => {
       {waiterRequests.length > 0 ? (
         <ul>
           {waiterRequests
-            .filter((req) => req.waiterUsername !== currentManagerName) 
+            .filter((req) => req.waiterUsername !== currentManagerName)
             .map((request) => (
-              <li key={request.id} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
+              <li
+                key={request.id}
+                style={{
+                  marginBottom: "1rem",
+                  border: "1px solid #ccc",
+                  padding: "1rem",
+                }}
+              >
                 <strong>Request ID:</strong> {request.id} <br />
                 <strong>Waiter:</strong> {request.waiterUsername} <br />
                 <strong>Active:</strong> {request.active ? "Yes" : "No"} <br />
                 {request.active && (
                   <button
-                    onClick={() => clearRequest(request.id)} 
+                    onClick={() => clearRequest(request.id)}
                     style={{
                       backgroundColor: "green",
                       color: "white",
@@ -208,7 +231,10 @@ const ManagerDashboard = () => {
               >
                 <td>{worker.id}</td>
                 <td>{worker.username}</td>
-                <td>{worker.role[0] + worker.role.substring(1).toLowerCase().replace("_", " ")}</td>
+                <td>
+                  {worker.role[0] +
+                    worker.role.substring(1).toLowerCase().replace("_", " ")}
+                </td>
                 <td>
                   <button
                     className="delete-button"
@@ -288,18 +314,29 @@ const ManagerDashboard = () => {
             );
 
           return (
-            <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
+            <div
+              key={order.orderId}
+              style={{
+                marginBottom: "1rem",
+                border: "1px solid #ccc",
+                padding: "1rem",
+              }}
+            >
               <p>
                 <strong>Order #{order.orderId}</strong> - Status: {order.status}
                 {order.orderReady && (
-                  <span style={{ color: "green", marginLeft: "10px", fontWeight: "bold" }}>
+                  <span
+                    style={{
+                      color: "green",
+                      marginLeft: "10px",
+                      fontWeight: "bold",
+                    }}
+                  >
                     (Ready)
                   </span>
                 )}
               </p>
-              <div>
-                {cancelOrClearButton}
-              </div>
+              <div>{cancelOrClearButton}</div>
             </div>
           );
         })
