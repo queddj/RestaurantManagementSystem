@@ -25,21 +25,37 @@ const WaiterDashboard = () => {
       const response = await fetch("http://localhost:8080/api/orders/all");
       if (response.ok) {
         const allOrders = await response.json();
-        setOrders(allOrders);
+        const waiterId = localStorage.getItem("workerId");
+
+        const filteredOrders = allOrders.filter((order) => {
+          if (order.waiter == null) return true;
+          return String(order.waiter.id) === String(waiterId);
+        });
+
+        console.log(filteredOrders);
+        setOrders(filteredOrders);
+
         const times = {};
         await Promise.all(
-          allOrders.map(async (order) => {
+          filteredOrders.map(async (order) => {
             try {
-              const res = await fetch(`http://localhost:8080/api/order-times/${order.orderId}`);
+              const res = await fetch(
+                `http://localhost:8080/api/order-times/${order.orderId}`
+              );
               if (res.ok) {
                 const timeData = await res.json();
                 times[order.orderId] = timeData;
               }
             } catch (err) {
-              console.error("Error fetching order time for order", order.orderId, err);
+              console.error(
+                "Error fetching order time for order",
+                order.orderId,
+                err
+              );
             }
           })
         );
+
         setOrderTimes(times);
       }
     } catch (error) {
@@ -49,7 +65,9 @@ const WaiterDashboard = () => {
 
   const fetchActiveRequests = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/waiter-requests/active");
+      const response = await fetch(
+        "http://localhost:8080/api/waiter-requests/active"
+      );
       if (response.ok) {
         const data = await response.json();
         setActiveRequests(data);
@@ -65,7 +83,9 @@ const WaiterDashboard = () => {
       return;
     }
     try {
-      const response = await fetch(`http://localhost:8080/api/order-items/${orderId}`);
+      const response = await fetch(
+        `http://localhost:8080/api/order-items/${orderId}`
+      );
       if (response.ok) {
         const items = await response.json();
         setOrderItems((prev) => ({ ...prev, [orderId]: items }));
@@ -80,9 +100,12 @@ const WaiterDashboard = () => {
 
   const handleWaiterConfirm = async (orderId) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/orders/confirm/waiter/${orderId}`, {
-        method: "PUT",
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/orders/confirm/waiter/${orderId}`,
+        {
+          method: "PUT",
+        }
+      );
       if (response.ok) {
         fetchOrders();
       } else {
@@ -95,9 +118,12 @@ const WaiterDashboard = () => {
 
   const handleCompleteOrder = async (orderId) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/orders/complete/${orderId}`, {
-        method: "PUT",
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/orders/complete/${orderId}`,
+        {
+          method: "PUT",
+        }
+      );
       if (response.ok) {
         fetchOrders();
       } else {
@@ -110,9 +136,12 @@ const WaiterDashboard = () => {
 
   const handleCancelOrder = async (orderId) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/orders/cancel/${orderId}`, {
-        method: "PUT",
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/orders/cancel/${orderId}`,
+        {
+          method: "PUT",
+        }
+      );
       if (response.ok) {
         fetchOrders();
       } else {
@@ -125,9 +154,12 @@ const WaiterDashboard = () => {
 
   const handleClearOrder = async (orderId) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/orders/${orderId}`, {
-        method: "DELETE",
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/orders/${orderId}`,
+        {
+          method: "DELETE",
+        }
+      );
       if (response.ok) {
         fetchOrders();
       } else {
@@ -139,13 +171,18 @@ const WaiterDashboard = () => {
   };
 
   const handleCancelAllOrders = async () => {
-    const confirmCancelAll = window.confirm("Are you sure you want to cancel all orders?");
+    const confirmCancelAll = window.confirm(
+      "Are you sure you want to cancel all orders?"
+    );
     if (confirmCancelAll) {
       for (const order of orders) {
         if (order.status !== "CANCELLED") {
-          await fetch(`http://localhost:8080/api/orders/cancel/${order.orderId}`, {
-            method: "PUT",
-          });
+          await fetch(
+            `http://localhost:8080/api/orders/cancel/${order.orderId}`,
+            {
+              method: "PUT",
+            }
+          );
         }
       }
       fetchOrders();
@@ -153,11 +190,15 @@ const WaiterDashboard = () => {
   };
 
   const handleClearAllOrders = async () => {
-    const confirmClearAll = window.confirm("Are you sure you want to clear all orders?");
+    const confirmClearAll = window.confirm(
+      "Are you sure you want to clear all orders?"
+    );
     if (confirmClearAll) {
       for (const order of orders) {
         if (order.status === "CANCELLED" || order.status === "COMPLETED") {
-          await fetch(`http://localhost:8080/api/orders/${order.orderId}`, { method: "DELETE" });
+          await fetch(`http://localhost:8080/api/orders/${order.orderId}`, {
+            method: "DELETE",
+          });
         }
       }
       fetchOrders();
@@ -175,9 +216,12 @@ const WaiterDashboard = () => {
       }
     } else {
       try {
-        const response = await fetch(`http://localhost:8080/api/orders/${orderId}/items/${orderItemId}`, {
-          method: "DELETE",
-        });
+        const response = await fetch(
+          `http://localhost:8080/api/orders/${orderId}/items/${orderItemId}`,
+          {
+            method: "DELETE",
+          }
+        );
         if (response.ok) {
           setOrderItems((prev) => {
             const updated = { ...prev };
@@ -205,14 +249,17 @@ const WaiterDashboard = () => {
     }
 
     try {
-      const response = await fetch("http://localhost:8080/api/waiter-requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          orderId: orderId,
-          waiterUsername: currentWaiterName,
-        }),
-      });
+      const response = await fetch(
+        "http://localhost:8080/api/waiter-requests",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: orderId,
+            waiterUsername: currentWaiterName,
+          }),
+        }
+      );
       if (response.ok) {
         fetchActiveRequests();
       } else {
@@ -226,9 +273,12 @@ const WaiterDashboard = () => {
   // Cancel an existing help request for a specific order.
   const handleCancelHelpRequest = async (requestId) => {
     try {
-      await fetch(`http://localhost:8080/api/waiter-requests/clear/${requestId}`, {
-        method: "PUT",
-      });
+      await fetch(
+        `http://localhost:8080/api/waiter-requests/clear/${requestId}`,
+        {
+          method: "PUT",
+        }
+      );
       fetchActiveRequests();
     } catch (error) {
       console.error("Error canceling help request:", error);
@@ -252,11 +302,14 @@ const WaiterDashboard = () => {
     const then = new Date(dateTimeStr);
     const diff = now - then;
     const diffSeconds = Math.floor(diff / 1000);
-    if (diffSeconds < 60) return `${diffSeconds} second${diffSeconds !== 1 ? "s" : ""} ago`;
+    if (diffSeconds < 60)
+      return `${diffSeconds} second${diffSeconds !== 1 ? "s" : ""} ago`;
     const diffMinutes = Math.floor(diff / (1000 * 60));
-    if (diffMinutes < 60) return `${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
+    if (diffMinutes < 60)
+      return `${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
     const diffHours = Math.floor(diff / (1000 * 60 * 60));
-    if (diffHours < 24) return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
+    if (diffHours < 24)
+      return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
     const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
     return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
   };
@@ -369,7 +422,10 @@ const WaiterDashboard = () => {
                 Mark as Delivered
               </button>
             );
-          } else if (order.status === "PENDING" || order.status === "CONFIRMED") {
+          } else if (
+            order.status === "PENDING" ||
+            order.status === "CONFIRMED"
+          ) {
             const label =
               order.status === "CONFIRMED" && !order.waiterConfirmed
                 ? "Confirm Order (Confirmed by kitchen staff)"
@@ -388,7 +444,11 @@ const WaiterDashboard = () => {
                         borderRadius: "5px",
                         marginRight: "10px",
                       }
-                    : { padding: "8px 16px", cursor: "pointer", marginRight: "10px" }
+                    : {
+                        padding: "8px 16px",
+                        cursor: "pointer",
+                        marginRight: "10px",
+                      }
                 }
               >
                 {order.waiterConfirmed ? "Order Confirmed" : label}
@@ -397,14 +457,29 @@ const WaiterDashboard = () => {
           }
 
           // Determine if a help request exists for this order.
-          const helpRequest = activeRequests.find((req) => req.orderId === order.orderId);
+          const helpRequest = activeRequests.find(
+            (req) => req.orderId === order.orderId
+          );
 
           return (
-            <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
+            <div
+              key={order.orderId}
+              style={{
+                marginBottom: "1rem",
+                border: "1px solid #ccc",
+                padding: "1rem",
+              }}
+            >
               <p>
                 <strong>Order #{order.orderId}</strong> - Status: {order.status}
                 {order.orderReady && (
-                  <span style={{ color: "green", marginLeft: "10px", fontWeight: "bold" }}>
+                  <span
+                    style={{
+                      color: "green",
+                      marginLeft: "10px",
+                      fontWeight: "bold",
+                    }}
+                  >
                     (Ready)
                   </span>
                 )}
@@ -413,11 +488,23 @@ const WaiterDashboard = () => {
                 {actionButton}
                 {cancelOrClearButton}
                 {helpRequest ? (
-                  <div style={{ display: "inline-block", marginLeft: "10px", color: "orange", fontWeight: "bold" }}>
+                  <div
+                    style={{
+                      display: "inline-block",
+                      marginLeft: "10px",
+                      color: "orange",
+                      fontWeight: "bold",
+                    }}
+                  >
                     {helpRequest.waiterUsername === currentWaiterName ? (
                       <>
                         Help requested by you{" "}
-                        <button onClick={() => handleCancelHelpRequest(helpRequest.id)} style={{ padding: "4px 8px", marginLeft: "5px" }}>
+                        <button
+                          onClick={() =>
+                            handleCancelHelpRequest(helpRequest.id)
+                          }
+                          style={{ padding: "4px 8px", marginLeft: "5px" }}
+                        >
                           Cancel Help
                         </button>
                       </>
@@ -442,44 +529,64 @@ const WaiterDashboard = () => {
                   </button>
                 )}
               </div>
-              <div style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#555" }}>
+              <div
+                style={{
+                  marginTop: "0.5rem",
+                  fontSize: "0.9rem",
+                  color: "#555",
+                }}
+              >
                 <p>
                   <em>Order Placed:</em>{" "}
-                  {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
+                  {orderTime
+                    ? getRelativeTime(orderTime.orderPlacedTime)
+                    : "Loading..."}
                 </p>
                 <p>
                   <em>Last Update:</em>{" "}
                   {orderTime
-                    ? `${getLastUpdateInfo(orderTime).description} - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}`
+                    ? `${
+                        getLastUpdateInfo(orderTime).description
+                      } - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}`
                     : "Loading..."}
                 </p>
               </div>
-              <button onClick={() => fetchOrderItems(order.orderId)} style={{ marginTop: "10px" }}>
+              <button
+                onClick={() => fetchOrderItems(order.orderId)}
+                style={{ marginTop: "10px" }}
+              >
                 {expandedOrder === order.orderId ? "Hide Items" : "View Items"}
               </button>
               {expandedOrder === order.orderId && (
                 <ul style={{ marginTop: "10px", paddingLeft: "20px" }}>
                   {orderItems[order.orderId]?.length > 0 ? (
                     orderItems[order.orderId].map((item, index) => (
-                      <li key={index} style={{ display: "flex", alignItems: "center" }}>
+                      <li
+                        key={index}
+                        style={{ display: "flex", alignItems: "center" }}
+                      >
                         <span style={{ marginRight: "10px" }}>
-                          {item.quantity}x {item.menuItem?.name || "Unknown item"}
+                          {item.quantity}x{" "}
+                          {item.menuItem?.name || "Unknown item"}
                         </span>
-                        {order.status !== "COMPLETED" && order.status !== "CANCELLED" && (
-                          <button
-                            onClick={() => handleDeleteOrderItem(order.orderId, item.id)}
-                            style={{
-                              backgroundColor: "red",
-                              color: "white",
-                              padding: "4px 8px",
-                              border: "none",
-                              borderRadius: "3px",
-                              cursor: "pointer",
-                            }}
-                          >
-                            Delete
-                          </button>
-                        )}
+                        {order.status !== "COMPLETED" &&
+                          order.status !== "CANCELLED" && (
+                            <button
+                              onClick={() =>
+                                handleDeleteOrderItem(order.orderId, item.id)
+                              }
+                              style={{
+                                backgroundColor: "red",
+                                color: "white",
+                                padding: "4px 8px",
+                                border: "none",
+                                borderRadius: "3px",
+                                cursor: "pointer",
+                              }}
+                            >
+                              Delete
+                            </button>
+                          )}
                       </li>
                     ))
                   ) : (
@@ -494,30 +601,32 @@ const WaiterDashboard = () => {
         <p>No orders available.</p>
       )}
 
-	  <h2>Active Waiter Requests</h2>
-	  {activeRequests.filter(req => req.waiterUsername !== currentWaiterName).length > 0 ? (
-	    <ul>
-	      {activeRequests
-	        .filter(req => req.waiterUsername !== currentWaiterName)
-	        .map((request) => (
-	          <li key={request.id}>
-	            {request.waiterUsername} (Order #{request.orderId}) needs help!
-	            <button onClick={() => clearRequest(request.id)}>
-	              Mark as Done
-	            </button>
-	          </li>
-	        ))}
-	    </ul>
-	  ) : (
-	    <p>No active requests.</p>
-	  )}
+      <h2>Active Waiter Requests</h2>
+      {activeRequests.filter((req) => req.waiterUsername !== currentWaiterName)
+        .length > 0 ? (
+        <ul>
+          {activeRequests
+            .filter((req) => req.waiterUsername !== currentWaiterName)
+            .map((request) => (
+              <li key={request.id}>
+                {request.waiterUsername} (Order #{request.orderId}) needs help!
+                <button onClick={() => clearRequest(request.id)}>
+                  Mark as Done
+                </button>
+              </li>
+            ))}
+        </ul>
+      ) : (
+        <p>No active requests.</p>
+      )}
 
-<style>{`
+      <style>
+        {`
   @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
     `}
-</style>
+      </style>
     </div>
   );
 };

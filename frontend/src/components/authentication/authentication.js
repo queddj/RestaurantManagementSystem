@@ -13,11 +13,15 @@ function Login({ handleLogin }) {
   const handleLoginClick = async (e) => {
     e.preventDefault();
     try {
-      const response = await axios.post("http://localhost:8080/api/auth/login", { username, password });
+      const response = await axios.post(
+        "http://localhost:8080/api/auth/login",
+        { username, password }
+      );
       if (response.data.success) {
         const { role } = response.data;
         localStorage.setItem("role", role);
         localStorage.setItem("username", username);
+        localStorage.setItem("workerId", response.data.workerID);
         handleLogin(role);
         navigate("/dashboard");
       } else {
@@ -62,11 +66,25 @@ function Login({ handleLogin }) {
       {/* Correct Navbar */}
       <nav className="navbar">
         <div className="navbar-container">
-          <a href="/" className="navbar-logo">Menu</a>
+          <a href="/" className="navbar-logo">
+            Menu
+          </a>
           <ul className="navbar-menu">
-            <li><a href="/" className="nav-link">Home</a></li>
-            <li><a href="/dashboard" className="nav-link">Dashboard</a></li>
-            <li><a href="/register" className="nav-link">Register</a></li>
+            <li>
+              <a href="/" className="nav-link">
+                Home
+              </a>
+            </li>
+            <li>
+              <a href="/dashboard" className="nav-link">
+                Dashboard
+              </a>
+            </li>
+            <li>
+              <a href="/register" className="nav-link">
+                Register
+              </a>
+            </li>
           </ul>
         </div>
       </nav>
@@ -78,13 +96,25 @@ function Login({ handleLogin }) {
           <form onSubmit={handleLoginClick}>
             <div className="form-group">
               <label>Username</label>
-              <input type="text" value={username} onChange={(e) => setUsername(e.target.value)} required />
+              <input
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
             </div>
             <div className="form-group">
               <label>Password</label>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
+              <input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+              />
             </div>
-            <button type="submit" className="btn">Login</button>
+            <button type="submit" className="btn">
+              Login
+            </button>
           </form>
           {errorMessage && <p className="error-message">{errorMessage}</p>}
 
@@ -92,7 +122,10 @@ function Login({ handleLogin }) {
             I am a new customer
           </button>
 
-          <button className="new-customer-btn" onClick={() => navigate("/register")}>
+          <button
+            className="new-customer-btn"
+            onClick={() => navigate("/register")}
+          >
             Create New User
           </button>
         </div>

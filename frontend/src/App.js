@@ -44,6 +44,7 @@ function App() {
     setIsLoggedIn(false);
     setUserRole("CUSTOMER");
     localStorage.setItem("role", "CUSTOMER");
+    localStorage.removeItem("workerId");
     sessionStorage.clear();
     window.location.reload();
   };
