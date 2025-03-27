@@ -9,9 +9,11 @@ import com.oaxaca.repositories.MenuItemRepository;
 import com.oaxaca.repositories.OrderItemRepository;
 import com.oaxaca.repositories.OrderRepository;
 import com.oaxaca.repositories.UserRepository;
+import com.oaxaca.repositories.RegisteredUserRepository;
 import com.oaxaca.services.OrderService;
 import com.oaxaca.services.OrderTimeService;
 import com.oaxaca.services.WaiterRequestService;
+import com.oaxaca.models.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +37,9 @@ public class OrderController {
 
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private RegisteredUserRepository registeredUserRepository;
     
     @Autowired
     private MenuItemRepository menuItemRepository;
@@ -56,16 +61,22 @@ public class OrderController {
             throw new RuntimeException("Missing userId in request");
         }
         int userId = (int) request.get("userId");
+        Long waiterId = ((Number) request.get("waiterId")).longValue();
         
         // Look up the user using the provided userId
         User user = userRepository.findById((long) userId)
-                .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+            .orElseThrow(() -> new RuntimeException("User not found: " + userId));
+
+        RegisteredUser waiter = registeredUserRepository.findById(waiterId)
+            .orElseThrow(() -> new RuntimeException("Waiter not found: " + waiterId));
 
         // Create order via service layer (handles OrderTime creation)
-        Order order = orderService.createNewOrder();
+        Order order = orderService.createNewOrder(waiterId);
         
         // Associate the order with the user that is placing the order
         order.setUser(user);
+        order.setWaiter(waiter);
+
         Order savedOrder = orderRepository.save(order);
         return ResponseEntity.ok(savedOrder.getOrderId());
     }

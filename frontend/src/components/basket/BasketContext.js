@@ -4,6 +4,7 @@ export const BasketContext = createContext();
 
 export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
+  const [selectedWaiter, setSelectedWaiter] = useState(null);
 
   // Load basket from localStorage when the app mounts
   useEffect(() => {
@@ -40,9 +41,12 @@ export const BasketProvider = ({ children }) => {
   // Remove item from basket
   const removeFromBasket = async (id) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/basket/remove/${id}`, {
-        method: "DELETE",
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/basket/remove/${id}`,
+        {
+          method: "DELETE",
+        }
+      );
       if (!response.ok) {
         console.error("Failed to remove item from backend");
         return;
@@ -61,12 +65,19 @@ export const BasketProvider = ({ children }) => {
       if (!userId) {
         throw new Error("User ID not found. Please log in again.");
       }
-      
+
+      if (!selectedWaiter) {
+        throw new Error("Please select a waiter before submitting the order");
+      }
+
       // Send userId in the request payload to create the order
       const orderResponse = await fetch("http://localhost:8080/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId: Number(userId) }),
+        body: JSON.stringify({
+          userId: Number(userId),
+          waiterId: selectedWaiter.id,
+        }),
       });
 
       if (!orderResponse.ok) throw new Error("Failed to create order");
@@ -85,14 +96,20 @@ export const BasketProvider = ({ children }) => {
 
       console.log("Order Items Payload:", orderItems);
 
-      const itemsResponse = await fetch(`http://localhost:8080/api/orders/${orderId}/items`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(orderItems),
-      });
+      const itemsResponse = await fetch(
+        `http://localhost:8080/api/orders/${orderId}/items`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(orderItems),
+        }
+      );
 
       if (!itemsResponse.ok) {
-        console.error("Failed to add items to order:", await itemsResponse.json());
+        console.error(
+          "Failed to add items to order:",
+          await itemsResponse.json()
+        );
         throw new Error("Failed to add items to order");
       }
 
@@ -120,6 +137,8 @@ export const BasketProvider = ({ children }) => {
         removeFromBasket,
         clearBasket,
         confirmOrder,
+        selectedWaiter,
+        setSelectedWaiter,
       }}
     >
       {children}

@@ -45,6 +45,10 @@ public class Order {
     @Column(name = "order_ready", nullable = false)
     private boolean orderReady = false;
 
+    @ManyToOne
+    @JoinColumn(name = "waiter_id", nullable = false)
+    private RegisteredUser waiter;
+
     // Getters and Setters
     public Long getOrderId() {
         return orderId;
@@ -89,4 +93,12 @@ public class Order {
 
     public boolean getOrderReady() { return orderReady; }
     public void setOrderReady(boolean orderReady) { this.orderReady = orderReady; }
+
+    public RegisteredUser getWaiter() {
+        return waiter;
+    }
+
+    public void setWaiter(RegisteredUser waiter) {
+        this.waiter = waiter;
+    }
 }

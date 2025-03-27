@@ -5,6 +5,8 @@ import com.oaxaca.models.OrderStatus;
 import com.oaxaca.models.OrderTime;
 import com.oaxaca.repositories.OrderRepository;
 import com.oaxaca.repositories.OrderTimeRepository;
+import com.oaxaca.repositories.RegisteredUserRepository;
+import com.oaxaca.models.*;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -22,11 +24,18 @@ public class OrderService {
     @Autowired
     private OrderTimeService orderTimeService;
 
+    @Autowired
+    private RegisteredUserRepository registeredUserRepository;
+
     // Create a new order (no user/kitchen staff required currently)
     @Transactional
-    public Order createNewOrder() {
+    public Order createNewOrder(Long waiterId) {
+        RegisteredUser waiter = registeredUserRepository.findById(waiterId)
+        .orElseThrow(() -> new RuntimeException("Waiter not found!"));
+
         Order order = new Order();
         order.setStatus(OrderStatus.PENDING);
+        order.setWaiter(waiter);
         
         Order savedOrder = orderRepository.save(order);
         
