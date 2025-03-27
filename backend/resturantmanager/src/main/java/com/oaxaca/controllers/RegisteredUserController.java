@@ -57,6 +57,7 @@ public class RegisteredUserController {
             if (PasswordUtils.checkPassword(password, user.getPassword())) {
                 response.put("success", true);
                 response.put("role", user.getRole());
+                response.put("workerID", user.getId());
                 return response;
             } else {
                 response.put("success", false);
