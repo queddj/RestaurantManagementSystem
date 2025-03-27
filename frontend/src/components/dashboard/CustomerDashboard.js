@@ -4,7 +4,8 @@ const CustomerDashboard = () => {
   const [callingWaiter, setCallingWaiter] = useState(false);
   const [userId, setUserId] = useState(null);
   const [orderId, setOrderId] = useState(null);
-  const [orderStatus, setOrderStatus] = useState("");
+  const [userOrders, setUserOrders] = useState([]);
+  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [cardDetails, setCardDetails] = useState({
     number: "",
@@ -32,10 +33,11 @@ const CustomerDashboard = () => {
     };
 
     fetchWaiters();
-    setUserId(localStorage.getItem("userId")); // Retrieve userId
-    setOrderId(localStorage.getItem("orderId")); // Retrieve orderId
-
-    fetch("http://localhost:8080/api/auth/all");
+    const storedUserId = localStorage.getItem("userId");
+    const storedOrderId = localStorage.getItem("orderId");
+    
+    if (storedUserId) setUserId(storedUserId);
+    if (storedOrderId) setOrderId(storedOrderId);
   }, []);
 
   const callWaiter = async () => {
@@ -68,28 +70,28 @@ const CustomerDashboard = () => {
   };
 
   const trackOrder = async () => {
-    if (!orderId) {
-      alert("No order found. Please place an order first.");
+    if (!userId) {
+      alert("No user ID found. Please log in again.");
       return;
     }
 
+    setIsLoadingOrders(true);
+    
     try {
-      const response = await fetch(
-        `http://localhost:8080/api/orders/track/${orderId}`
-      );
-      if (!response.ok) throw new Error("Failed to fetch order status.");
-
-      const data = await response.json();
-      if (data.length === 0) {
+      const response = await fetch(`http://localhost:8080/api/orders/user/${userId}`);
+      if (!response.ok) throw new Error("Failed to fetch orders");
+      
+      const orders = await response.json();
+      setUserOrders(orders);
+      
+      if (orders.length === 0) {
         alert("No orders found for this user.");
-        return;
       }
-
-      const order = data[0];
-      setOrderStatus(`Order ${order.orderId} is currently ${order.status}.`);
     } catch (error) {
-      console.error("Error tracking order:", error);
-      alert("Error fetching order status.");
+      console.error("Error tracking orders:", error);
+      alert("Error fetching order history");
+    } finally {
+      setIsLoadingOrders(false);
     }
   };
 
@@ -150,14 +152,37 @@ const CustomerDashboard = () => {
           {callingWaiter ? "Calling Waiter..." : "Call Waiter"}
         </button>
         <button onClick={() => setShowPaymentModal(true)}>Pay Bill</button>
+        <button onClick={trackOrder} disabled={isLoadingOrders}>
+          {isLoadingOrders ? "Loading Orders..." : "Track My Orders"}
+        </button>
 
-        {orderStatus && (
-          <p>
-            <strong>Order Status:</strong> {orderStatus}
-          </p>
-        )}
-        <button onClick={trackOrder}>Track My Order</button>
+        <div className="orders-list">
+          {isLoadingOrders ? (
+            <p>Loading orders...</p>
+          ) : userOrders.length > 0 ? (
+            userOrders.map((order) => (
+              <div key={order.orderId} className="order-card">
+                <h3>Order #{order.orderId}</h3>
+                <p>Status: {order.status}</p>
+                <p>Placed: {new Date(order.createdAt).toLocaleString()}</p>
+                {order.orderTime && (
+                  <div className="timeline">
+                    <p>Confirmed: {order.orderTime.orderConfirmedTime ? 
+                      new Date(order.orderTime.orderConfirmedTime).toLocaleTimeString() : 'Pending'}
+                    </p>
+                    <p>Completed: {order.orderTime.orderDeliveredTime ? 
+                      new Date(order.orderTime.orderDeliveredTime).toLocaleTimeString() : 'Not yet'}
+                    </p>
+                  </div>
+                )}
+              </div>
+            ))
+          ) : (
+            <p>No orders found. Place an order first!</p>
+          )}
+        </div>
       </div>
+
       {showPaymentModal && (
         <div
           style={{
@@ -354,10 +379,8 @@ const CustomerDashboard = () => {
         }
 
         .dashboard-container {
-          
           padding: 40px;
           border-radius: 6px;
-          
           text-align: center;
           width: 350px;
           margin-top: 30px;
@@ -366,7 +389,7 @@ const CustomerDashboard = () => {
         .dashboard-title {
           font-size: 36px;
           font-weight: 700;
-          color:rgb(224, 221, 213);
+          color: rgb(224, 221, 213);
           margin-bottom: 20px;
         }
 
@@ -380,11 +403,56 @@ const CustomerDashboard = () => {
           cursor: pointer;
           border: none;
           margin-top: 15px;
+          transition: all 0.3s ease;
         }
 
         button:hover {
           background-color: #102770;
           color: #ffeba7;
+        }
+
+        button:disabled {
+          background-color: #3d3e4c;
+          color: #6c6d7a;
+          cursor: not-allowed;
+        }
+
+        .orders-list {
+          margin-top: 20px;
+          width: 100%;
+          max-width: 600px;
+        }
+
+        .order-card {
+          background: #2a2b38;
+          padding: 15px;
+          border-radius: 8px;
+          margin-bottom: 15px;
+          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+          text-align: left;
+        }
+
+        .order-card h3 {
+          color: #ffeba7;
+          margin-bottom: 10px;
+          font-size: 1.2em;
+        }
+
+        .order-card p {
+          margin: 5px 0;
+          color: #c4c3ca;
+        }
+
+        .timeline {
+          margin-top: 10px;
+          padding-top: 10px;
+          border-top: 1px solid #3d3e4c;
+        }
+
+        .timeline p {
+          font-size: 0.9em;
+          color: #a0a1b5;
+          margin: 5px 0;
         }
       `}</style>
     </div>

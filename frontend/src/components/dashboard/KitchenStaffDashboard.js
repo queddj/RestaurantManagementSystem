@@ -13,7 +13,7 @@ const KitchenStaffDashboard = () => {
   // Fetch all orders and their corresponding order times
   const fetchOrders = async () => {
     try {
-      const response = await fetch("http://localhost:8080/api/orders");
+      const response = await fetch("http://localhost:8080/api/orders/all");
       if (response.ok) {
         const allOrders = await response.json();
         setOrders(allOrders);
@@ -124,77 +124,145 @@ const KitchenStaffDashboard = () => {
   };
 
   return (
-    <div>
-      <h1>Kitchen Staff Dashboard</h1>
-      
-      {/* Orders Section */}
-      <h2>Orders</h2>
-      {orders.length > 0 ? (
-        orders.map((order) => {
-          let actionButton = null;
-          if (order.status === "PENDING" || order.status === "CONFIRMED") {
-            const label = order.status === "CONFIRMED" && !order.kitchenConfirmed
-              ? "Confirm Order (Confirmed by waiters)"
-              : "Confirm Order";
-            actionButton = (
-              <button
-                onClick={() => handleKitchenConfirm(order.orderId)}
-                disabled={order.kitchenConfirmed}
-                style={
-                  order.kitchenConfirmed
-                    ? { backgroundColor: "grey", cursor: "not-allowed", padding: "8px 16px", border: "none", borderRadius: "5px" }
-                    : { padding: "8px 16px", cursor: "pointer" }
-                }
-              >
-                {order.kitchenConfirmed ? "Order Confirmed" : label}
-              </button>
-            );
-          }
+    <div className="dashboard-main">
+      {/* Navbar */}
+      <nav
+        style={{
+          backgroundColor: "#1f2029",
+          padding: "15px",
+          color: "white",
+          textAlign: "center",
+        }}
+      >
+        <h1 className="dashboard-title">Kitchen Staff Dashboard</h1>
+      </nav>
 
-          // Add Notify Waiters button if order is IN_PROGRESS and not yet marked ready
-          let notifyButton = null;
-          if (order.status === "IN_PROGRESS" && !order.orderReady) {
-            notifyButton = (
-              <button
-                onClick={() => handleNotifyReady(order.orderId)}
-                style={{ padding: "8px 16px", marginLeft: "10px", cursor: "pointer" }}
-              >
-                Notify Waiters
-              </button>
-            );
-          }
+      <div className="dashboard-container">
+        <h2>Active Orders</h2>
+        {orders.length > 0 ? (
+          orders.map((order) => {
+            let actionButton = null;
+            if (order.status === "PENDING" || order.status === "CONFIRMED") {
+              const label = order.status === "CONFIRMED" && !order.kitchenConfirmed
+                ? "Confirm Order (Confirmed by waiters)"
+                : "Confirm Order";
+              actionButton = (
+                <button
+                  onClick={() => handleKitchenConfirm(order.orderId)}
+                  disabled={order.kitchenConfirmed}
+                  style={
+                    order.kitchenConfirmed
+                      ? {
+                          backgroundColor: "grey",
+                          cursor: "not-allowed",
+                          padding: "8px 16px",
+                          border: "none",
+                          borderRadius: "5px"
+                        }
+                      : {
+                          padding: "8px 16px",
+                          cursor: "pointer",
+                          backgroundColor: "#ffeba7",
+                          color: "#102770"
+                        }
+                  }
+                >
+                  {order.kitchenConfirmed ? "Order Confirmed" : label}
+                </button>
+              );
+            }
 
-          const orderTime = orderTimes[order.orderId];
-          return (
-            <div key={order.orderId} style={{ marginBottom: "1rem", border: "1px solid #ccc", padding: "1rem" }}>
-              <p>
-                <strong>Order #{order.orderId}</strong> - Status: {order.status}
-                {order.orderReady && (
-                  <span style={{ color: "green", marginLeft: "10px", fontWeight: "bold" }}>
-                    (Ready)
-                  </span>
-                )}
-              </p>
-              <div>
-                {actionButton}
-                {notifyButton}
-                {/* Kitchen staff should not see a cancel order button */}
-              </div>
-              <div style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#555" }}>
-                <p>
-                  <em>Order Placed:</em> {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
+            // Add Notify Waiters button if order is IN_PROGRESS and not yet marked ready
+            let notifyButton = null;
+            if (order.status === "IN_PROGRESS" && !order.orderReady) {
+              notifyButton = (
+                <button
+                  onClick={() => handleNotifyReady(order.orderId)}
+                  style={{
+                    padding: "8px 16px",
+                    marginLeft: "10px",
+                    cursor: "pointer",
+                    backgroundColor: "#4BB543",
+                    color: "white"
+                  }}
+                >
+                  Notify Waiters
+                </button>
+              );
+            }
+
+            const orderTime = orderTimes[order.orderId];
+            return (
+              <div 
+                key={order.orderId} 
+                style={{ 
+                  marginBottom: "1rem", 
+                  border: "1px solid #2a2b38", 
+                  padding: "1rem",
+                  backgroundColor: "#2a2b38",
+                  borderRadius: "8px"
+                }}
+              >
+                <p style={{ color: "#ffeba7", marginBottom: "0.5rem" }}>
+                  <strong>Order #{order.orderId}</strong> - Status: {order.status}
+                  {order.orderReady && (
+                    <span style={{ color: "#4BB543", marginLeft: "10px", fontWeight: "bold" }}>
+                      (Ready)
+                    </span>
+                  )}
                 </p>
-                <p>
-                  <em>Last Update:</em>{" "}
-                  {orderTime ? `${getLastUpdateInfo(orderTime).description} - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}` : "Loading..."}
-                </p>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  {actionButton}
+                  {notifyButton}
+                </div>
+                <div style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#c4c3ca" }}>
+                  <p>
+                    <em>Order Placed:</em>{" "}
+                    {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
+                  </p>
+                  <p>
+                    <em>Last Update:</em>{" "}
+                    {orderTime ? `${getLastUpdateInfo(orderTime).description} - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}` : "Loading..."}
+                  </p>
+                </div>
               </div>
-            </div>
-          );
-        })
-      ) : (
-        <p>No orders available.</p>
-      )}
+            );
+          })
+        ) : (
+          <p style={{ color: "#c4c3ca" }}>No orders available.</p>
+        )}
+      </div>
+
+      {/* Embedded CSS to match CustomerDashboard */}
+      <style>{`
+        @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
+
+        .dashboard-main {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          min-height: 100vh;
+        }
+
+        .dashboard-container {
+          padding: 20px;
+          width: 100%;
+          max-width: 800px;
+        }
+
+        button {
+          border-radius: 4px;
+          border: none;
+          font-weight: 600;
+          transition: all 0.3s ease;
+        }
+
+        button:hover {
+          opacity: 0.9;
+        }
+      `}</style>
     </div>
   );
 };
