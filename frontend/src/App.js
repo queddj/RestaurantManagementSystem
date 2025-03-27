@@ -7,9 +7,9 @@ import {
   useNavigate,
   Navigate,
 } from "react-router-dom";
-import { BasketProvider } from "./BasketContext";
+import { BasketProvider } from "./components/basket/BasketContext";
 import Menu from "./components/menu/Menu";
-import Basket from "./Basket";
+import Basket from "./components/basket/Basket";
 import Login from "./components/authentication/authentication";
 import WaiterDashboard from "./components/dashboard/WaiterDashboard";
 import KitchenDashboard from "./components/dashboard/KitchenStaffDashboard";
@@ -51,17 +51,37 @@ function App() {
   return (
     <BasketProvider>
       <Router>
-        <Navbar isLoggedIn={isLoggedIn} handleLogout={handleLogout} userRole={userRole} />
+        <Navbar
+          isLoggedIn={isLoggedIn}
+          handleLogout={handleLogout}
+          userRole={userRole}
+        />
         <Routes>
           <Route path="/" element={<Menu />} />
           <Route path="/basket" element={<Basket />} />
-          <Route path="/login" element={<LoginWithBypass handleLogin={handleLogin} />} />
+          <Route
+            path="/login"
+            element={<LoginWithBypass handleLogin={handleLogin} />}
+          />
           <Route path="/register" element={<Register />} />
-          {isLoggedIn && userRole === "WAITER" && <Route path="/dashboard" element={<WaiterDashboard />} />}
-          {isLoggedIn && userRole === "KITCHEN_STAFF" && <Route path="/dashboard" element={<KitchenDashboard />} />}
-          {userRole === "CUSTOMER" && <Route path="/dashboard" element={<CustomerDashboard />} />}
-          {isLoggedIn && userRole === "MANAGER" && <Route path="/dashboard" element={<ManagerDashboard />} />}
-          {!isLoggedIn && <Route path="/dashboard" element={<Navigate to="/login" replace />} />}
+          {isLoggedIn && userRole === "WAITER" && (
+            <Route path="/dashboard" element={<WaiterDashboard />} />
+          )}
+          {isLoggedIn && userRole === "KITCHEN_STAFF" && (
+            <Route path="/dashboard" element={<KitchenDashboard />} />
+          )}
+          {userRole === "CUSTOMER" && (
+            <Route path="/dashboard" element={<CustomerDashboard />} />
+          )}
+          {isLoggedIn && userRole === "MANAGER" && (
+            <Route path="/dashboard" element={<ManagerDashboard />} />
+          )}
+          {!isLoggedIn && (
+            <Route
+              path="/dashboard"
+              element={<Navigate to="/login" replace />}
+            />
+          )}
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Router>
@@ -73,9 +93,14 @@ function Navbar({ isLoggedIn, handleLogout, userRole }) {
   const navigate = useNavigate();
 
   return (
-    <nav className="navbar navbar-expand-lg navbar-dark bg-dark" style={{ padding: "10px" }}>
+    <nav
+      className="navbar navbar-expand-lg navbar-dark bg-dark"
+      style={{ padding: "10px" }}
+    >
       <div className="container-fluid">
-        <Link className="navbar-brand text-white" to="/">Menu</Link>
+        <Link className="navbar-brand text-white" to="/">
+          Menu
+        </Link>
         <button
           className="navbar-toggler"
           type="button"
@@ -90,28 +115,40 @@ function Navbar({ isLoggedIn, handleLogout, userRole }) {
         <div className="collapse navbar-collapse" id="navbarNav">
           <ul className="navbar-nav ms-auto">
             <li className="nav-item">
-              <Link className="nav-link text-white" to="/basket">Basket</Link>
+              <Link className="nav-link text-white" to="/basket">
+                Basket
+              </Link>
             </li>
             {userRole === "CUSTOMER" ? (
               localStorage.getItem("userId") ? (
                 <>
                   <li className="nav-item">
-                    <Link className="nav-link text-white" to="/dashboard">Dashboard</Link>
+                    <Link className="nav-link text-white" to="/dashboard">
+                      Dashboard
+                    </Link>
                   </li>
                   <li className="nav-item">
-                    <Link className="nav-link text-white" to="/login">Login</Link>
+                    <Link className="nav-link text-white" to="/login">
+                      Login
+                    </Link>
                   </li>
                 </>
               ) : (
                 <li className="nav-item">
-                  <Link className="nav-link text-white" to="/dashboard">Dashboard</Link>
+                  <Link className="nav-link text-white" to="/dashboard">
+                    Dashboard
+                  </Link>
                 </li>
               )
             ) : (
               <>
-                {(userRole === "WAITER" || userRole === "KITCHEN_STAFF" || userRole === "MANAGER") && (
+                {(userRole === "WAITER" ||
+                  userRole === "KITCHEN_STAFF" ||
+                  userRole === "MANAGER") && (
                   <li className="nav-item">
-                    <Link className="nav-link text-white" to="/dashboard">Dashboard</Link>
+                    <Link className="nav-link text-white" to="/dashboard">
+                      Dashboard
+                    </Link>
                   </li>
                 )}
                 <li className="nav-item">
@@ -141,7 +178,9 @@ function LoginWithBypass({ handleLogin }) {
       const response = await fetch("http://localhost:8080/api/users", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: `Guest_${Math.floor(Math.random() * 1000000)}` }),
+        body: JSON.stringify({
+          name: `Guest_${Math.floor(Math.random() * 1000000)}`,
+        }),
       });
       if (!response.ok) throw new Error("Failed to create customer");
       const responseData = await response.json();

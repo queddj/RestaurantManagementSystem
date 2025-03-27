@@ -3,9 +3,16 @@ import { BasketContext } from "./BasketContext";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import { Toast } from "bootstrap";
+import WaiterSelection from "./WaiterSelection";
 
 const Basket = () => {
-  const { basket, confirmOrder, removeFromBasket, clearBasket } = useContext(BasketContext);
+  const {
+    basket,
+    confirmOrder,
+    removeFromBasket,
+    clearBasket,
+    selectedWaiter,
+  } = useContext(BasketContext);
   const toastRef = useRef(null);
 
   const handleConfirmOrder = async () => {
@@ -19,11 +26,27 @@ const Basket = () => {
   };
 
   return (
-    <div style={{ maxWidth: "900px", margin: "auto", padding: "20px", textAlign: "center" }}>
+    <div
+      style={{
+        maxWidth: "900px",
+        margin: "auto",
+        padding: "20px",
+        textAlign: "center",
+      }}
+    >
       <h1 style={{ fontSize: "32px", fontWeight: "bold" }}>Basket</h1>
+
+      {/* Waiter Selection Component */}
+      <WaiterSelection />
+      {selectedWaiter && (
+        <div style={{ marginTop: "10px", fontSize: "18px", color: "green" }}>
+          <strong>Selected Waiter:</strong> {selectedWaiter.username}
+        </div>
+      )}
 
       <button
         onClick={handleConfirmOrder}
+        disabled={!selectedWaiter}
         style={{
           marginBottom: "10px",
           padding: "12px 20px",
@@ -55,10 +78,21 @@ const Basket = () => {
 
       {/* Bootstrap Toast */}
       <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: 11 }}>
-        <div ref={toastRef} className="toast hide" role="alert" aria-live="assertive" aria-atomic="true">
+        <div
+          ref={toastRef}
+          className="toast hide"
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+        >
           <div className="toast-header">
             <strong className="me-auto">Order Confirmation</strong>
-            <button type="button" className="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+            <button
+              type="button"
+              className="btn-close"
+              data-bs-dismiss="toast"
+              aria-label="Close"
+            ></button>
           </div>
           <div className="toast-body">Your order has been confirmed!</div>
         </div>
@@ -84,7 +118,8 @@ const Basket = () => {
               }}
             >
               <div>
-                <strong>{item.name ?? "Unknown Item"}</strong> - ${item.price.toFixed(2)} x {item.quantity}
+                <strong>{item.name ?? "Unknown Item"}</strong> - $
+                {item.price.toFixed(2)} x {item.quantity}
               </div>
 
               <button
@@ -105,18 +140,15 @@ const Basket = () => {
         </ul>
       )}
 
-<style>{`
+      <style>
+        {`
   @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
     `}
-</style>
+      </style>
     </div>
   );
 };
-
-
-
-
 
 export default Basket;
