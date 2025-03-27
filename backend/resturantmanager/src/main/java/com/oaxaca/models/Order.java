@@ -28,8 +28,7 @@ public class Order {
     private KitchenStaff kitchenStaff;
 
     @ManyToOne
-    @JoinColumn(name = "user_id")
-    @JsonIgnore
+    @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
     @OneToOne(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)  // Added orphanRemoval

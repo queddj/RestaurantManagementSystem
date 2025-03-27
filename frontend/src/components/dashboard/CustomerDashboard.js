@@ -4,8 +4,7 @@ const CustomerDashboard = () => {
   const [callingWaiter, setCallingWaiter] = useState(false);
   const [userId, setUserId] = useState(null);
   const [orderId, setOrderId] = useState(null);
-  const [userOrders, setUserOrders] = useState([]);
-  const [isLoadingOrders, setIsLoadingOrders] = useState(false);
+  const [orderStatus, setOrderStatus] = useState("");
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [cardDetails, setCardDetails] = useState({
     number: "",
@@ -15,29 +14,11 @@ const CustomerDashboard = () => {
   });
   const [isProcessing, setIsProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
-  const [waiters, setWaiters] = useState([]);
-  const [selectedWaiter, setSelectedWaiter] = useState("");
+  const [userOrders, setUserOrders] = useState([]);
 
   useEffect(() => {
-    const fetchWaiters = async () => {
-      try {
-        const response = await fetch("http://localhost:8080/api/auth/all");
-        if (!response.ok) throw new Error("Failed to fetch waiters");
-
-        const data = await response.json();
-        const waiterList = data.filter((user) => user.role === "WAITER");
-        setWaiters(waiterList);
-      } catch (error) {
-        console.error("Error fetching waiters", error);
-      }
-    };
-
-    fetchWaiters();
-    const storedUserId = localStorage.getItem("userId");
-    const storedOrderId = localStorage.getItem("orderId");
-    
-    if (storedUserId) setUserId(storedUserId);
-    if (storedOrderId) setOrderId(storedOrderId);
+    setUserId(localStorage.getItem("userId")); // Retrieve userId
+    setOrderId(localStorage.getItem("orderId")); // Retrieve orderId
   }, []);
 
   const callWaiter = async () => {
@@ -70,46 +51,71 @@ const CustomerDashboard = () => {
   };
 
   const trackOrder = async () => {
+    const userId = localStorage.getItem("userId");
     if (!userId) {
-      alert("No user ID found. Please log in again.");
+      alert("No user found. Please log in.");
       return;
     }
 
-    setIsLoadingOrders(true);
-    
     try {
-      const response = await fetch(`http://localhost:8080/api/orders/user/${userId}`);
-      if (!response.ok) throw new Error("Failed to fetch orders");
-      
-      const orders = await response.json();
-      setUserOrders(orders);
-      
-      if (orders.length === 0) {
-        alert("No orders found for this user.");
+      const response = await fetch(`http://localhost:8080/api/orders/all`);
+      if (!response.ok) throw new Error("Failed to fetch orders.");
+
+      const allOrders = await response.json();
+
+      // console.log(allOrders);
+
+      // const userOrders = allOrders.filter((order) => order.user.id === userId);
+      const userOrders = allOrders.filter(
+        (order) => order.user && String(order.user.id) === String(userId)
+      );
+
+      setUserOrders(userOrders);
+
+      console.log(userOrders);
+
+      if (!orderId && userOrders.length > 0) {
+        const initialOrderId = userOrders[0].orderId;
+        setOrderId(initialOrderId);
+        localStorage.setItem("orderId", initialOrderId);
+      }
+
+      console.log(orderId);
+      // Fetch the status of the selected order
+      const selectedOrder = userOrders.find(
+        (order) => String(order.orderId) === String(orderId)
+      );
+      // console.log(selectedOrder);
+      if (selectedOrder) {
+        setOrderStatus(
+          `Order ${selectedOrder.orderId} is currently ${selectedOrder.status}.`
+        );
+      } else {
+        alert("Selected order not found");
+
+        if (userOrders.length > 0) {
+          const firstOrderId = userOrders[0].orderId;
+          setOrderId(firstOrderId);
+          localStorage.setItem("orderId", firstOrderId);
+          setOrderStatus(
+            `Order ${firstOrderId} is currently ${userOrders[0].status}.`
+          );
+        }
       }
     } catch (error) {
-      console.error("Error tracking orders:", error);
-      alert("Error fetching order history");
-    } finally {
-      setIsLoadingOrders(false);
+      console.error("Error tracking order:", error);
+      alert("Error fetching order status.");
     }
   };
 
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
 
-    if (!selectedWaiter) {
-      alert("Please select the waiter who served you.");
-      return;
-    }
-
     setIsProcessing(true);
 
     setTimeout(() => {
       setIsProcessing(false);
       setPaymentSuccess(true);
-
-      console.log("Payment processed for waiter ID:", selectedWaiter);
 
       setTimeout(() => {
         setShowPaymentModal(false);
@@ -152,37 +158,14 @@ const CustomerDashboard = () => {
           {callingWaiter ? "Calling Waiter..." : "Call Waiter"}
         </button>
         <button onClick={() => setShowPaymentModal(true)}>Pay Bill</button>
-        <button onClick={trackOrder} disabled={isLoadingOrders}>
-          {isLoadingOrders ? "Loading Orders..." : "Track My Orders"}
-        </button>
 
-        <div className="orders-list">
-          {isLoadingOrders ? (
-            <p>Loading orders...</p>
-          ) : userOrders.length > 0 ? (
-            userOrders.map((order) => (
-              <div key={order.orderId} className="order-card">
-                <h3>Order #{order.orderId}</h3>
-                <p>Status: {order.status}</p>
-                <p>Placed: {new Date(order.createdAt).toLocaleString()}</p>
-                {order.orderTime && (
-                  <div className="timeline">
-                    <p>Confirmed: {order.orderTime.orderConfirmedTime ? 
-                      new Date(order.orderTime.orderConfirmedTime).toLocaleTimeString() : 'Pending'}
-                    </p>
-                    <p>Completed: {order.orderTime.orderDeliveredTime ? 
-                      new Date(order.orderTime.orderDeliveredTime).toLocaleTimeString() : 'Not yet'}
-                    </p>
-                  </div>
-                )}
-              </div>
-            ))
-          ) : (
-            <p>No orders found. Place an order first!</p>
-          )}
-        </div>
+        {orderStatus && (
+          <p>
+            <strong>Order Status:</strong> {orderStatus}
+          </p>
+        )}
+        <button onClick={trackOrder}>Track My Order</button>
       </div>
-
       {showPaymentModal && (
         <div
           style={{
@@ -297,32 +280,6 @@ const CustomerDashboard = () => {
                   />
                 </div>
 
-                <div style={{ marginBottom: "15px" }}>
-                  <label>Waiter Who Served You</label>
-                  <select
-                    value={selectedWaiter}
-                    onChange={(e) => setSelectedWaiter(e.target.value)}
-                    style={{
-                      width: "100%",
-                      padding: "10px",
-                      borderRadius: "4px",
-                      border: "none",
-                      marginTop: "5px",
-                    }}
-                    required
-                  >
-                    <option value="" disabled hidden>
-                      Select a Waiter
-                    </option>
-
-                    {waiters.map((waiter) => (
-                      <option key={waiter.id} value={waiter.id}>
-                        {waiter.username}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
                 <button
                   type="submit"
                   style={{
@@ -379,8 +336,10 @@ const CustomerDashboard = () => {
         }
 
         .dashboard-container {
+          
           padding: 40px;
           border-radius: 6px;
+          
           text-align: center;
           width: 350px;
           margin-top: 30px;
@@ -389,7 +348,7 @@ const CustomerDashboard = () => {
         .dashboard-title {
           font-size: 36px;
           font-weight: 700;
-          color: rgb(224, 221, 213);
+          color:rgb(224, 221, 213);
           margin-bottom: 20px;
         }
 
@@ -403,56 +362,11 @@ const CustomerDashboard = () => {
           cursor: pointer;
           border: none;
           margin-top: 15px;
-          transition: all 0.3s ease;
         }
 
         button:hover {
           background-color: #102770;
           color: #ffeba7;
-        }
-
-        button:disabled {
-          background-color: #3d3e4c;
-          color: #6c6d7a;
-          cursor: not-allowed;
-        }
-
-        .orders-list {
-          margin-top: 20px;
-          width: 100%;
-          max-width: 600px;
-        }
-
-        .order-card {
-          background: #2a2b38;
-          padding: 15px;
-          border-radius: 8px;
-          margin-bottom: 15px;
-          box-shadow: 0 2px 4px rgba(0,0,0,0.1);
-          text-align: left;
-        }
-
-        .order-card h3 {
-          color: #ffeba7;
-          margin-bottom: 10px;
-          font-size: 1.2em;
-        }
-
-        .order-card p {
-          margin: 5px 0;
-          color: #c4c3ca;
-        }
-
-        .timeline {
-          margin-top: 10px;
-          padding-top: 10px;
-          border-top: 1px solid #3d3e4c;
-        }
-
-        .timeline p {
-          font-size: 0.9em;
-          color: #a0a1b5;
-          margin: 5px 0;
         }
       `}</style>
     </div>
