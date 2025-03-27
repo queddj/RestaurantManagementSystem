@@ -5,6 +5,16 @@ const CustomerDashboard = () => {
   const [userId, setUserId] = useState(null);
   const [orderId, setOrderId] = useState(null);
   const [orderStatus, setOrderStatus] = useState("");
+  const [showPaymentModal, setShowPaymentModal] = useState(false);
+  const [cardDetails, setCardDetails] = useState({
+    number: '',
+    expiry: '',
+    cvc: '',
+    name: ''
+  });
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  
 
   useEffect(() => {
     setUserId(localStorage.getItem("userId")); // Retrieve userId
@@ -63,7 +73,38 @@ const CustomerDashboard = () => {
       alert("Error fetching order status.");
     }
   };
+  
+  const handlePaymentSubmit = async (e) => {
+    e.preventDefault();
+    setIsProcessing(true);
+    
+    
+    setTimeout(() => {
+      setIsProcessing(false);
+      setPaymentSuccess(true);
+      
+      
+      setTimeout(() => {
+        setShowPaymentModal(false);
+        setPaymentSuccess(false);
+        setCardDetails({
+          number: '',
+          expiry: '',
+          cvc: '',
+          name: ''
+        });
+      }, 2000);
+    }, 3000);
+  };
 
+  const handleInputChange = (e) => {
+    const { name, value } = e.target;
+    setCardDetails(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+  
   return (
     <div className="dashboard-main">
       {/* Navbar */}
@@ -79,11 +120,159 @@ const CustomerDashboard = () => {
         <button onClick={callWaiter} disabled={callingWaiter}>
           {callingWaiter ? "Calling Waiter..." : "Call Waiter"}
         </button>
-        <button onClick={() => alert("Pay Bill feature coming soon!")}>Pay Bill</button>
+       <button onClick={() => setShowPaymentModal(true)}>Pay Bill</button>
         
         {orderStatus && <p><strong>Order Status:</strong> {orderStatus}</p>}
-        <button onClick={trackOrder}>Track My Order</button>
+        <button onClick={trackOrder}>Track My Order</button>   
       </div>
+      {showPaymentModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: 'rgba(0,0,0,0.7)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            backgroundColor: '#2a2b38',
+            padding: '30px',
+            borderRadius: '10px',
+            width: '350px',
+            color: '#c4c3ca'
+          }}>
+            <h2 style={{ marginBottom: '20px', textAlign: 'center' }}>Payment Details</h2>
+            
+            {isProcessing ? (
+              <div style={{ textAlign: 'center' }}>
+                <p>Authorizing payment...</p>
+              </div>
+            ) : paymentSuccess ? (
+              <div style={{ textAlign: 'center', color: '#4BB543' }}>
+                <p>Payment accepted!</p>
+              </div>
+            ) : (
+              <form onSubmit={handlePaymentSubmit}>
+                <div style={{ marginBottom: '15px' }}>
+                  <label>Card Number</label>
+                  <input
+                    type="text"
+                    name="number"
+                    value={cardDetails.number}
+                    onChange={handleInputChange}
+                    placeholder="1234 5678 9012 3456"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      borderRadius: '4px',
+                      border: 'none',
+                      marginTop: '5px'
+                    }}
+                    required
+                  />
+                </div>
+                
+                <div style={{ marginBottom: '15px' }}>
+                  <label>Expiry Date</label>
+                  <input
+                    type="text"
+                    name="expiry"
+                    value={cardDetails.expiry}
+                    onChange={handleInputChange}
+                    placeholder="MM/YY"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      borderRadius: '4px',
+                      border: 'none',
+                      marginTop: '5px'
+                    }}
+                    required
+                  />
+                </div>
+                
+                <div style={{ marginBottom: '15px' }}>
+                  <label>CVC</label>
+                  <input
+                    type="text"
+                    name="cvc"
+                    value={cardDetails.cvc}
+                    onChange={handleInputChange}
+                    placeholder="123"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      borderRadius: '4px',
+                      border: 'none',
+                      marginTop: '5px'
+                    }}
+                    required
+                  />
+                </div>
+                
+                <div style={{ marginBottom: '15px' }}>
+                  <label>Name on Card</label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={cardDetails.name}
+                    onChange={handleInputChange}
+                    placeholder="John Smith"
+                    style={{
+                      width: '100%',
+                      padding: '10px',
+                      borderRadius: '4px',
+                      border: 'none',
+                      marginTop: '5px'
+                    }}
+                    required
+                  />
+                </div>
+                
+                <button 
+                  type="submit"
+                  style={{
+                    backgroundColor: '#ffeba7',
+                    color: '#102770',
+                    width: '100%',
+                    padding: '12px',
+                    borderRadius: '4px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    fontSize: '16px',
+                    marginTop: '10px'
+                  }}
+                >
+                  Pay Now
+                </button>
+                
+                <button 
+                  type="button"
+                  onClick={() => setShowPaymentModal(false)}
+                  style={{
+                    backgroundColor: 'transparent',
+                    color: '#ffeba7',
+                    width: '100%',
+                    padding: '12px',
+                    borderRadius: '4px',
+                    border: '1px solid #ffeba7',
+                    cursor: 'pointer',
+                    fontSize: '16px',
+                    marginTop: '10px'
+                  }}
+                >
+                  Cancel
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+      
 
       {/* Embedded CSS */}
       <style>{`
