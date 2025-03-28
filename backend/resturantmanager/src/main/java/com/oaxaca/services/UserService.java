@@ -30,4 +30,9 @@ public class UserService {
     public List<User> getAllCustomers() {
         return userRepository.findByRole("CUSTOMER");
     }
+    
+    public boolean deleteUser(Long id) {
+        userRepository.deleteById(id);
+		return false;
+    }
 }

@@ -44,4 +44,10 @@ public class UserController {
     public ResponseEntity<List<User>> getAllCustomers() {
         return ResponseEntity.ok(userService.getAllCustomers());
     }
+    
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity<?> deleteCustomer(@PathVariable Long id) {
+        userService.deleteUser(id);
+        return ResponseEntity.ok().body("{\"message\": \"Item removed successfully\"}");
+    }
 }

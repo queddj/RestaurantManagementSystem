@@ -135,7 +135,25 @@ const ManagerDashboard = () => {
     }
   };
 
+  const deleteCustomer = async (customerId) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this customer?");
+    if (confirmDelete) {
+      try {
+        const response = await fetch(`http://localhost:8080/api/users/delete/${customerId}`, {
+          method: "DELETE",
+        });
 
+        if (response.ok) {
+          const updatedCustomers = customers.filter((customer) => customer.id !== customerId);
+          setCustomers(updatedCustomers);
+        } else {
+          console.error("Failed to delete customer");
+        }
+      } catch (error) {
+        console.error("Error deleting customer: ", error);
+      }
+    }
+  };
   const clearRequest = async (id) => {
     try {
       await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
@@ -279,6 +297,7 @@ const ManagerDashboard = () => {
           <tr>
             <th>ID</th>
             <th>Name</th>
+            <th>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -287,6 +306,21 @@ const ManagerDashboard = () => {
               <tr key={customer.id}>
                 <td>{customer.id}</td>
                 <td>{customer.name}</td>
+                <td>
+                  <button
+                    onClick={() => deleteCustomer(customer.id)}
+                    style={{
+                      backgroundColor: "red",
+                      color: "white",
+                      padding: "8px 16px",
+                      border: "none",
+                      borderRadius: "5px",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Delete
+                  </button>
+                </td>
               </tr>
             ))
           ) : (
