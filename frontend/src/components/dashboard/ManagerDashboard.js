@@ -10,6 +10,7 @@ const ManagerDashboard = () => {
   const [orderTimes, setOrderTimes] = useState({});
   const [orderItems, setOrderItems] = useState({});
   const [expandedOrder, setExpandedOrder] = useState(null);
+  const[customers, setCustomers] = useState([]);
 
   const currentManagerName = localStorage.getItem("username") || "Unknown";
 
@@ -17,6 +18,7 @@ const ManagerDashboard = () => {
     fetchWorkers();
     fetchOrders();
     fetchWaiterRequests();
+    fetchCustomers();
     const interval = setInterval(() => {
       fetchOrders();
       fetchWaiterRequests();
@@ -88,6 +90,19 @@ const ManagerDashboard = () => {
     }
   };
 
+  const fetchCustomers = async () => {
+    try{
+      const response = await fetch("http://localhost:8080/api/users/customers");
+      if(response.ok){
+        const data = await response.json();
+        setCustomers(data);
+      }
+    } catch (error){
+      console.error("Error fetching customers: ", error);
+    }
+  };
+
+
   const handleRegisterClick = () => {
     navigate("/register");
   };
@@ -119,6 +134,7 @@ const ManagerDashboard = () => {
       }
     }
   };
+
 
   const clearRequest = async (id) => {
     try {
@@ -255,6 +271,34 @@ const ManagerDashboard = () => {
     </div>
   );
 
+  const renderCustomerTable = () => (
+    <div>
+      <h2>Customers</h2>
+      <table className="dashboard-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+          </tr>
+        </thead>
+        <tbody>
+          {customers.length > 0 ? (
+            customers.map((customer, index) => (
+              <tr key={customer.id}>
+                <td>{customer.id}</td>
+                <td>{customer.name}</td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="2">No customers found</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+
   return (
     <div>
       <h1>Manager Dashboard</h1>
@@ -345,6 +389,8 @@ const ManagerDashboard = () => {
       )}
 
       {renderWaiterRequestTable()}
+
+      {renderCustomerTable()}
     </div>
   );
 };
