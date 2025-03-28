@@ -26,4 +26,8 @@ public class UserService {
         User user = new User("Guest", "ACTIVE", "CUSTOMER");
         return userRepository.save(user);
     }
+    
+    public List<User> getAllCustomers() {
+        return userRepository.findByRole("CUSTOMER");
+    }
 }

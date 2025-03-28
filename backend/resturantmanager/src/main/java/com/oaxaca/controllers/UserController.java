@@ -3,9 +3,12 @@ package com.oaxaca.controllers;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpStatus;
+
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;  
 import com.oaxaca.models.User;
 import com.oaxaca.repositories.UserRepository;
+import com.oaxaca.services.UserService;
 
 @RestController
 @RequestMapping("/api/users")
@@ -14,6 +17,9 @@ public class UserController {
 
     @Autowired
     private UserRepository userRepository;
+    
+    @Autowired
+    private UserService userService;
 
     @PostMapping
     public ResponseEntity<?> createUser(@RequestBody User user) {
@@ -32,5 +38,10 @@ public class UserController {
             e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error creating user");
         }
+    }
+    
+    @GetMapping("/customers")
+    public ResponseEntity<List<User>> getAllCustomers() {
+        return ResponseEntity.ok(userService.getAllCustomers());
     }
 }
