@@ -4,7 +4,6 @@ import com.oaxaca.models.Order;
 import com.oaxaca.models.OrderStatus;
 import com.oaxaca.models.OrderTime;
 import com.oaxaca.repositories.OrderRepository;
-import com.oaxaca.repositories.OrderTimeRepository;
 import com.oaxaca.repositories.RegisteredUserRepository;
 import com.oaxaca.repositories.UserRepository;
 import com.oaxaca.models.*;
@@ -13,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service

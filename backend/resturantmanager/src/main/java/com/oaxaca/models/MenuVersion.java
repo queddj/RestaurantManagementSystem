@@ -1,7 +1,6 @@
 package com.oaxaca.models;
 
 import jakarta.persistence.*;
-import lombok.*;
 
 @Entity
 public class MenuVersion {
