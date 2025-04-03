@@ -76,9 +76,10 @@ function Login({ handleLogin }) {
               </a>
             </li>
             <li>
-              <a href="/dashboard" className="nav-link">
-                Dashboard
-              </a>
+            <Link to="/dashboard" className="nav-link">
+              Dashboard
+            </Link>
+
             </li>
             <li>
               <a href="/register" className="nav-link">
