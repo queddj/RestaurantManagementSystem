@@ -48,6 +48,18 @@ public class Order {
     @JoinColumn(name = "waiter_id", nullable = false)
     private RegisteredUser waiter;
 
+    @Column(name = "totalPrice", nullable = false)
+    private Double totalPrice = 0.0;
+
+    public Double getTotalPrice() {
+        return totalPrice;
+    }
+
+    public void setTotalPrice(Double totalPrice) {
+        this.totalPrice = totalPrice;
+    }
+
+
     // Getters and Setters
     public Long getOrderId() {
         return orderId;

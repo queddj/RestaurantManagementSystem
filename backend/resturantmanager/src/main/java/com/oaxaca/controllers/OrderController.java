@@ -60,22 +60,22 @@ public class OrderController {
         if (!request.containsKey("userId")) {
             throw new RuntimeException("Missing userId in request");
         }
-        int userId = (int) request.get("userId");
-        Long waiterId = ((Number) request.get("waiterId")).longValue();
+        Long userId = ((Number)request.get("userId")).longValue();
+        Long waiterId = ((Number)request.get("waiterId")).longValue();
         
         // Look up the user using the provided userId
-        User user = userRepository.findById((long) userId)
+        User user = userRepository.findById(userId)
             .orElseThrow(() -> new RuntimeException("User not found: " + userId));
 
         RegisteredUser waiter = registeredUserRepository.findById(waiterId)
             .orElseThrow(() -> new RuntimeException("Waiter not found: " + waiterId));
 
         // Create order via service layer (handles OrderTime creation)
-        Order order = orderService.createNewOrder(waiterId);
+        Order order = orderService.createNewOrder(userId, waiterId);
         
         // Associate the order with the user that is placing the order
-        order.setUser(user);
-        order.setWaiter(waiter);
+        // order.setUser(user);
+        // order.setWaiter(waiter);
 
         Order savedOrder = orderRepository.save(order);
         return ResponseEntity.ok(savedOrder.getOrderId());

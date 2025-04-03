@@ -70,6 +70,8 @@ export const BasketProvider = ({ children }) => {
         throw new Error("Please select a waiter before submitting the order");
       }
 
+      console.log("Order payload:", userId, selectedWaiter.id);
+
       // Send userId in the request payload to create the order
       const orderResponse = await fetch("http://localhost:8080/api/orders", {
         method: "POST",

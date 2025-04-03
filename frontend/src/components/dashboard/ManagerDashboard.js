@@ -10,7 +10,7 @@ const ManagerDashboard = () => {
   const [orderTimes, setOrderTimes] = useState({});
   const [orderItems, setOrderItems] = useState({});
   const [expandedOrder, setExpandedOrder] = useState(null);
-  const[customers, setCustomers] = useState([]);
+  const [customers, setCustomers] = useState([]);
 
   const currentManagerName = localStorage.getItem("username") || "Unknown";
 
@@ -91,17 +91,16 @@ const ManagerDashboard = () => {
   };
 
   const fetchCustomers = async () => {
-    try{
+    try {
       const response = await fetch("http://localhost:8080/api/users/customers");
-      if(response.ok){
+      if (response.ok) {
         const data = await response.json();
         setCustomers(data);
       }
-    } catch (error){
+    } catch (error) {
       console.error("Error fetching customers: ", error);
     }
   };
-
 
   const handleRegisterClick = () => {
     navigate("/register");
@@ -136,15 +135,22 @@ const ManagerDashboard = () => {
   };
 
   const deleteCustomer = async (customerId) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this customer?");
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this customer?"
+    );
     if (confirmDelete) {
       try {
-        const response = await fetch(`http://localhost:8080/api/users/delete/${customerId}`, {
-          method: "DELETE",
-        });
+        const response = await fetch(
+          `http://localhost:8080/api/users/delete/${customerId}`,
+          {
+            method: "DELETE",
+          }
+        );
 
         if (response.ok) {
-          const updatedCustomers = customers.filter((customer) => customer.id !== customerId);
+          const updatedCustomers = customers.filter(
+            (customer) => customer.id !== customerId
+          );
           setCustomers(updatedCustomers);
         } else {
           console.error("Failed to delete customer");
@@ -425,6 +431,14 @@ const ManagerDashboard = () => {
       {renderWaiterRequestTable()}
 
       {renderCustomerTable()}
+
+      <style>
+        {`
+  @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color:rgb(111, 109, 117); }
+    `}
+      </style>
     </div>
   );
 };
