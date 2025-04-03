@@ -63,6 +63,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Fetches all active waiter requests
   const fetchActiveRequests = async () => {
     try {
       const response = await fetch(
@@ -77,6 +78,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Fetches every item included in every order currently stored in the database
   const fetchOrderItems = async (orderId) => {
     if (orderItems.hasOwnProperty(orderId) && orderItems[orderId].length > 0) {
       setExpandedOrder(expandedOrder === orderId ? null : orderId);
@@ -98,6 +100,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Handles the ability for waiters to confirm an order
   const handleWaiterConfirm = async (orderId) => {
     try {
       const response = await fetch(
@@ -116,6 +119,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Handles the ability to mark an order as complete once delivered to the customer
   const handleCompleteOrder = async (orderId) => {
     try {
       const response = await fetch(
@@ -134,6 +138,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Handles the ability for waiters to cancel an order
   const handleCancelOrder = async (orderId) => {
     try {
       const response = await fetch(
@@ -152,6 +157,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Handles the ability for waiters to clear an order from their dashboard once it's been delivered
   const handleClearOrder = async (orderId) => {
     try {
       const response = await fetch(
@@ -170,6 +176,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Allows for waiters to conveniently cancel all orders if necessary
   const handleCancelAllOrders = async () => {
     const confirmCancelAll = window.confirm(
       "Are you sure you want to cancel all orders?"
@@ -189,6 +196,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Allows for waiters to conveniently clear all orders assuming they've all been cancelled already
   const handleClearAllOrders = async () => {
     const confirmClearAll = window.confirm(
       "Are you sure you want to clear all orders?"
@@ -205,6 +213,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Allows waiters to delete individual items from an order
   const handleDeleteOrderItem = async (orderId, orderItemId) => {
     const items = orderItems[orderId] || [];
     if (items.length === 1) {
@@ -238,6 +247,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Handles the ability for waiters to request another waiter's help
   const handleRequestHelp = async (orderId) => {
     // Retrieve the current waiter's username from localStorage.
     const currentWaiterName = localStorage.getItem("username") || "Unknown";
@@ -296,6 +306,7 @@ const WaiterDashboard = () => {
     }
   };
 
+  // Handles calculating the times that display when an item was ordered and last updated
   const getRelativeTime = (dateTimeStr) => {
     if (!dateTimeStr) return "N/A";
     const now = new Date();
@@ -314,6 +325,7 @@ const WaiterDashboard = () => {
     return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
   };
 
+  // Handles displaying the latest status update of the order
   const getLastUpdateInfo = (orderTime) => {
     const events = [
       { time: orderTime.orderPlacedTime, type: "placed" },

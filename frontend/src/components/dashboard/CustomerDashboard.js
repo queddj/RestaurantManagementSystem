@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 
 const CustomerDashboard = () => {
+  // State management for customer interactions and payment
   const [callingWaiter, setCallingWaiter] = useState(false);
   const [userId, setUserId] = useState(null);
   const [orderId, setOrderId] = useState(null);
@@ -16,11 +17,13 @@ const CustomerDashboard = () => {
   const [paymentSuccess, setPaymentSuccess] = useState(false);
   const [userOrders, setUserOrders] = useState([]);
 
+  // Initialize user data from local storage
   useEffect(() => {
-    setUserId(localStorage.getItem("userId")); // Retrieve userId
-    setOrderId(localStorage.getItem("orderId")); // Retrieve orderId
+    setUserId(localStorage.getItem("userId")); 
+    setOrderId(localStorage.getItem("orderId")); 
   }, []);
 
+  // Handle waiter assistance requests
   const callWaiter = async () => {
     if (!userId) {
       alert("User ID not found. Please log in again.");
@@ -50,6 +53,7 @@ const CustomerDashboard = () => {
     }
   };
 
+  // Track order status and history
   const trackOrder = async () => {
     const userId = localStorage.getItem("userId");
     if (!userId) {
@@ -62,17 +66,11 @@ const CustomerDashboard = () => {
       if (!response.ok) throw new Error("Failed to fetch orders.");
 
       const allOrders = await response.json();
-
-      // console.log(allOrders);
-
-      // const userOrders = allOrders.filter((order) => order.user.id === userId);
       const userOrders = allOrders.filter(
         (order) => order.user && String(order.user.id) === String(userId)
       );
 
       setUserOrders(userOrders);
-
-      console.log(userOrders);
 
       if (!orderId && userOrders.length > 0) {
         const initialOrderId = userOrders[0].orderId;
@@ -80,12 +78,10 @@ const CustomerDashboard = () => {
         localStorage.setItem("orderId", initialOrderId);
       }
 
-      console.log(orderId);
-      // Fetch the status of the selected order
+      // Update order status display
       const selectedOrder = userOrders.find(
         (order) => String(order.orderId) === String(orderId)
       );
-      // console.log(selectedOrder);
       if (selectedOrder) {
         setOrderStatus(
           `Order ${selectedOrder.orderId} is currently ${selectedOrder.status}.`
@@ -108,9 +104,9 @@ const CustomerDashboard = () => {
     }
   };
 
+  // Simulate payment processing flow
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
-
     setIsProcessing(true);
 
     setTimeout(() => {
@@ -130,6 +126,7 @@ const CustomerDashboard = () => {
     }, 3000);
   };
 
+  // Handle form input changes
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setCardDetails((prev) => ({
@@ -152,6 +149,7 @@ const CustomerDashboard = () => {
         <h1 className="dashboard-title">Customer Dashboard</h1>
       </nav>
 
+      {/* Main interaction panel */}
       <div className="dashboard-container">
         <p>User ID: {userId || "Loading..."}</p>
         <button onClick={callWaiter} disabled={callingWaiter}>
@@ -166,6 +164,8 @@ const CustomerDashboard = () => {
         )}
         <button onClick={trackOrder}>Track My Order</button>
       </div>
+
+      {/* Payment modal overlay */}
       {showPaymentModal && (
         <div
           style={{
@@ -336,10 +336,8 @@ const CustomerDashboard = () => {
         }
 
         .dashboard-container {
-          
           padding: 40px;
           border-radius: 6px;
-          
           text-align: center;
           width: 350px;
           margin-top: 30px;

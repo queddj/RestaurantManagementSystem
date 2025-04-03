@@ -6,6 +6,7 @@ import { Toast } from "bootstrap";
 import WaiterSelection from "./WaiterSelection";
 
 const Basket = () => {
+  // Access basket state and operations from context
   const {
     basket,
     confirmOrder,
@@ -15,28 +16,22 @@ const Basket = () => {
   } = useContext(BasketContext);
   const toastRef = useRef(null);
 
+  // Handle order confirmation
   const handleConfirmOrder = async () => {
     const confirmed = await confirmOrder();
     if (confirmed) {
       const toastInstance = new Toast(toastRef.current);
-      toastInstance.show();
+      toastInstance.show(); // Show success notification
     } else {
       alert("There was an issue confirming your order.");
     }
   };
 
   return (
-    <div
-      style={{
-        maxWidth: "900px",
-        margin: "auto",
-        padding: "20px",
-        textAlign: "center",
-      }}
-    >
+    <div style={{ maxWidth: "900px", margin: "auto", padding: "20px" }}>
       <h1 style={{ fontSize: "32px", fontWeight: "bold" }}>Basket</h1>
 
-      {/* Waiter Selection Component */}
+      {/* Waiter selection component */}
       <WaiterSelection />
       {selectedWaiter && (
         <div style={{ marginTop: "10px", fontSize: "18px", color: "green" }}>
@@ -44,6 +39,7 @@ const Basket = () => {
         </div>
       )}
 
+      {/* Order confirmation buttons */}
       <button
         onClick={handleConfirmOrder}
         disabled={!selectedWaiter}
@@ -76,7 +72,6 @@ const Basket = () => {
         Clear Basket
       </button>
 
-      {/* Bootstrap Toast */}
       <div className="position-fixed bottom-0 end-0 p-3" style={{ zIndex: 11 }}>
         <div
           ref={toastRef}
@@ -98,6 +93,7 @@ const Basket = () => {
         </div>
       </div>
 
+      {/* Basket items list */}
       {basket.length === 0 ? (
         <p style={{ fontSize: "18px", color: "#777" }}>Your basket is empty.</p>
       ) : (
@@ -140,12 +136,13 @@ const Basket = () => {
         </ul>
       )}
 
+      {/* Global styling */}
       <style>
         {`
-  @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
-    `}
+          @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
+        `}
       </style>
     </div>
   );

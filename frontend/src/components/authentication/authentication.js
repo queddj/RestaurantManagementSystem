@@ -11,6 +11,7 @@ function Login({ handleLogin }) {
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
 
+  // Handle staff member login
   const handleLoginClick = async (e) => {
     e.preventDefault();
     try {
@@ -20,6 +21,7 @@ function Login({ handleLogin }) {
       );
       if (response.data.success) {
         const { role } = response.data;
+		// Store user session data
         localStorage.setItem("role", role);
         localStorage.setItem("username", username);
         localStorage.setItem("workerId", response.data.workerID);
@@ -33,6 +35,7 @@ function Login({ handleLogin }) {
     }
   };
 
+  // Create temporary guest customer account
   const handleNewCustomerClick = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/users", {
@@ -50,6 +53,7 @@ function Login({ handleLogin }) {
       const responseData = await response.json();
       console.log("User created successfully:", responseData);
 
+	  // Set guest customer session data
       localStorage.setItem("userId", responseData.id);
       localStorage.setItem("role", "CUSTOMER");
       localStorage.setItem("flag", "ACTIVE");
@@ -64,7 +68,7 @@ function Login({ handleLogin }) {
 
   return (
     <div className="main-container">
-      {/* Correct Navbar */}
+      {/* Navigation bar */}
       <nav className="navbar">
         <div className="navbar-container">
           <a href="/" className="navbar-logo">
@@ -120,10 +124,12 @@ function Login({ handleLogin }) {
           </form>
           {errorMessage && <p className="error-message">{errorMessage}</p>}
 
+		  {/* Guest customer registration */}
           <button className="new-customer-btn" onClick={handleNewCustomerClick}>
             I am a new customer
           </button>
 
+		  {/* Staff registration link */}
           <button
             className="new-customer-btn"
             onClick={() => navigate("/register")}

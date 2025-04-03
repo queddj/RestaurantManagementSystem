@@ -4,6 +4,7 @@ import "./dashboards.css";
 
 const ManagerDashboard = () => {
   const navigate = useNavigate();
+  // State management for various dashboard data
   const [workers, setWorkers] = useState([]);
   const [orders, setOrders] = useState([]);
   const [waiterRequests, setWaiterRequests] = useState([]);
@@ -14,6 +15,7 @@ const ManagerDashboard = () => {
 
   const currentManagerName = localStorage.getItem("username") || "Unknown";
 
+  // Initial data fetch and setup polling
   useEffect(() => {
     fetchWorkers();
     fetchOrders();
@@ -26,6 +28,7 @@ const ManagerDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
+  // Worker data with session storage caching
   const fetchWorkers = async () => {
     try {
       const storedWorkers = sessionStorage.getItem("workers");
@@ -43,12 +46,14 @@ const ManagerDashboard = () => {
     }
   };
 
+  // Orders with additional time data fetching
   const fetchOrders = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/orders/all");
       if (response.ok) {
         const allOrders = await response.json();
         setOrders(allOrders);
+		// Fetch time data for each order
         const times = {};
         await Promise.all(
           allOrders.map(async (order) => {
@@ -106,6 +111,7 @@ const ManagerDashboard = () => {
     navigate("/register");
   };
 
+  // Delete operations with confirmation
   const handleDelete = async (workerId) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this worker?"
@@ -160,6 +166,7 @@ const ManagerDashboard = () => {
       }
     }
   };
+  
   const clearRequest = async (id) => {
     try {
       await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
@@ -171,6 +178,7 @@ const ManagerDashboard = () => {
     }
   };
 
+  // Handles calculating the times that display when an item was ordered and last updated
   const getRelativeTime = (dateTimeStr) => {
     if (!dateTimeStr) return "N/A";
     const now = new Date();
@@ -189,6 +197,7 @@ const ManagerDashboard = () => {
     return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
   };
 
+  // Filter workers by role
   const managers = workers.filter((worker) => worker.role === "MANAGER");
   const kitchenStaff = workers.filter(
     (worker) => worker.role === "KITCHEN_STAFF"
