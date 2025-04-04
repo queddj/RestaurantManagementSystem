@@ -24,6 +24,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * OrderController handles all the RESTful endpoints related to managing orders in the restaurant.
+ * It provides methods for creating, updating, retrieving, and deleting orders.
+ */
 @RestController
 @RequestMapping("/api/orders")
 @CrossOrigin(origins = "http://localhost:3000")

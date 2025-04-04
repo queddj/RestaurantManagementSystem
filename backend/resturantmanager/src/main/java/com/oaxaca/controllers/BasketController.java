@@ -5,6 +5,9 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpSession;
 
+/**
+ * REST controller for managing baskets.
+ */
 @RestController
 @RequestMapping("/api/basket")
 @CrossOrigin(origins = "http://localhost:3000")
