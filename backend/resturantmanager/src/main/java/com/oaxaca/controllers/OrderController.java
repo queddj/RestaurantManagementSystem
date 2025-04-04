@@ -314,10 +314,24 @@ public class OrderController {
     }
 
     /**
-     * Retrieves all orders placed by a specific user.
+     * Retrieves all orders assigned to the currently logged-in waiter using their worker ID.
      * 
-     * @param userId The ID of the user whose orders are to be retrieved.
-     * @return A ResponseEntity containing a list of the user's orders.
+     * @param waiterId The ID of the waiter retrieved from the frontend session
+     * @return A ResponseEntity containing a list of the waiter's orders
+     */
+    @GetMapping("/waiter-orders")
+    public ResponseEntity<List<Order>> getWaiterOrders(
+        @RequestHeader("Worker-ID") Long waiterId // Get from frontend headers
+    ) {
+        List<Order> orders = orderService.getOrdersByWaiterId(waiterId);
+        return ResponseEntity.ok(orders);
+    }
+
+    /**
+     * Retrieves all orders for a specific customer
+     * 
+     * @param userId The ID of the customer from frontend session
+     * @return A ResponseEntity containing the customer's order history
      */
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<Order>> getOrdersByUser(@PathVariable Long userId) {

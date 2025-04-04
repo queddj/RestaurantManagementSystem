@@ -29,4 +29,12 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
      * @return a list of Order entities placed by the user with the given ID
      */
     List<Order> findByUser_Id(Long id);
+    
+    /**
+     * Finds all orders assigned to a specific waiter
+     * 
+     * @param waiterId The ID of the waiter serving the orders
+     * @return List of orders associated with the waiter
+     */
+    List<Order> findByWaiter_Id(Long waiterId); // Already exists in your file
 }

@@ -66,65 +66,37 @@ const CustomerDashboard = () => {
   };
 
   /**
-   * Tracks the customer's order status and updates the display accordingly.
-   *
-   * Retrieves orders from the server and sets the current order status.
-   *
+   * Tracks all orders for the currently logged-in customer.
+   * Uses the user ID from localStorage to fetch order history.
+   * Updates the userOrders state with the complete order list.
+   * 
    * @async
    * @function
+   * @throws {Error} If no user is logged in or fetch request fails
    */
   const trackOrder = async () => {
     const userId = localStorage.getItem("userId");
+    
     if (!userId) {
       alert("No user found. Please log in.");
       return;
     }
 
     try {
-      const response = await fetch(`http://localhost:8080/api/orders/all`);
-      if (!response.ok) throw new Error("Failed to fetch orders.");
-
-      const allOrders = await response.json();
-      const userOrders = allOrders.filter(
-        (order) => order.user && String(order.user.id) === String(userId)
-      );
-
+      const response = await fetch(`http://localhost:8080/api/orders/user/${userId}`);
+      
+      if (!response.ok) throw new Error("Failed to fetch orders");
+      
+      const userOrders = await response.json();
       setUserOrders(userOrders);
 
-      let currentOrderId = orderId; // Use local variable to track order ID
-
-      // Set currentOrderId to the first order if not set
-      if (!currentOrderId && userOrders.length > 0) {
-        currentOrderId = userOrders[0].orderId;
-        setOrderId(currentOrderId); // Update state for future use
-        localStorage.setItem("orderId", currentOrderId);
+      if (userOrders.length === 0) {
+        alert("No orders found for this user.");
       }
 
-      const selectedOrder = userOrders.find(
-        (order) => String(order.orderId) === String(currentOrderId)
-      );
-
-      if (selectedOrder) {
-        setOrderStatus(
-          `Order ${selectedOrder.orderId} is currently ${selectedOrder.status}.`
-        );
-      } else {
-        // If no selected order, check if there are user orders
-        if (userOrders.length > 0) {
-          // Use the first order's ID if available
-          const firstOrderId = userOrders[0].orderId;
-          setOrderId(firstOrderId);
-          localStorage.setItem("orderId", firstOrderId);
-          setOrderStatus(
-            `Order ${firstOrderId} is currently ${userOrders[0].status}.`
-          );
-        } else {
-          alert("No orders found for this user.");
-        }
-      }
     } catch (error) {
       console.error("Error tracking order:", error);
-      alert("Error fetching order status.");
+      alert("Failed to retrieve order status. Please try again.");
     }
   };
 
@@ -191,20 +163,32 @@ const CustomerDashboard = () => {
       </nav>
 
       {/* Main interaction panel */}
-      <div className="dashboard-container">
-        <p>User ID: {userId || "Loading..."}</p>
-        <button onClick={callWaiter} disabled={callingWaiter}>
-          {callingWaiter ? "Calling Waiter..." : "Call Waiter"}
-        </button>
-        <button onClick={() => setShowPaymentModal(true)}>Pay Bill</button>
-
-        {orderStatus && (
-          <p>
-            <strong>Order Status:</strong> {orderStatus}
-          </p>
-        )}
-        <button onClick={trackOrder}>Track My Order</button>
-      </div>
+	  <div className="dashboard-container">
+	      <p>User ID: {userId || "Loading..."}</p>
+	      <button onClick={callWaiter} disabled={callingWaiter}>
+	        {callingWaiter ? "Calling Waiter..." : "Call Waiter"}
+	      </button>
+	      <button onClick={() => setShowPaymentModal(true)}>Pay Bill</button>
+	
+	      {/* Order List Display - REPLACED ORDER STATUS */}
+	      <div className="order-list">
+	        <h3>Your Orders</h3>
+	        {userOrders.length > 0 ? (
+	          userOrders.map((order) => (
+	            <div key={order.orderId} className="order-card">
+	              <p><strong>Order #{order.orderId}</strong></p>
+	              <p>Status: {order.status}</p>
+	              <p>Placed at: {new Date(order.createdAt).toLocaleString()}</p>
+	              <p>Total: ${order.totalPrice.toFixed(2)}</p>
+	            </div>
+	          ))
+	        ) : (
+	          <p>No orders found</p>
+	        )}
+	      </div>
+	
+	      <button onClick={trackOrder}>Track My Orders</button> {/* Updated button text */}
+	    </div>
 
       {/* Payment modal overlay */}
       {showPaymentModal && (
@@ -362,54 +346,74 @@ const CustomerDashboard = () => {
       )}
 
       {/* Embedded CSS */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
+        <style>{`
+          /* Keep existing styles and add: */
+          .order-list {
+            margin: 20px 0;
+            width: 100%;
+          }
 
-        .dashboard-main {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          height: 100vh;
-          justify-content: flex-start;
-          padding-top: 20px;
-        }
+          .order-card {
+            background: #2a2b38;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: left;
+          }
 
-        .dashboard-container {
-          padding: 40px;
-          border-radius: 6px;
-          text-align: center;
-          width: 350px;
-          margin-top: 30px;
-        }
+          .order-card p {
+            margin: 5px 0;
+            color: #c4c3ca;
+          }
 
-        .dashboard-title {
-          font-size: 36px;
-          font-weight: 700;
-          color:rgb(224, 221, 213);
-          margin-bottom: 20px;
-        }
+          /* Rest of existing styles remain unchanged */
+          @import url('https://fonts.googleapis.com/css?family=Poppins:400,500,600,700,800,900');
+          * { margin: 0; padding: 0; box-sizing: border-box; }
+          body { font-family: 'Poppins', sans-serif; background-color: #1f2029; color: #c4c3ca; }
 
-        button {
-          width: 100%;
-          padding: 10px;
-          border-radius: 4px;
-          background-color: #ffeba7;
-          color: #102770;
-          font-size: 16px;
-          cursor: pointer;
-          border: none;
-          margin-top: 15px;
-        }
+          .dashboard-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100vh;
+            justify-content: flex-start;
+            padding-top: 20px;
+          }
 
-        button:hover {
-          background-color: #102770;
-          color: #ffeba7;
-        }
-      `}</style>
-    </div>
-  );
-};
+          .dashboard-container {
+            padding: 40px;
+            border-radius: 6px;
+            text-align: center;
+            width: 350px;
+            margin-top: 30px;
+          }
+
+          .dashboard-title {
+            font-size: 36px;
+            font-weight: 700;
+            color:rgb(224, 221, 213);
+            margin-bottom: 20px;
+          }
+
+          button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 4px;
+            background-color: #ffeba7;
+            color: #102770;
+            font-size: 16px;
+            cursor: pointer;
+            border: none;
+            margin-top: 15px;
+          }
+
+          button:hover {
+            background-color: #102770;
+            color: #ffeba7;
+          }
+        `}</style>
+      </div>
+    );
+  };
 
 export default CustomerDashboard;

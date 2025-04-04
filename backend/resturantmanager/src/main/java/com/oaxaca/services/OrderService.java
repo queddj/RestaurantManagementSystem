@@ -109,4 +109,14 @@ public class OrderService {
             .map(Order::getStatus)
             .orElseThrow(() -> new RuntimeException("Order not found"));
     }
+    
+    /**
+     * Retrieves all orders assigned to a specific waiter
+     * 
+     * @param waiterId The ID of the waiter from the frontend session
+     * @return List of orders being handled by this waiter
+     */
+    public List<Order> getOrdersByWaiterId(Long waiterId) {
+        return orderRepository.findByWaiter_Id(waiterId);
+    }
 }

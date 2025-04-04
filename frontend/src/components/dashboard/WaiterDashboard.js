@@ -27,50 +27,51 @@ const WaiterDashboard = () => {
   }, []);
 
   /**
-   * Fetches orders assigned to the current waiter and updates the state.
+   * Fetches orders assigned to the currently logged-in waiter from the backend.
+   * Uses the worker ID stored in localStorage to identify the waiter.
+   * Updates the orders state with the fetched data and retrieves associated order times.
+   * 
    * @async
    * @function
+   * @throws {Error} If the fetch request fails or response is not OK
    */
   const fetchOrders = async () => {
+    const workerId = localStorage.getItem("workerId");
+    
     try {
-      const response = await fetch("http://localhost:8080/api/orders/all");
-      if (response.ok) {
-        const allOrders = await response.json();
-        const waiterId = localStorage.getItem("workerId");
+      const response = await fetch("http://localhost:8080/api/orders/waiter-orders", {
+        headers: {
+          "Worker-ID": workerId
+        }
+      });
 
-        const filteredOrders = allOrders.filter((order) => {
-          if (order.waiter == null) return true;
-          return String(order.waiter.id) === String(waiterId);
-        });
+      if (!response.ok) throw new Error("Failed to fetch orders");
+      
+      const waiterOrders = await response.json();
+      setOrders(waiterOrders);
 
-        console.log(filteredOrders);
-        setOrders(filteredOrders);
-
-        const times = {};
-        await Promise.all(
-          filteredOrders.map(async (order) => {
-            try {
-              const res = await fetch(
-                `http://localhost:8080/api/order-times/${order.orderId}`
-              );
-              if (res.ok) {
-                const timeData = await res.json();
-                times[order.orderId] = timeData;
-              }
-            } catch (err) {
-              console.error(
-                "Error fetching order time for order",
-                order.orderId,
-                err
-              );
+      // Fetch order times for all orders
+      const times = {};
+      await Promise.all(
+        waiterOrders.map(async (order) => {
+          try {
+            const res = await fetch(
+              `http://localhost:8080/api/order-times/${order.orderId}`
+            );
+            if (res.ok) {
+              const timeData = await res.json();
+              times[order.orderId] = timeData;
             }
-          })
-        );
+          } catch (err) {
+            console.error("Error fetching order time:", err);
+          }
+        })
+      );
+      setOrderTimes(times);
 
-        setOrderTimes(times);
-      }
     } catch (error) {
       console.error("Error fetching orders:", error);
+      alert("Failed to load orders. Please try again.");
     }
   };
 
