@@ -91,30 +91,35 @@ const CustomerDashboard = () => {
 
       setUserOrders(userOrders);
 
-      if (!orderId && userOrders.length > 0) {
-        const initialOrderId = userOrders[0].orderId;
-        setOrderId(initialOrderId);
-        localStorage.setItem("orderId", initialOrderId);
+      let currentOrderId = orderId; // Use local variable to track order ID
+
+      // Set currentOrderId to the first order if not set
+      if (!currentOrderId && userOrders.length > 0) {
+        currentOrderId = userOrders[0].orderId;
+        setOrderId(currentOrderId); // Update state for future use
+        localStorage.setItem("orderId", currentOrderId);
       }
 
-      // Update order status display
       const selectedOrder = userOrders.find(
-        (order) => String(order.orderId) === String(orderId)
+        (order) => String(order.orderId) === String(currentOrderId)
       );
+
       if (selectedOrder) {
         setOrderStatus(
           `Order ${selectedOrder.orderId} is currently ${selectedOrder.status}.`
         );
       } else {
-        alert("Selected order not found");
-
+        // If no selected order, check if there are user orders
         if (userOrders.length > 0) {
+          // Use the first order's ID if available
           const firstOrderId = userOrders[0].orderId;
           setOrderId(firstOrderId);
           localStorage.setItem("orderId", firstOrderId);
           setOrderStatus(
             `Order ${firstOrderId} is currently ${userOrders[0].status}.`
           );
+        } else {
+          alert("No orders found for this user.");
         }
       }
     } catch (error) {
