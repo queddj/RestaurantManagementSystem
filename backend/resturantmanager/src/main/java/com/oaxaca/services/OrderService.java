@@ -14,6 +14,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * Service class that handles business logic related to orders.
+ * Provides methods for creating, updating, retrieving, and managing orders and their statuses.
+ */
 @Service
 public class OrderService {
 
@@ -29,7 +33,16 @@ public class OrderService {
     @Autowired
     private UserRepository userRepository;
 
-    // Create a new order (no user/kitchen staff required currently)
+    /**
+     * Creates a new order for a specific user and waiter.
+     * The order is initially set to "PENDING" status.
+     * An associated OrderTime is also created for the order.
+     *
+     * @param userId the ID of the user placing the order
+     * @param waiterId the ID of the waiter handling the order
+     * @return the created and saved Order object
+     * @throws RuntimeException if the user or waiter is not found
+     */
     @Transactional
     public Order createNewOrder(Long userId, Long waiterId) {
         User user = userRepository.findById(userId)
@@ -43,35 +56,54 @@ public class OrderService {
         order.setWaiter(waiter);
         order.setStatus(OrderStatus.PENDING);
 
-        // order.setTotalPrice(0.0);
-        
+        // Save the order and create an associated OrderTime record
         Order savedOrder = orderRepository.save(order);
-        
-        // Create and link OrderTime (critical for order_times table)
         OrderTime orderTime = orderTimeService.createOrderTime(savedOrder);
         savedOrder.setOrderTime(orderTime);
+        
         return orderRepository.save(savedOrder);
     }
 
-    // Confirm order (update status)
+    /**
+     * Confirms an order by updating its status to "CONFIRMED".
+     *
+     * @param orderId the ID of the order to confirm
+     * @throws RuntimeException if the order is not found
+     */
     public void confirmOrder(Long orderId) {
         Order order = orderRepository.findById(orderId)
             .orElseThrow(() -> new RuntimeException("Order not found"));
         order.setStatus(OrderStatus.CONFIRMED);
         orderRepository.save(order);
     }
-    
-    // Gets the order by status
-    public List<Order> getOrdersByStatus(OrderStatus status){
-    	return orderRepository.findByStatus(status);
+
+    /**
+     * Retrieves all orders that have the specified status.
+     *
+     * @param status the status of the orders to retrieve
+     * @return a list of orders that match the given status
+     */
+    public List<Order> getOrdersByStatus(OrderStatus status) {
+        return orderRepository.findByStatus(status);
     }
 
-    // Gets the order for a specific user
+    /**
+     * Retrieves all orders associated with a specific user ID.
+     *
+     * @param userId the ID of the user whose orders are to be retrieved
+     * @return a list of orders for the specified user
+     */
     public List<Order> getOrdersByUserId(Long userId) {
-    	return orderRepository.findByUser_Id(userId);
+        return orderRepository.findByUser_Id(userId);
     }
-    
-    // Gets the status of a specific order
+
+    /**
+     * Retrieves the current status of a specific order.
+     *
+     * @param orderId the ID of the order whose status is to be retrieved
+     * @return the status of the specified order
+     * @throws RuntimeException if the order is not found
+     */
     public OrderStatus getOrderStatus(Long orderId) {
         return orderRepository.findById(orderId)
             .map(Order::getStatus)

@@ -14,6 +14,10 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.List;
 
+/**
+ * REST controller for handling requests related to registered users.
+ * Provides endpoints to login, register, retrieve all users, and delete users.
+ */
 @RestController
 @RequestMapping("/api/auth")
 @CrossOrigin(origins = "http://localhost:3000")
@@ -25,24 +29,33 @@ public class RegisteredUserController {
     @Autowired
     private RegisteredUserService userService;
 
+    /**
+     * Retrieves a list of all registered users.
+     *
+     * @return a List of RegisteredUser objects
+     */
     @GetMapping("/all")
     public List<RegisteredUser> getAllUsers() {
         return userService.getAllUsers();
     }
 
-    // @GetMapping
-    // public List<RegisteredUser> getAllUsers() {
-    //     List<RegisteredUser> users = userRepository.findAll();
-    //     System.out.println("Fetched Users: " + users);
-    //     return users;
-    // }
-
-
+    /**
+     * Retrieves a list of all usernames.
+     *
+     * @return a List of usernames as strings
+     */
     @GetMapping("/usernames")
     public List<String> getAllUsernames() {
         return userService.getAllUsernames();
     }
 
+    /**
+     * Authenticates a user by verifying their username and password.
+     * If successful, returns the user's role and worker id.
+     *
+     * @param request a map containing the username and password
+     * @return a map with authentication results, including success status, role, and worker id
+     */
     @PostMapping("/login")
     public Map<String, Object> login(@RequestBody Map<String, String> request) {
         String username = request.get("username");
@@ -70,19 +83,23 @@ public class RegisteredUserController {
         }
     }
 
+    /**
+     * Registers a new user by accepting their username, password, and role.
+     * The password is hashed before being saved in the database.
+     *
+     * @param request a map containing the username, password, and role
+     * @return a map with the success status and a message indicating whether the registration was successful
+     */
     @PostMapping("/register")
     public Map<String, Object> register(@RequestBody Map<String, String> request) {
         String username = request.get("username");
         String password = request.get("password");
-        String roleString = request.get("role");  
+        String roleString = request.get("role");
 
         Map<String, Object> response = new HashMap<>();
 
         try {
-
             Role role = Role.valueOf(roleString.toUpperCase());
-            
-
             String hashedPassword = PasswordUtils.hashPassword(password);
             RegisteredUser newUser = new RegisteredUser(username, hashedPassword, role);
             userRepository.save(newUser);
@@ -96,6 +113,12 @@ public class RegisteredUserController {
         return response;
     }
 
+    /**
+     * Deletes a user by their id.
+     *
+     * @param id the id of the user to be deleted
+     * @return a ResponseEntity with a success message
+     */
     @DeleteMapping("/delete/{id}")
     public ResponseEntity<?> deleteWorker(@PathVariable Long id) {
         userService.deleteUser(id);

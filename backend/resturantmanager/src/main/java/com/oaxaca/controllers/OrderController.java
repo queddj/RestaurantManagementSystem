@@ -53,7 +53,13 @@ public class OrderController {
     @Autowired
     private WaiterRequestService waiterRequestService;
 
-    // Create empty order
+    /**
+     * Creates a new empty order for a user.
+     * 
+     * @param request A map containing the userId and waiterId for the order.
+     * @return A ResponseEntity containing the orderId of the newly created order.
+     * @throws RuntimeException if the userId or waiterId is missing, or if the user or waiter is not found.
+     */
     @PostMapping
     public ResponseEntity<Long> createOrder(@RequestBody Map<String, Object> request) {
         // Validate that the request contains a userId
@@ -80,8 +86,15 @@ public class OrderController {
         Order savedOrder = orderRepository.save(order);
         return ResponseEntity.ok(savedOrder.getOrderId());
     }
-
-    // Add items to order
+    
+     /**
+     * Adds items to an existing order.
+     * 
+     * @param orderId The ID of the order to which items are being added.
+     * @param items A list of OrderItemRequest objects containing menuId and quantity for each item.
+     * @return A ResponseEntity indicating success or failure of the operation.
+     * @throws RuntimeException if the order is not found or if any menu item is not found.
+     */
     @PostMapping("/{orderId}/items")
     public ResponseEntity<String> addItemsToOrder(
         @PathVariable Long orderId,
@@ -104,21 +117,37 @@ public class OrderController {
         return ResponseEntity.ok("Items added to order");
     }
 
-    // GET endpoint to fetch pending orders
+    /**
+     * Retrieves all pending orders.
+     * 
+     * @return A ResponseEntity containing a list of all orders with PENDING status.
+     */
     @GetMapping("/pending")
     public ResponseEntity<List<Order>> getPendingOrders() {
         List<Order> pendingOrders = orderRepository.findByStatus(OrderStatus.PENDING);
         return ResponseEntity.ok(pendingOrders);
     }
     
-    //GET endpoint for fetching orders by status
+    /**
+     * Retrieves orders by their status.
+     * 
+     * @param status The status of the orders to retrieve.
+     * @return A ResponseEntity containing a list of orders with the specified status.
+     */
     @GetMapping("/status/{status}")
     public ResponseEntity<List<Order>> getOrderByStatus(@PathVariable OrderStatus status){
     	List<Order> orders = orderRepository.findByStatus(status);
     	return ResponseEntity.ok(orders);
     }
 
-    // Endpoint for waiter confirmation
+    /**
+     * Confirms an order by the waiter.
+     * If the kitchen has confirmed, the status is updated to IN_PROGRESS, otherwise, it is set to CONFIRMED.
+     * 
+     * @param orderId The ID of the order to confirm.
+     * @return A ResponseEntity indicating success or failure of the operation.
+     * @throws RuntimeException if the order is not found.
+     */
     @PutMapping("/confirm/waiter/{orderId}")
     public ResponseEntity<String> confirmOrderByWaiter(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)
@@ -137,7 +166,14 @@ public class OrderController {
         return ResponseEntity.ok("Order confirmed by waiter");
     }
 
-    // Endpoint for kitchen confirmation
+    /**
+     * Confirms an order by the kitchen staff.
+     * If the waiter has confirmed, the status is updated to IN_PROGRESS, otherwise, it is set to CONFIRMED.
+     * 
+     * @param orderId The ID of the order to confirm.
+     * @return A ResponseEntity indicating success or failure of the operation.
+     * @throws RuntimeException if the order is not found.
+     */
     @PutMapping("/confirm/kitchen/{orderId}")
     public ResponseEntity<String> confirmOrderByKitchen(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)
@@ -156,7 +192,13 @@ public class OrderController {
         return ResponseEntity.ok("Order confirmed by kitchen staff");
     }
 
-    // Endpoint for waiter to mark an IN_PROGRESS order as COMPLETE
+    /**
+     * Marks an IN_PROGRESS order as COMPLETE and clears any associated waiter requests.
+     * 
+     * @param orderId The ID of the order to complete.
+     * @return A ResponseEntity indicating success or failure of the operation.
+     * @throws RuntimeException if the order is not found or if the order cannot be completed.
+     */
     @PutMapping("/complete/{orderId}")
     public ResponseEntity<String> completeOrder(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)
@@ -176,7 +218,13 @@ public class OrderController {
         }
     }
     
-    // Endpoint for waiter to cancel an order (cancels order and deletes associated order items)
+    /**
+     * Cancels an order and deletes any associated order items.
+     * 
+     * @param orderId The ID of the order to cancel.
+     * @return A ResponseEntity indicating success or failure of the operation.
+     * @throws RuntimeException if the order is not found.
+     */
     @Transactional
     @PutMapping("/cancel/{orderId}")
     public ResponseEntity<String> cancelOrder(@PathVariable Long orderId) {
@@ -191,7 +239,14 @@ public class OrderController {
         return ResponseEntity.ok("Order cancelled");
     }
     
-    // Endpoint to delete a specific order item from an order
+     /**
+     * Deletes a specific order item from an order.
+     * 
+     * @param orderId The ID of the order from which the item will be deleted.
+     * @param orderItemId The ID of the order item to delete.
+     * @return A ResponseEntity indicating success or failure of the operation.
+     * @throws RuntimeException if the order item is not found or doesn't belong to the specified order.
+     */
     @DeleteMapping("/{orderId}/items/{orderItemId}")
     public ResponseEntity<String> deleteOrderItem(@PathVariable Long orderId, @PathVariable Long orderItemId) {
         OrderItem orderItem = orderItemRepository.findById(orderItemId)
@@ -203,7 +258,13 @@ public class OrderController {
         return ResponseEntity.ok("Order item deleted");
     }
     
-    // Endpoint to delete an entire order
+    /**
+     * Deletes an entire order and all associated order items.
+     * 
+     * @param orderId The ID of the order to delete.
+     * @return A ResponseEntity indicating success or failure of the operation.
+     * @throws RuntimeException if the order is not found.
+     */
     @Transactional
     @DeleteMapping("/{orderId}")
     public ResponseEntity<String> deleteOrder(@PathVariable Long orderId) {
@@ -216,14 +277,24 @@ public class OrderController {
         return ResponseEntity.ok("Order deleted");
     }
     
-    // Endpoint to fetch all orders
+     /**
+     * Retrieves all orders.
+     * 
+     * @return A ResponseEntity containing a list of all orders.
+     */
     @GetMapping("/all")
     public ResponseEntity<List<Order>> getAllOrders() {
         List<Order> orders = orderRepository.findAll();
         return ResponseEntity.ok(orders);
     }
     
-    // Endpoint for kitchen staff to notify waiters that an order is ready.
+    /**
+     * Notifies the waiter that an order is ready for delivery.
+     * 
+     * @param orderId The ID of the order to notify as ready.
+     * @return A ResponseEntity indicating success or failure of the operation.
+     * @throws RuntimeException if the order is not found or is not in progress.
+     */
     @PutMapping("/notify-ready/{orderId}")
     public ResponseEntity<String> notifyOrderReady(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)
@@ -238,14 +309,24 @@ public class OrderController {
         }
     }
 
-    // Endpoint to retrieve all orders placed by a specific user
+    /**
+     * Retrieves all orders placed by a specific user.
+     * 
+     * @param userId The ID of the user whose orders are to be retrieved.
+     * @return A ResponseEntity containing a list of the user's orders.
+     */
     @GetMapping("/user/{userId}")
     public ResponseEntity<List<Order>> getOrdersByUser(@PathVariable Long userId) {
         List<Order> orders = orderService.getOrdersByUserId(userId);
         return ResponseEntity.ok(orders);
     }
     
-    //Endpoint for ManagerDashboard, to get detailed tracking info
+    /**
+     * Retrieves detailed tracking information for a specific order.
+     * 
+     * @param orderId The ID of the order to track.
+     * @return A ResponseEntity containing tracking details for the specified order.
+     */
     @GetMapping("/track/details/{orderId}")
     public ResponseEntity<OrderTrackingResponse> trackOrderDetails(@PathVariable Long orderId){
     	Order order = orderRepository.findById(orderId)
@@ -263,7 +344,12 @@ public class OrderController {
     }
 
     
-    // Endpoint to track the status of a specific order
+    /**
+     * Retrieves the status of a specific order.
+     * 
+     * @param orderId The ID of the order to track.
+     * @return A ResponseEntity containing a status message for the specified order.
+     */
     @GetMapping("/track/{orderId}")
     public ResponseEntity<String> trackOrder(@PathVariable Long orderId) {
         Order order = orderRepository.findById(orderId)

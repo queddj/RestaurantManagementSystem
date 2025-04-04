@@ -10,12 +10,18 @@ import com.oaxaca.services.KitchenStaffService;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * REST controller for managing kitchen staff.
+ */
 @RestController
 @RequestMapping("/api/kitchen-staff")
 public class KitchenStaffController {
 
     private final KitchenStaffService kitchenStaffService;
 
+/**
+ * 
+ */
     @Autowired
     public KitchenStaffController(KitchenStaffService kitchenStaffService) {
         this.kitchenStaffService = kitchenStaffService;

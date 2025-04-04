@@ -12,40 +12,57 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Map;
 
+/**
+ * Service class responsible for managing menu item operations.
+ * It provides functionality to fetch, add, update, delete, and manage the availability
+ * of menu items in the system.
+ */
 @Service
 public class MenuItemService {
 
     @Autowired
     private MenuItemRepository menuItemRepository;
-    
+
     @Autowired
     private UnavailableItemRepository unavailableItemRepository;
-    
 
-   
-
+    /**
+     * Retrieves all menu items from the database.
+     * 
+     * @return a list of all menu items
+     */
     public List<MenuItem> getAllMenuItems() {
         return menuItemRepository.findAll();
     }
 
+    /**
+     * Retrieves a menu item by its ID.
+     * 
+     * @param id the ID of the menu item to retrieve
+     * @return an Optional containing the menu item if found, or empty if not found
+     */
     public Optional<MenuItem> getMenuItemById(int id) {
         return menuItemRepository.findById(id);
     }
 
+    /**
+     * Adds a new menu item to the database.
+     * 
+     * @param menuItem the menu item to add
+     * @return the added menu item
+     */
     public MenuItem addMenuItem(MenuItem menuItem) {
         return menuItemRepository.save(menuItem);
     }
 
-    // public MenuItem updateMenuItem(int id, MenuItem updatedItem) {
-    //     return menuItemRepository.findById(id)
-    //             .map(item -> {
-    //                 item.setName(updatedItem.getName());
-    //                 item.setPrice(updatedItem.getPrice());
-    //                 item.setDescription(updatedItem.getDescription());
-    //                 return menuItemRepository.save(item);
-    //             }).orElseThrow(() -> new RuntimeException("Menu item not found"));
-    // }
-
+    /**
+     * Updates an existing menu item with the specified updates.
+     * 
+     * @param id the ID of the menu item to update
+     * @param updates a map containing the fields to be updated and their new values
+     * @return the updated menu item
+     * @throws RuntimeException if the menu item with the given ID is not found
+     */
     public MenuItem updateMenuItem(int id, Map<String, Object> updates) {
         return menuItemRepository.findById(id)
             .map(existingItem -> {
@@ -65,24 +82,39 @@ public class MenuItemService {
                 return menuItemRepository.save(existingItem);
             }).orElseThrow(() -> new RuntimeException("Menu item not found"));
     }
-    
 
+    /**
+     * Deletes a menu item from the database.
+     * 
+     * @param id the ID of the menu item to delete
+     */
     public void deleteMenuItem(int id) {
         menuItemRepository.deleteById(id);
     }
 
+    /**
+     * Marks a menu item as unavailable by adding it to the unavailable items list.
+     * 
+     * @param menuID the ID of the menu item to mark as unavailable
+     * @throws IllegalStateException if the menu item is not found
+     */
     @Transactional
     public void markAsUnavailable(int menuID) {
         MenuItem menuItem = menuItemRepository.findById(menuID).orElse(null);
 
-        if (!unavailableItemRepository.existsByMenuItem(menuItem)) {
-                UnavailableItem unavailableItem = new UnavailableItem(menuItem);
-                unavailableItemRepository.save(unavailableItem);
-        }else {
-        throw new IllegalStateException("Menu item not found with ID: " + menuID);
+        if (menuItem != null && !unavailableItemRepository.existsByMenuItem(menuItem)) {
+            UnavailableItem unavailableItem = new UnavailableItem(menuItem);
+            unavailableItemRepository.save(unavailableItem);
+        } else {
+            throw new IllegalStateException("Menu item not found with ID: " + menuID);
         }
     }
-    // Mark item as available
+
+    /**
+     * Marks a menu item as available by removing it from the unavailable items list.
+     * 
+     * @param menuID the ID of the menu item to mark as available
+     */
     @Transactional
     public void markAsAvailable(int menuID) {
         unavailableItemRepository.deleteByMenuItem_MenuID(menuID);

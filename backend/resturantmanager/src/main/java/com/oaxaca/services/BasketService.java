@@ -15,6 +15,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Service class responsible for handling operations related to the shopping basket,
+ * including confirming orders, removing items, and clearing the basket.
+ * This service interacts with the repositories for orders, order items, menu items, and users.
+ */
 @Service
 public class BasketService {
 
@@ -31,13 +36,15 @@ public class BasketService {
   private UserRepository userRepository;
 
   /**
-   * When an order is confirmed, this method creates a new Order and persists each basket item
-   * (sent from the frontend) as an OrderItem associated with that Order.
-   * The unconfirmed basket is stored locally on the client and is not saved in the backend.
-   *
+   * Confirms an order by creating a new order for a user and persisting each basket item
+   * as an OrderItem associated with the new order. The unconfirmed basket is stored
+   * locally on the client and not saved in the backend.
+   * 
    * @param userId the ID of the user confirming the order
-   * @param basketItemsData a list of maps where each map contains keys "id" (menuItem ID) and "quantity"
-   * @return the saved Order containing the persisted order items
+   * @param basketItemsData a list of maps, each containing keys "id" (menu item ID) 
+   *                        and "quantity" (quantity of the menu item in the basket)
+   * @return the saved Order object containing the persisted order items
+   * @throws RuntimeException if the user or menu item is not found
    */
   @Transactional
   public Order confirmOrder(int userId, List<Map<String, Object>> basketItemsData) {
@@ -71,15 +78,21 @@ public class BasketService {
 
   /**
    * Removes a specific order item from the database.
+   * 
+   * @param orderItemId the ID of the OrderItem to be removed
    */
   public void removeItemFromBasket(Long orderItemId) {
-	  orderItemRepository.deleteById(orderItemId);
-	}
-  
+    orderItemRepository.deleteById(orderItemId);
+  }
+
   /**
    * Clears the confirmed order for a user.
+   * Not implemented.
+   * 
+   * @param userId the ID of the user whose order is to be cleared
    */
   @Transactional
   public void clearOrder(int userId) {
+    // Implementation to clear an order can be added here
   }
 }

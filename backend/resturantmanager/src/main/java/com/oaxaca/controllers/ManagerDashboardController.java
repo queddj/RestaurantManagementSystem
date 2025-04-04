@@ -15,6 +15,9 @@ import com.oaxaca.services.OrderTimeService;
 import com.oaxaca.services.WaiterRequestService; 
 import com.oaxaca.models.WaiterRequest; 
 
+/**
+ * REST controller for handling requests related to the manager dashboard.
+ */
 @RestController
 @RequestMapping("/api")
 public class ManagerDashboardController {
@@ -28,29 +31,43 @@ public class ManagerDashboardController {
     @Autowired
     private OrderTimeService orderTimeService;
 
-    // Fetch orders from the database by status
+    /**
+     * Retrieves a list of orders with a status of PENDING.
+     *
+     * @return a list of order objects with status PENDING
+     */
     @GetMapping("/orders")
     public List<Order> getOrders() {
-        // You can pass a specific status or use PENDING as default
         return orderService.getOrdersByStatus(OrderStatus.PENDING);
     }
 
-    // Fetch waiter requests from the database
+    /**
+     * Retrieves all waiter requests from the database.
+     *
+     * @return a list of WaiterRequest objects
+     */
     @GetMapping("/waiter-requests")
     public List<WaiterRequest> getWaiterRequests() {
         return waiterRequestService.getAllWaiterRequests();
     }
 
-    // Fetch order times from the database
+    /**
+     * Retrieves all recorded order times.
+     *
+     * @return a list of OrderTime objects
+     */
     @GetMapping("/order-times")
     public List<OrderTime> getOrderTimes() {
         return orderTimeService.getAllOrderTimes();
     }
 
-    // Fetch order statuses from the database (using OrderService)
+    /**
+     * Retrieves orders based on their PENDING status.
+     *
+     * @return a list of Order objects with status PENDING
+     */
     @GetMapping("/order-status")
     public List<Order> getOrderStatus() {
-        // Here you can use `OrderService` to fetch orders by different statuses
-        return orderService.getOrdersByStatus(OrderStatus.PENDING); // Example, you can pass any status here
+        return orderService.getOrdersByStatus(OrderStatus.PENDING);
     }
 }
