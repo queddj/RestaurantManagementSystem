@@ -2,8 +2,7 @@ import React, { useState, useEffect } from "react";
 
 /**
  * WaiterDashboard component displays the dashboard for a waiter, showing orders, active requests, and order details.
- * It provides functionality for confirming, completing, canceling, and clearing orders, as well as managing order items.
- * Additionally, the waiter can request help and manage active requests from other waiters.
+ * It provides functionality for confirming, completing, canceling, and clearing orders.
  *
  * @component
  */
