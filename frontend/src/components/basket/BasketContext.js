@@ -2,6 +2,12 @@ import React, { createContext, useState, useEffect } from "react";
 
 export const BasketContext = createContext();
 
+/**
+ * BasketProvider component provides the context for managing the basket state.
+ * It includes functionality for adding/removing items from the basket, confirming an order,
+ * and storing basket data in localStorage. It also allows selecting a waiter.
+ * @component
+ */
 export const BasketProvider = ({ children }) => {
   const [basket, setBasket] = useState([]);
   const [selectedWaiter, setSelectedWaiter] = useState(null);
@@ -19,7 +25,16 @@ export const BasketProvider = ({ children }) => {
     localStorage.setItem("basket", JSON.stringify(basket));
   }, [basket]);
 
-  // Add item to basket
+  /**
+   * Adds an item to the basket. If the item already exists, it increases the quantity.
+   * The price is sanitized before being added.
+   *
+   * @param {Object} menuItem - The menu item to add to the basket.
+   * @param {number} menuItem.id - The ID of the menu item.
+   * @param {string} menuItem.price - The price of the menu item.
+   * @param {string} menuItem.name - The name of the menu item.
+   * @param {number} menuItem.quantity - The quantity of the item to add.
+   */
   const addToBasket = (menuItem) => {
     setBasket((prevBasket) => {
       const existingItem = prevBasket.find((item) => item.id === menuItem.id);
@@ -38,7 +53,12 @@ export const BasketProvider = ({ children }) => {
     });
   };
 
-  // Remove item from basket
+  /**
+   * Removes an item from the basket by ID. It also updates the backend by making a DELETE request.
+   *
+   * @param {number} id - The ID of the item to remove.
+   * @returns {Promise<void>}
+   */
   const removeFromBasket = async (id) => {
     try {
       const response = await fetch(
@@ -57,7 +77,16 @@ export const BasketProvider = ({ children }) => {
     }
   };
 
-  // Confirm order (create order + add items + clear basket)
+  /**
+   * Confirms the order by sending the order to the server. It includes sending the selected waiter
+   * and basket items to create the order, followed by adding the items to the order.
+   * It clears the basket and localStorage if the order is successfully confirmed.
+   *
+   * @async
+   * @function
+   * @returns {Promise<boolean>} - Returns true if the order is confirmed successfully,
+   * otherwise returns false.
+   */
   const confirmOrder = async () => {
     try {
       // Retrieve userId from localStorage (assuming it's stored when the user logs in)
@@ -126,6 +155,11 @@ export const BasketProvider = ({ children }) => {
     }
   };
 
+  /**
+   * Clears the basket both locally and in localStorage.
+   *
+   * @function
+   */
   const clearBasket = () => {
     setBasket([]);
     localStorage.removeItem("basket");

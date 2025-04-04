@@ -19,6 +19,13 @@ import Register from "./components/authentication/Register";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
+/**
+ * Main application component that manages user authentication and role-based behavior.
+ * The component handles user login, logout, and role management, storing the user's role in
+ * localStorage and updating the state accordingly.
+ *
+ * @function
+ */
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userRole, setUserRole] = useState(""); // "WAITER", "KITCHEN_STAFF", "CUSTOMER", or "MANAGER"
@@ -35,11 +42,22 @@ function App() {
     }
   }, []);
 
+  /**
+   * Handles the login process by setting the user as logged in and updating the user role.
+   * The role is also saved in localStorage for persistence across sessions.
+   *
+   * @param {string} role - The role of the user (e.g., "WAITER", "KITCHEN_STAFF", "CUSTOMER", "MANAGER").
+   */
   const handleLogin = (role) => {
     setIsLoggedIn(true);
     setUserRole(role);
   };
 
+  /**
+   * Handles the logout process by clearing the session data, resetting the user role to "CUSTOMER",
+   * and refreshing the page to reflect the changes.
+   * This also clears the `workerId` from localStorage and clears the sessionStorage.
+   */
   const handleLogout = () => {
     setIsLoggedIn(false);
     setUserRole("CUSTOMER");
@@ -90,6 +108,17 @@ function App() {
   );
 }
 
+/**
+ * Navbar component that displays the navigation menu with options based on the user's login status and role.
+ * It allows users to navigate to different pages such as the Menu, Basket, Dashboard, and Login.
+ * If the user is logged in, the navbar will show a Logout button and a Dashboard link based on the user's role.
+ *
+ * @param {Object} props - The component props. Container for different methods being used in this function.
+ * @param {boolean} props.isLoggedIn - The login status of the user.
+ * @param {function} props.handleLogout - A function to handle the logout process.
+ * @param {string} props.userRole - The role of the user (e.g., "CUSTOMER", "WAITER", "KITCHEN_STAFF", "MANAGER").
+ * @returns {JSX.Element} The rendered Navbar component.
+ */
 function Navbar({ isLoggedIn, handleLogout, userRole }) {
   const navigate = useNavigate();
 
@@ -172,8 +201,22 @@ function Navbar({ isLoggedIn, handleLogout, userRole }) {
   );
 }
 
+/**
+ * Component that allows the user to log in as a guest customer.
+ * This bypasses the normal login flow by creating a temporary customer record
+ * and setting the appropriate role in localStorage.
+ *
+ * @param {Object} props - The component props.
+ * @param {function} props.handleLogin - A function to handle the login process by setting the user role.
+ * @returns {JSX.Element} The rendered LoginWithBypass component.
+ */
 function LoginWithBypass({ handleLogin }) {
   const navigate = useNavigate();
+
+  /**
+   * Handles the login process for a guest customer by creating a new customer record
+   * and setting the user ID and role in localStorage.
+   */
   const handleCustomerLogin = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/users", {
@@ -202,6 +245,11 @@ function LoginWithBypass({ handleLogin }) {
   );
 }
 
+/**
+ * Component that displays a 404 error message when the requested page is not found.
+ *
+ * @returns {JSX.Element} The rendered NotFound component.
+ */
 const NotFound = () => (
   <div className="text-center mt-5">
     <h1>404 - Page Not Found</h1>

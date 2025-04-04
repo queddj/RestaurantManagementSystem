@@ -1,5 +1,12 @@
 import React, { useState, useEffect } from "react";
 
+/**
+ * WaiterDashboard component displays the dashboard for a waiter, showing orders, active requests, and order details.
+ * It provides functionality for confirming, completing, canceling, and clearing orders, as well as managing order items.
+ * Additionally, the waiter can request help and manage active requests from other waiters.
+ *
+ * @component
+ */
 const WaiterDashboard = () => {
   const [activeRequests, setActiveRequests] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -20,6 +27,11 @@ const WaiterDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
+  /**
+   * Fetches orders assigned to the current waiter and updates the state.
+   * @async
+   * @function
+   */
   const fetchOrders = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/orders/all");
@@ -63,7 +75,11 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Fetches all active waiter requests
+  /**
+   * Fetches all active waiter requests and updates the state.
+   * @async
+   * @function
+   */
   const fetchActiveRequests = async () => {
     try {
       const response = await fetch(
@@ -78,7 +94,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Fetches every item included in every order currently stored in the database
+  /**
+   * Fetches items for a specific order and updates the state.
+   * @async
+   * @param {string} orderId - The ID of the order to fetch items for.
+   * @function
+   */
   const fetchOrderItems = async (orderId) => {
     if (orderItems.hasOwnProperty(orderId) && orderItems[orderId].length > 0) {
       setExpandedOrder(expandedOrder === orderId ? null : orderId);
@@ -100,7 +121,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Handles the ability for waiters to confirm an order
+  /**
+   * Handles confirming an order as a waiter.
+   * @async
+   * @param {string} orderId - The ID of the order to confirm.
+   * @function
+   */
   const handleWaiterConfirm = async (orderId) => {
     try {
       const response = await fetch(
@@ -119,7 +145,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Handles the ability to mark an order as complete once delivered to the customer
+  /**
+   * Handles marking an order as complete after delivery.
+   * @async
+   * @param {string} orderId - The ID of the order to mark as complete.
+   * @function
+   */
   const handleCompleteOrder = async (orderId) => {
     try {
       const response = await fetch(
@@ -138,7 +169,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Handles the ability for waiters to cancel an order
+  /**
+   * Handles canceling an order as a waiter.
+   * @async
+   * @param {string} orderId - The ID of the order to cancel.
+   * @function
+   */
   const handleCancelOrder = async (orderId) => {
     try {
       const response = await fetch(
@@ -157,7 +193,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Handles the ability for waiters to clear an order from their dashboard once it's been delivered
+  /**
+   * Handles clearing an order from the waiter's dashboard.
+   * @async
+   * @param {string} orderId - The ID of the order to clear.
+   * @function
+   */
   const handleClearOrder = async (orderId) => {
     try {
       const response = await fetch(
@@ -176,7 +217,11 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Allows for waiters to conveniently cancel all orders if necessary
+  /**
+   * Handles canceling all orders for the waiter.
+   * @async
+   * @function
+   */
   const handleCancelAllOrders = async () => {
     const confirmCancelAll = window.confirm(
       "Are you sure you want to cancel all orders?"
@@ -196,7 +241,11 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Allows for waiters to conveniently clear all orders assuming they've all been cancelled already
+  /**
+   * Handles clearing all canceled or completed orders.
+   * @async
+   * @function
+   */
   const handleClearAllOrders = async () => {
     const confirmClearAll = window.confirm(
       "Are you sure you want to clear all orders?"
@@ -213,7 +262,13 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Allows waiters to delete individual items from an order
+  /**
+   * Handles deleting an item from an order.
+   * @async
+   * @param {string} orderId - The ID of the order.
+   * @param {string} orderItemId - The ID of the order item to delete.
+   * @function
+   */
   const handleDeleteOrderItem = async (orderId, orderItemId) => {
     const items = orderItems[orderId] || [];
     if (items.length === 1) {
@@ -247,7 +302,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Handles the ability for waiters to request another waiter's help
+  /**
+   * Handles requesting help from another waiter.
+   * @async
+   * @param {string} orderId - The ID of the order requiring help.
+   * @function
+   */
   const handleRequestHelp = async (orderId) => {
     // Retrieve the current waiter's username from localStorage.
     const currentWaiterName = localStorage.getItem("username") || "Unknown";
@@ -280,7 +340,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Cancel an existing help request for a specific order.
+  /**
+   * Handles canceling an existing help request for a specific order.
+   * @async
+   * @param {string} requestId - The ID of the help request to cancel.
+   * @function
+   */
   const handleCancelHelpRequest = async (requestId) => {
     try {
       await fetch(
@@ -295,6 +360,15 @@ const WaiterDashboard = () => {
     }
   };
 
+  /**
+   * Clears a specific active waiter request by its ID.
+   *
+   * Sends a `PUT` request to the backend to clear the active request and then
+   * refreshes the list of active requests by calling the `fetchActiveRequests` function.
+   *
+   * @param {string} id - The unique identifier of the active waiter request to be cleared.
+   * @throws {Error} Will log an error if the request to clear the active waiter request fails.
+   */
   const clearRequest = async (id) => {
     try {
       await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
@@ -306,7 +380,12 @@ const WaiterDashboard = () => {
     }
   };
 
-  // Handles calculating the times that display when an item was ordered and last updated
+  /**
+   * Calculates the relative time from the current time to a given date/time.
+   * @param {string} dateTimeStr - The date/time string to calculate the relative time from.
+   * @returns {string} The relative time string.
+   * @function
+   */
   const getRelativeTime = (dateTimeStr) => {
     if (!dateTimeStr) return "N/A";
     const now = new Date();

@@ -3,44 +3,69 @@ import axios from "axios";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
+/**
+ * @component
+ * React component that handles user registration. It includes form validation,
+ * submission of registration data to the server, and displays status messages
+ * based on the registration process.
+ *
+ * @param {Object} props - The component's props. Object contains onClose function.
+ * @param {function} props.onClose - A callback function to be called when the "Cancel" button is clicked.
+ */
 const Register = ({ onClose }) => {
-  // Stores all the information typed into the form
   const [formData, setFormData] = useState({
     username: "",
     password: "",
     role: "",
   });
-
   const [message, setMessage] = useState("");
   const [validated, setValidated] = useState(false);
-  // Remember which fields the user has clicked into (for showing errors)
   const [touchedFields, setTouchedFields] = useState({
     username: false,
     password: false,
     role: false,
   });
 
-  // Update form data when user types in any field
+  /**
+   * Updates the form data state when the user types into any of the form fields.
+   *
+   * @param {Object} e - The event object.
+   * @param {string} e.target.name - The name of the form field being modified.
+   * @param {string} e.target.value - The new value entered in the form field.
+   */
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Remember when a field is clicked into (to show errors if left empty)
+  /**
+   * Updates the touched state to remember when a field has been clicked into.
+   * This is used to trigger error display when fields are left empty.
+   *
+   * @param {Object} e - The event object.
+   * @param {string} e.target.name - The name of the form field being clicked.
+   */
   const handleBlur = (e) => {
     setTouchedFields({ ...touchedFields, [e.target.name]: true });
   };
 
-  // Handles what happens after a user clicks the Register button
+  /**
+   * Handles the submission of the registration form.
+   * Validates the form, checks if the username is already taken, and sends the registration data to the server.
+   * Displays appropriate success or error messages based on the outcome.
+   *
+   * @param {Object} e - The event object.
+   * @param {string} e.preventDefault - Prevents the default form submission behavior.
+   */
   const handleSubmit = async (e) => {
     e.preventDefault();
     setValidated(true);
-  
+
     // Show errors for all empty fields
     setTouchedFields({ username: true, password: true, role: true });
-  
+
     // Don't proceed if any field is empty
     if (!formData.username || !formData.password || !formData.role) return;
-  
+
     setMessage("");
     try {
       // Check if username is already taken
@@ -49,13 +74,13 @@ const Register = ({ onClose }) => {
         setMessage("Username taken.");
         return;
       }
-  
+
       // Send registration data to the server
       const response = await axios.post(
         "http://localhost:8080/api/auth/register",
         formData
       );
-  
+
       if (response.data.success) {
         setMessage("User registered successfully");
         sessionStorage.clear(); // Clear any saved login info
@@ -67,7 +92,10 @@ const Register = ({ onClose }) => {
     }
   };
 
-  // Reset form and close if Cancel is clicked
+  /**
+   * Resets the form and clears any error messages when the Cancel button is clicked.
+   * Calls the `onClose` callback if provided.
+   */
   const handleCancel = () => {
     setFormData({ username: "", password: "", role: "" }); // Clear form
     setValidated(false); // Hide error messages
@@ -82,16 +110,23 @@ const Register = ({ onClose }) => {
         <h2>Register</h2>
         {/* Show success/error messages here */}
         <div>{message && <p>{message}</p>}</div>
-        
-        <form className="row g-3 needs-validation" noValidate onSubmit={handleSubmit}>
-          
+
+        <form
+          className="row g-3 needs-validation"
+          noValidate
+          onSubmit={handleSubmit}
+        >
           {/* Username input box */}
           <div className="col-md-6">
-            <label htmlFor="username" className="form-label">Username</label>
+            <label htmlFor="username" className="form-label">
+              Username
+            </label>
             <input
               type="text"
               // Add red border if field is empty after clicking
-              className={`form-control ${validated && !formData.username ? "is-invalid" : ""}`}
+              className={`form-control ${
+                validated && !formData.username ? "is-invalid" : ""
+              }`}
               id="username"
               name="username"
               value={formData.username}
@@ -107,10 +142,14 @@ const Register = ({ onClose }) => {
 
           {/* Password input box */}
           <div className="col-md-6">
-            <label htmlFor="password" className="form-label">Password</label>
+            <label htmlFor="password" className="form-label">
+              Password
+            </label>
             <input
               type="password"
-              className={`form-control ${validated && !formData.password ? "is-invalid" : ""}`}
+              className={`form-control ${
+                validated && !formData.password ? "is-invalid" : ""
+              }`}
               id="password"
               name="password"
               value={formData.password}
@@ -126,11 +165,15 @@ const Register = ({ onClose }) => {
 
           {/* Dropdown to select user type */}
           <div className="col-md-6">
-            <label htmlFor="role" className="form-label">Role</label>
+            <label htmlFor="role" className="form-label">
+              Role
+            </label>
             <select
               name="role"
               id="role"
-              className={`form-select ${validated && !formData.role ? "is-invalid" : ""}`}
+              className={`form-select ${
+                validated && !formData.role ? "is-invalid" : ""
+              }`}
               value={formData.role}
               onChange={handleChange}
               onBlur={handleBlur}
@@ -153,7 +196,11 @@ const Register = ({ onClose }) => {
             <button className="btn btn-primary" type="submit">
               Register new worker
             </button>
-            <button type="button" className="cancel-btn btn" onClick={handleCancel}>
+            <button
+              type="button"
+              className="cancel-btn btn"
+              onClick={handleCancel}
+            >
               Cancel
             </button>
           </div>

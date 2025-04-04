@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from "react";
 
+/**
+ * KitchenStaffDashboard component provides the kitchen staff with an interface to view orders, confirm them, and notify waiters when the orders are ready.
+ *
+ * @component
+ */
 const KitchenStaffDashboard = () => {
   const [orders, setOrders] = useState([]);
   const [orderTimes, setOrderTimes] = useState({});
@@ -10,7 +15,12 @@ const KitchenStaffDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Fetch all orders and their corresponding order times
+  /**
+   * Fetches orders from the server and their corresponding times, then updates the component state.
+   *
+   * @async
+   * @function
+   */
   const fetchOrders = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/orders/all");
@@ -21,13 +31,19 @@ const KitchenStaffDashboard = () => {
         await Promise.all(
           allOrders.map(async (order) => {
             try {
-              const res = await fetch(`http://localhost:8080/api/order-times/${order.orderId}`);
+              const res = await fetch(
+                `http://localhost:8080/api/order-times/${order.orderId}`
+              );
               if (res.ok) {
                 const timeData = await res.json();
                 times[order.orderId] = timeData;
               }
             } catch (error) {
-              console.error("Error fetching order time for order", order.orderId, error);
+              console.error(
+                "Error fetching order time for order",
+                order.orderId,
+                error
+              );
             }
           })
         );
@@ -38,10 +54,21 @@ const KitchenStaffDashboard = () => {
     }
   };
 
-  // Handler for kitchen staff confirming an order
+  /**
+   * Confirms an order in the kitchen.
+   *
+   * This updates the order status to confirmed in the backend.
+   *
+   * @async
+   * @function
+   * @param {string} orderId - The ID of the order to be confirmed.
+   */
   const handleKitchenConfirm = async (orderId) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/orders/confirm/kitchen/${orderId}`, { method: "PUT" });
+      const response = await fetch(
+        `http://localhost:8080/api/orders/confirm/kitchen/${orderId}`,
+        { method: "PUT" }
+      );
       if (response.ok) {
         fetchOrders();
       } else {
@@ -52,12 +79,23 @@ const KitchenStaffDashboard = () => {
     }
   };
 
-  // Handler for notifying waiters that an order is ready
+  /**
+   * Notifies waiters that the order is ready.
+   *
+   * This updates the order status in the backend to notify waiters.
+   *
+   * @async
+   * @function
+   * @param {string} orderId - The ID of the order to be marked as ready.
+   */
   const handleNotifyReady = async (orderId) => {
     try {
-      const response = await fetch(`http://localhost:8080/api/orders/notify-ready/${orderId}`, {
-        method: "PUT",
-      });
+      const response = await fetch(
+        `http://localhost:8080/api/orders/notify-ready/${orderId}`,
+        {
+          method: "PUT",
+        }
+      );
       if (response.ok) {
         fetchOrders();
       } else {
@@ -68,39 +106,53 @@ const KitchenStaffDashboard = () => {
     }
   };
 
-  // Compute relative time from a timestamp string
+  /**
+   * Computes the relative time from a timestamp to the current time.
+   *
+   * @function
+   * @param {string} dateTimeStr - The timestamp string to compute the relative time for.
+   * @returns {string} - The relative time in human-readable format (e.g., "5 minutes ago").
+   */
   const getRelativeTime = (dateTimeStr) => {
     if (!dateTimeStr) return "N/A";
     const now = new Date();
     const then = new Date(dateTimeStr);
     const diff = now - then; // difference in milliseconds
-    
+
     const diffSeconds = Math.floor(diff / 1000);
     if (diffSeconds < 60) {
       return `${diffSeconds} second${diffSeconds !== 1 ? "s" : ""} ago`;
     }
-    
+
     const diffMinutes = Math.floor(diff / (1000 * 60));
     if (diffMinutes < 60) {
       return `${diffMinutes} minute${diffMinutes !== 1 ? "s" : ""} ago`;
     }
-    
+
     const diffHours = Math.floor(diff / (1000 * 60 * 60));
     if (diffHours < 24) {
       return `${diffHours} hour${diffHours !== 1 ? "s" : ""} ago`;
     }
-    
+
     const diffDays = Math.floor(diff / (1000 * 60 * 60 * 24));
     return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
   };
 
-  // Get last update type and time
+  /**
+   * Gets the last update type and time for an order.
+   *
+   * This checks various stages of the order (placed, confirmed, in-progress, delivered) and returns the last updated event.
+   *
+   * @function
+   * @param {Object} orderTime - The order time data containing various timestamps.
+   * @returns {Object} - The description of the last update event and the corresponding time.
+   */
   const getLastUpdateInfo = (orderTime) => {
     const events = [
       { time: orderTime.orderPlacedTime, type: "placed" },
       { time: orderTime.orderConfirmedTime, type: "confirmed" },
       { time: orderTime.orderInProgressTime, type: "in-progress" },
-      { time: orderTime.orderDeliveredTime, type: "delivered" }
+      { time: orderTime.orderDeliveredTime, type: "delivered" },
     ];
 
     let lastEvent = events[0];
@@ -114,12 +166,12 @@ const KitchenStaffDashboard = () => {
       placed: "Order Placed",
       confirmed: "Confirmed",
       "in-progress": "In Progress",
-      delivered: "Delivered"
+      delivered: "Delivered",
     };
 
     return {
       description: eventLabels[lastEvent.type],
-      time: lastEvent.time
+      time: lastEvent.time,
     };
   };
 
@@ -143,9 +195,10 @@ const KitchenStaffDashboard = () => {
           orders.map((order) => {
             let actionButton = null;
             if (order.status === "PENDING" || order.status === "CONFIRMED") {
-              const label = order.status === "CONFIRMED" && !order.kitchenConfirmed
-                ? "Confirm Order (Confirmed by waiters)"
-                : "Confirm Order";
+              const label =
+                order.status === "CONFIRMED" && !order.kitchenConfirmed
+                  ? "Confirm Order (Confirmed by waiters)"
+                  : "Confirm Order";
               actionButton = (
                 <button
                   onClick={() => handleKitchenConfirm(order.orderId)}
@@ -157,13 +210,13 @@ const KitchenStaffDashboard = () => {
                           cursor: "not-allowed",
                           padding: "8px 16px",
                           border: "none",
-                          borderRadius: "5px"
+                          borderRadius: "5px",
                         }
                       : {
                           padding: "8px 16px",
                           cursor: "pointer",
                           backgroundColor: "#ffeba7",
-                          color: "#102770"
+                          color: "#102770",
                         }
                   }
                 >
@@ -183,7 +236,7 @@ const KitchenStaffDashboard = () => {
                     marginLeft: "10px",
                     cursor: "pointer",
                     backgroundColor: "#4BB543",
-                    color: "white"
+                    color: "white",
                   }}
                 >
                   Notify Waiters
@@ -193,20 +246,27 @@ const KitchenStaffDashboard = () => {
 
             const orderTime = orderTimes[order.orderId];
             return (
-              <div 
-                key={order.orderId} 
-                style={{ 
-                  marginBottom: "1rem", 
-                  border: "1px solid #2a2b38", 
+              <div
+                key={order.orderId}
+                style={{
+                  marginBottom: "1rem",
+                  border: "1px solid #2a2b38",
                   padding: "1rem",
                   backgroundColor: "#2a2b38",
-                  borderRadius: "8px"
+                  borderRadius: "8px",
                 }}
               >
                 <p style={{ color: "#ffeba7", marginBottom: "0.5rem" }}>
-                  <strong>Order #{order.orderId}</strong> - Status: {order.status}
+                  <strong>Order #{order.orderId}</strong> - Status:{" "}
+                  {order.status}
                   {order.orderReady && (
-                    <span style={{ color: "#4BB543", marginLeft: "10px", fontWeight: "bold" }}>
+                    <span
+                      style={{
+                        color: "#4BB543",
+                        marginLeft: "10px",
+                        fontWeight: "bold",
+                      }}
+                    >
                       (Ready)
                     </span>
                   )}
@@ -215,14 +275,28 @@ const KitchenStaffDashboard = () => {
                   {actionButton}
                   {notifyButton}
                 </div>
-                <div style={{ marginTop: "0.5rem", fontSize: "0.9rem", color: "#c4c3ca" }}>
+                <div
+                  style={{
+                    marginTop: "0.5rem",
+                    fontSize: "0.9rem",
+                    color: "#c4c3ca",
+                  }}
+                >
                   <p>
                     <em>Order Placed:</em>{" "}
-                    {orderTime ? getRelativeTime(orderTime.orderPlacedTime) : "Loading..."}
+                    {orderTime
+                      ? getRelativeTime(orderTime.orderPlacedTime)
+                      : "Loading..."}
                   </p>
                   <p>
                     <em>Last Update:</em>{" "}
-                    {orderTime ? `${getLastUpdateInfo(orderTime).description} - ${getRelativeTime(getLastUpdateInfo(orderTime).time)}` : "Loading..."}
+                    {orderTime
+                      ? `${
+                          getLastUpdateInfo(orderTime).description
+                        } - ${getRelativeTime(
+                          getLastUpdateInfo(orderTime).time
+                        )}`
+                      : "Loading..."}
                   </p>
                 </div>
               </div>

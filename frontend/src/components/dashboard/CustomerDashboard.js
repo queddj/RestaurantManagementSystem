@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from "react";
 
+/**
+ * CustomerDashboard component handles the customer view of the dashboard. It manages state for customer interactions such as calling the waiter, tracking orders, and processing payments.
+ *
+ * @component
+ */
 const CustomerDashboard = () => {
   // State management for customer interactions and payment
   const [callingWaiter, setCallingWaiter] = useState(false);
@@ -19,11 +24,18 @@ const CustomerDashboard = () => {
 
   // Initialize user data from local storage
   useEffect(() => {
-    setUserId(localStorage.getItem("userId")); 
-    setOrderId(localStorage.getItem("orderId")); 
+    setUserId(localStorage.getItem("userId"));
+    setOrderId(localStorage.getItem("orderId"));
   }, []);
 
-  // Handle waiter assistance requests
+  /**
+   * Requests waiter assistance.
+   *
+   * Sends a request to the server to notify the waiter for assistance and displays an alert based on the response.
+   *
+   * @async
+   * @function
+   */
   const callWaiter = async () => {
     if (!userId) {
       alert("User ID not found. Please log in again.");
@@ -53,7 +65,14 @@ const CustomerDashboard = () => {
     }
   };
 
-  // Track order status and history
+  /**
+   * Tracks the customer's order status and updates the display accordingly.
+   *
+   * Retrieves orders from the server and sets the current order status.
+   *
+   * @async
+   * @function
+   */
   const trackOrder = async () => {
     const userId = localStorage.getItem("userId");
     if (!userId) {
@@ -104,7 +123,15 @@ const CustomerDashboard = () => {
     }
   };
 
-  // Simulate payment processing flow
+  /**
+   * Handles the payment submission and simulates the payment process.
+   *
+   * Simulates processing the payment and shows a success message after a delay.
+   *
+   * @async
+   * @function
+   * @param {Object} e - The event object.
+   */
   const handlePaymentSubmit = async (e) => {
     e.preventDefault();
     setIsProcessing(true);
@@ -126,7 +153,16 @@ const CustomerDashboard = () => {
     }, 3000);
   };
 
-  // Handle form input changes
+  /**
+   * Handles changes to the payment card details form fields.
+   *
+   * Updates the state for card details when the user types into the form fields.
+   *
+   * @function
+   * @param {Object} e - The event object.
+   * @param {string} e.target.name - The name of the input field.
+   * @param {string} e.target.value - The new value for the input field.
+   */
   const handleInputChange = (e) => {
     const { name, value } = e.target;
     setCardDetails((prev) => ({

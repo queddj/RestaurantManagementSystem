@@ -1,12 +1,25 @@
 import React, { useEffect, useState, useContext } from "react";
 import { BasketContext } from "./BasketContext";
 
+/**
+ * @component
+ * @description This component allows customers to select a waiter for their order.
+ * It fetches the list of users with the "WAITER" role from the backend,
+ * displays them in a dropdown list, and updates the selected waiter in the context.
+ *
+ * @returns {React.Element} The rendered WaiterSelection component, containing a dropdown of waiters.
+ */
 const WaiterSelection = () => {
   // Access basket context for waiter selection
   const { setSelectedWaiter, selectedWaiter } = useContext(BasketContext);
   const [waiters, setWaiters] = useState([]);
 
-  // Fetch waiter list on component mount
+  /**
+   * @function
+   * @description Fetches a list of users from the backend and filters for those with the "WAITER" role.
+   * The list is then used to populate the dropdown for waiter selection.
+   * This function is called on component mount using the `useEffect` hook.
+   */
   useEffect(() => {
     const fetchWaiters = async () => {
       try {
@@ -35,6 +48,7 @@ const WaiterSelection = () => {
         }
         value={selectedWaiter ? selectedWaiter.id : ""}
       >
+        {/* Option to select a waiter */}
         <option value="" disabled hidden>
           Select Waiter
         </option>

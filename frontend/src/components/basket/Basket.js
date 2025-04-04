@@ -5,6 +5,14 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 import { Toast } from "bootstrap";
 import WaiterSelection from "./WaiterSelection";
 
+/**
+ * Basket component displays the user's shopping basket,
+ * allows the user to confirm the order, and interacts with
+ * the BasketContext to manage basket operations like adding,
+ * removing, and clearing items.
+ *
+ * @component
+ */
 const Basket = () => {
   // Access basket state and operations from context
   const {
@@ -16,7 +24,15 @@ const Basket = () => {
   } = useContext(BasketContext);
   const toastRef = useRef(null);
 
-  // Handle order confirmation
+  /**
+   * Handles the order confirmation process. Calls the `confirmOrder` function
+   * from context and shows a success notification if the order is confirmed.
+   * Displays an alert if there is an issue with the order confirmation.
+   *
+   * @async
+   * @function
+   * @returns {Promise<void>}
+   */
   const handleConfirmOrder = async () => {
     const confirmed = await confirmOrder();
     if (confirmed) {

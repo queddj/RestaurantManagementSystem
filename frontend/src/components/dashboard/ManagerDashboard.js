@@ -2,6 +2,11 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import "./dashboards.css";
 
+/**
+ * ManagerDashboard component provides the manager with an interface to manage workers, orders, waiter requests, and customers.
+ *
+ * @component
+ */
 const ManagerDashboard = () => {
   const navigate = useNavigate();
   // State management for various dashboard data
@@ -28,7 +33,12 @@ const ManagerDashboard = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Worker data with session storage caching
+  /**
+   * Fetches workers data from the backend or sessionStorage if available, then updates state.
+   *
+   * @async
+   * @function
+   */
   const fetchWorkers = async () => {
     try {
       const storedWorkers = sessionStorage.getItem("workers");
@@ -46,14 +56,19 @@ const ManagerDashboard = () => {
     }
   };
 
-  // Orders with additional time data fetching
+  /**
+   * Fetches all orders and their time data from the backend.
+   *
+   * @async
+   * @function
+   */
   const fetchOrders = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/orders/all");
       if (response.ok) {
         const allOrders = await response.json();
         setOrders(allOrders);
-		// Fetch time data for each order
+        // Fetch time data for each order
         const times = {};
         await Promise.all(
           allOrders.map(async (order) => {
@@ -81,6 +96,12 @@ const ManagerDashboard = () => {
     }
   };
 
+  /**
+   * Fetches active waiter requests from the backend.
+   *
+   * @async
+   * @function
+   */
   const fetchWaiterRequests = async () => {
     try {
       const response = await fetch(
@@ -95,6 +116,12 @@ const ManagerDashboard = () => {
     }
   };
 
+  /**
+   * Fetches all customers from the backend.
+   *
+   * @async
+   * @function
+   */
   const fetchCustomers = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/users/customers");
@@ -107,11 +134,22 @@ const ManagerDashboard = () => {
     }
   };
 
+  /**
+   * Handles the navigation to the user registration page.
+   *
+   * @function
+   */
   const handleRegisterClick = () => {
     navigate("/register");
   };
 
-  // Delete operations with confirmation
+  /**
+   * Deletes a worker after confirmation and updates the workers list.
+   *
+   * @async
+   * @function
+   * @param {string} workerId - The ID of the worker to be deleted.
+   */
   const handleDelete = async (workerId) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this worker?"
@@ -140,6 +178,13 @@ const ManagerDashboard = () => {
     }
   };
 
+  /**
+   * Deletes a customer after confirmation and updates the customer list.
+   *
+   * @async
+   * @function
+   * @param {string} customerId - The ID of the customer to be deleted.
+   */
   const deleteCustomer = async (customerId) => {
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this customer?"
@@ -166,7 +211,14 @@ const ManagerDashboard = () => {
       }
     }
   };
-  
+
+  /**
+   * Clears a specific waiter request and refreshes the list of active requests.
+   *
+   * @async
+   * @function
+   * @param {string} id - The ID of the waiter request to clear.
+   */
   const clearRequest = async (id) => {
     try {
       await fetch(`http://localhost:8080/api/waiter-requests/clear/${id}`, {
@@ -178,7 +230,13 @@ const ManagerDashboard = () => {
     }
   };
 
-  // Handles calculating the times that display when an item was ordered and last updated
+  /**
+   * Computes the relative time (in seconds, minutes, hours, or days) from a timestamp to the current time.
+   *
+   * @function
+   * @param {string} dateTimeStr - The timestamp string to compute the relative time for.
+   * @returns {string} - The relative time in human-readable format (e.g., "5 minutes ago").
+   */
   const getRelativeTime = (dateTimeStr) => {
     if (!dateTimeStr) return "N/A";
     const now = new Date();
@@ -197,7 +255,12 @@ const ManagerDashboard = () => {
     return `${diffDays} day${diffDays !== 1 ? "s" : ""} ago`;
   };
 
-  // Filter workers by role
+  /**
+   * Filters workers by their role.
+   *
+   * @function
+   * @returns {Array} - Array of workers filtered by role (MANAGER, KITCHEN_STAFF, or WAITER).
+   */
   const managers = workers.filter((worker) => worker.role === "MANAGER");
   const kitchenStaff = workers.filter(
     (worker) => worker.role === "KITCHEN_STAFF"

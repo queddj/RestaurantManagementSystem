@@ -4,14 +4,31 @@ import { useNavigate, Link } from "react-router-dom";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
-
+/**
+ * @component
+ * @description This component allows staff members to log in to the system,
+ * and also provides an option for new customers to register as temporary guest users.
+ * It handles the authentication process for staff and the creation of temporary guest accounts for customers.
+ *
+ * @param {Object} props - The props object containing the handlelogin function.
+ * @param {function} props.handleLogin - A function to handle login, which is called after a successful login to update the user's session. This function comes from app.js.
+ *
+ * @returns {React.Element} The rendered Login component with a login form and buttons for guest registration and staff user creation.
+ */
 function Login({ handleLogin }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [errorMessage, setErrorMessage] = useState("");
   const navigate = useNavigate();
 
-  // Handle staff member login
+  /**
+   * @function
+   * @description Handles the login process for staff members. It sends the username and password to the backend API
+   * for validation. On success, it stores session data in `localStorage`, calls the `handleLogin` function,
+   * and navigates to the dashboard. On failure, it displays an error message.
+   *
+   * @param {Object} e - The event object from the form submission.
+   */
   const handleLoginClick = async (e) => {
     e.preventDefault();
     try {
@@ -21,7 +38,7 @@ function Login({ handleLogin }) {
       );
       if (response.data.success) {
         const { role } = response.data;
-		// Store user session data
+        // Store user session data
         localStorage.setItem("role", role);
         localStorage.setItem("username", username);
         localStorage.setItem("workerId", response.data.workerID);
@@ -35,7 +52,11 @@ function Login({ handleLogin }) {
     }
   };
 
-  // Create temporary guest customer account
+  /**
+   * @function
+   * @description Handles the creation of a new guest customer account. It sends a POST request to the backend
+   * to create a new customer, then stores the session data for the new guest customer and navigates to the dashboard.
+   */
   const handleNewCustomerClick = async () => {
     try {
       const response = await fetch("http://localhost:8080/api/users", {
@@ -53,7 +74,7 @@ function Login({ handleLogin }) {
       const responseData = await response.json();
       console.log("User created successfully:", responseData);
 
-	  // Set guest customer session data
+      // Set guest customer session data
       localStorage.setItem("userId", responseData.id);
       localStorage.setItem("role", "CUSTOMER");
       localStorage.setItem("flag", "ACTIVE");
@@ -81,10 +102,9 @@ function Login({ handleLogin }) {
               </a>
             </li>
             <li>
-            <Link to="/dashboard" className="nav-link">
-              Dashboard
-            </Link>
-
+              <Link to="/dashboard" className="nav-link">
+                Dashboard
+              </Link>
             </li>
             <li>
               <a href="/register" className="nav-link">
@@ -124,12 +144,12 @@ function Login({ handleLogin }) {
           </form>
           {errorMessage && <p className="error-message">{errorMessage}</p>}
 
-		  {/* Guest customer registration */}
+          {/* Guest customer registration */}
           <button className="new-customer-btn" onClick={handleNewCustomerClick}>
             I am a new customer
           </button>
 
-		  {/* Staff registration link */}
+          {/* Staff registration link */}
           <button
             className="new-customer-btn"
             onClick={() => navigate("/register")}
